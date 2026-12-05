@@ -35,12 +35,20 @@ export interface Surface {
 /** The room surfaces that can be finished independently. */
 export type SurfaceName = 'floor' | 'walls' | 'ceiling';
 
+/** One of the room's own four walls, named by the side of the room it's on, as windows name them. */
+export type RoomWall = 'wall-x-' | 'wall-x+' | 'wall-z-' | 'wall-z+';
+
 /** A rectangular room. */
 export interface Room {
   readonly width: number;
   readonly depth: number;
   readonly height: number;
   readonly surfaces: Readonly<Record<SurfaceName, Surface>>;
+  /**
+   * Walls finished unlike the rest (ADR 0086), e.g. an accent wall. The
+   * walls not named here take `surfaces.walls`.
+   */
+  readonly wallFinishes?: Readonly<Partial<Record<RoomWall, Surface>>>;
 }
 
 /** How a product is installed. Decides where it can be placed. */
@@ -172,6 +180,12 @@ export interface RoomWindow {
   readonly covering: WindowCovering;
 }
 
+/**
+ * One of an interior wall's two long faces: `before` faces −x or −z (left,
+ * or the back), `after` faces +x or +z (right, or the front).
+ */
+export type WallFace = 'before' | 'after';
+
 /** Which way an interior wall runs on the floor plan: along x (the room's width) or z (its depth). */
 export type WallAxis = 'x' | 'z';
 
@@ -204,6 +218,11 @@ export interface Wall {
   readonly thickness: number;
   /** Its doorways (ADR 0085), in no particular order. */
   readonly doors: readonly Door[];
+  /**
+   * Faces finished unlike the room's walls (ADR 0086). A face not named
+   * here, and the ends and top, take the room's `surfaces.walls`.
+   */
+  readonly finishes?: Readonly<Partial<Record<WallFace, Surface>>>;
 }
 
 /** The four kinds of things placed in a room. */

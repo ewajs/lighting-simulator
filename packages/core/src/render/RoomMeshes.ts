@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { brightnessScale } from '../texture-asset';
-import type { Room, RoomWindow, SurfaceName } from '../types';
+import { ROOM_WALLS, roomWallSurface } from '../finishes';
+import type { Room, RoomWall, RoomWindow, Surface } from '../types';
 import { windowRect } from '../windows';
 import type { PreparedTexture } from './SurfaceTextures';
 
@@ -14,22 +15,32 @@ export type RenderMode = 'realistic' | 'clay' | 'illuminance';
 /** Surface colour in clay mode. */
 export const CLAY_COLOR = '#dcdcdc';
 
-/** A surface's texture, if it has one and it's ready to draw. */
-export type SurfaceTextureLookup = (name: SurfaceName) => PreparedTexture | undefined;
+/** A face of the room's shell: the floor, the ceiling, or one of its four walls (ADR 0086). */
+export type RoomFace = 'floor' | 'ceiling' | RoomWall;
+
+/** The texture to draw on a face finished as `surface`, if it has one and it's ready. */
+export type SurfaceTextureLookup = (
+  face: RoomFace,
+  surface: Surface,
+) => PreparedTexture | undefined;
 
 /**
  * The room shell. Surfaces face inward and back faces are culled, so the near
  * walls disappear when the camera orbits from outside (a free cutaway). A
  * textured surface repeats its image at its real size, scaled so its average
- * brightness equals the surface's reflectance (ADR 0050). Each window leaves a
- * hole in its wall or the ceiling (ADR 0078); WindowMeshes draws what fills it.
+ * brightness equals the surface's reflectance (ADR 0050); each wall as it's
+ * finished (ADR 0086). Each window leaves a hole in its wall or the ceiling
+ * (ADR 0078); WindowMeshes draws what fills it.
  */
 export class RoomMeshes {
   readonly group = new THREE.Group();
-  readonly #materials: Record<SurfaceName, THREE.MeshStandardMaterial> = {
+  readonly #materials: Record<RoomFace, THREE.MeshStandardMaterial> = {
     floor: new THREE.MeshStandardMaterial({ roughness: 0.85 }),
-    walls: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
     ceiling: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    'wall-x-': new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    'wall-x+': new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    'wall-z-': new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    'wall-z+': new THREE.MeshStandardMaterial({ roughness: 0.95 }),
   };
 
   /** Rebuilds the room around its windows; `textureOf` gives the textures ready to draw (none in clay mode). */
@@ -40,13 +51,19 @@ export class RoomMeshes {
     textureOf: SurfaceTextureLookup,
   ): void {
     this.#clear();
-    const textures: Record<SurfaceName, PreparedTexture | undefined> = {
-      floor: mode === 'clay' ? undefined : textureOf('floor'),
-      walls: mode === 'clay' ? undefined : textureOf('walls'),
-      ceiling: mode === 'clay' ? undefined : textureOf('ceiling'),
+    const surfaces: Record<RoomFace, Surface> = {
+      floor: room.surfaces.floor,
+      ceiling: room.surfaces.ceiling,
+      ...(Object.fromEntries(
+        ROOM_WALLS.map((wall) => [wall, roomWallSurface(room, wall)]),
+      ) as Record<RoomWall, Surface>),
     };
+    const faces = Object.keys(surfaces) as RoomFace[];
+    const textures = Object.fromEntries(
+      faces.map((face) => [face, mode === 'clay' ? undefined : textureOf(face, surfaces[face])]),
+    ) as Record<RoomFace, PreparedTexture | undefined>;
     const { width: w, depth: d, height: h } = room;
-    const plane = (name: SurfaceName, width: number, height: number) => ({
+    const plane = (name: RoomFace, width: number, height: number) => ({
       name,
       width,
       height,
@@ -56,16 +73,14 @@ export class RoomMeshes {
     });
     this.#plane(plane('floor', w, d), [0, 0, 0], [-Math.PI / 2, 0, 0]);
     this.#plane(plane('ceiling', w, d), [0, h, 0], [Math.PI / 2, 0, 0]);
-    this.#plane(plane('walls', w, h), [0, h / 2, -d / 2], [0, 0, 0]);
-    this.#plane(plane('walls', w, h), [0, h / 2, d / 2], [0, Math.PI, 0]);
-    this.#plane(plane('walls', d, h), [-w / 2, h / 2, 0], [0, Math.PI / 2, 0]);
-    this.#plane(plane('walls', d, h), [w / 2, h / 2, 0], [0, -Math.PI / 2, 0]);
+    this.#plane(plane('wall-z-', w, h), [0, h / 2, -d / 2], [0, 0, 0]);
+    this.#plane(plane('wall-z+', w, h), [0, h / 2, d / 2], [0, Math.PI, 0]);
+    this.#plane(plane('wall-x-', d, h), [-w / 2, h / 2, 0], [0, Math.PI / 2, 0]);
+    this.#plane(plane('wall-x+', d, h), [w / 2, h / 2, 0], [0, -Math.PI / 2, 0]);
 
-    for (const [name, material] of Object.entries(this.#materials) as [
-      SurfaceName,
-      THREE.MeshStandardMaterial,
-    ][]) {
-      const { color, reflectance } = room.surfaces[name];
+    for (const name of faces) {
+      const material = this.#materials[name];
+      const { color, reflectance } = surfaces[name];
       const texture = textures[name];
       // A map added or removed changes the shader.
       if (material.map !== (texture?.texture ?? null)) material.needsUpdate = true;
@@ -96,7 +111,7 @@ export class RoomMeshes {
       windows,
       room,
     }: {
-      name: SurfaceName;
+      name: RoomFace;
       width: number;
       height: number;
       texture: PreparedTexture | undefined;

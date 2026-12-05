@@ -1,9 +1,10 @@
 import { constrainFurniture } from './furniture';
+import { assertSurface, ROOM_WALLS } from './finishes';
 import { constrainPosition } from './placement';
 import { fitWallsToRoom } from './walls';
 import { constrainWindow } from './windows';
 import type { Catalog, Room, Scene, Surface, SurfaceName } from './types';
-import { assertHexColor, assertInRange, assertPositive } from './validate';
+import { assertPositive } from './validate';
 
 /** A 5 × 4 × 2.7 m room with typical interior finishes. */
 export const DEFAULT_ROOM: Room = {
@@ -49,23 +50,21 @@ export function setSurface(scene: Scene, name: SurfaceName, patch: Partial<Surfa
   };
 }
 
+/** Throws a RangeError naming the field if a room isn't valid. */
 export function assertRoom(room: Room): void {
   assertRoomSize(room);
   for (const name of ['floor', 'walls', 'ceiling'] as const)
     assertSurface(name, room.surfaces[name]);
+  for (const [name, surface] of Object.entries(room.wallFinishes ?? {})) {
+    if (!(ROOM_WALLS as readonly string[]).includes(name)) {
+      throw new RangeError(`room.wallFinishes has an unknown wall "${name}"`);
+    }
+    assertSurface(name, surface);
+  }
 }
 
 function assertRoomSize(size: RoomSize): void {
   assertPositive('room.width', size.width);
   assertPositive('room.depth', size.depth);
   assertPositive('room.height', size.height);
-}
-
-function assertSurface(name: SurfaceName, surface: Surface): void {
-  assertHexColor(`${name}.color`, surface.color);
-  // ρ = 1 would make the inter-reflection estimate diverge (SPEC §6).
-  assertInRange(`${name}.reflectance`, surface.reflectance, 0, 0.99);
-  if (surface.texture !== undefined && (typeof surface.texture !== 'string' || !surface.texture)) {
-    throw new RangeError(`${name}.texture must be a texture id, got ${String(surface.texture)}`);
-  }
 }

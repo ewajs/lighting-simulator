@@ -9,23 +9,28 @@ import {
   MIN_WALL_THICKNESS_M,
   roomExtent,
   wallBoxes,
+  wallFaceSurface,
   wallSides,
   type Door,
   type Scene,
   type Simulator,
   type Wall,
   type WallAxis,
+  type WallFace,
   type WallPatch,
 } from '@luxstudio/core';
 import { localized, msg, str } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { Copy, Layers, Plus, Trash } from 'lucide';
 import type { FieldChange } from './field-change';
 import { icon, wallIcon } from './icons';
 import { wallAxisLabel, wallNames } from './labels';
 import type { SetSelectionDetail } from './lxs-luminaire-inspector';
+import { EMPTY_DISPLAY_CATALOG, type DisplayCatalog } from './display-catalog';
 import './lxs-number-field';
+import './lxs-surface-editor';
+import type { SurfaceChangeDetail } from './lxs-surface-editor';
 import { chipStyles, inspectorStyles, sharedStyles } from './styles';
 
 /** Step of the length and position fields, in m. */
@@ -37,8 +42,9 @@ const AXES: readonly WallAxis[] = ['x', 'z'];
 
 /**
  * Edits the selected interior walls (ADR 0083): which way one runs, its
- * length, thickness and place, the spaces either side of it (ADR 0084) and
- * its doorways (ADR 0085); duplicate and delete for several. Edits go
+ * length, thickness and place, the spaces either side of it (ADR 0084), its
+ * doorways (ADR 0085) and how each face is finished (ADR 0086); duplicate and
+ * delete for several. Edits go
  * straight to the Simulator, which keeps each wall inside the room; after
  * duplicating, it asks the host to select the copies.
  *
@@ -60,7 +66,7 @@ export class LxsWallInspector extends LitElement {
       .door + .door {
         margin-top: var(--lxs-sp-2);
       }
-      .add-door {
+      .left {
         justify-self: start;
       }
     `,
@@ -69,6 +75,10 @@ export class LxsWallInspector extends LitElement {
   @property({ attribute: false }) simulator: Simulator | undefined;
   @property({ attribute: false }) scene: Scene | undefined;
   @property({ attribute: false }) selection: readonly string[] = [];
+  /** The host's display data; its wall materials are offered for the faces. */
+  @property({ attribute: false }) display: DisplayCatalog = EMPTY_DISPLAY_CATALOG;
+  /** Which face the Finish section edits (ADR 0086). */
+  @state() private face: WallFace = 'before';
 
   override render() {
     const selected = this.scene?.walls.filter((w) => this.selection.includes(w.id)) ?? [];
@@ -154,8 +164,59 @@ export class LxsWallInspector extends LitElement {
         </div>
         <div class="grid-3">${at(across)} ${at(wall.axis)}</div>
       </section>
-      ${this.#spaces(wall)} ${this.#doors(wall)}
+      ${this.#spaces(wall)} ${this.#doors(wall)} ${this.#finish(wall)}
     `;
+  }
+
+  /**
+   * How each of the wall's long faces is finished (ADR 0086): like the room's
+   * walls unless set, e.g. one side painted for the room it faces.
+   */
+  #finish(wall: Wall) {
+    const { room } = this.scene!;
+    const face = this.face;
+    const labels: Record<WallFace, string> =
+      wall.axis === 'x'
+        ? { before: msg('Behind'), after: msg('In front') }
+        : { before: msg('Left'), after: msg('Right') };
+    const materials = (this.display.materials ?? []).filter((m) => m.surfaces.includes('walls'));
+    return html`<section>
+      <h3>${msg('Finish')}</h3>
+      <div class="chips" role="radiogroup" aria-label=${msg('Which face')}>
+        ${(['before', 'after'] as const).map(
+          (option) =>
+            html`<button
+              class="chip"
+              type="button"
+              role="radio"
+              aria-checked=${face === option}
+              @click=${() => (this.face = option)}
+            >
+              ${labels[option]}${wall.finishes?.[option] ? ' •' : ''}
+            </button>`,
+        )}
+      </div>
+      <lxs-surface-editor
+        label=${labels[face]}
+        .surface=${wallFaceSurface(room, wall, face)}
+        .materials=${materials}
+        @lxs-surface-change=${({ detail }: CustomEvent<SurfaceChangeDetail>) =>
+          this.simulator?.setWallFaceFinish(wall.id, face, detail.patch, {
+            mergeKey: detail.mergeKey,
+          })}
+      ></lxs-surface-editor>
+      ${
+        wall.finishes?.[face]
+          ? html`<button
+              class="btn left"
+              type="button"
+              @click=${() => this.simulator?.setWallFaceFinish(wall.id, face, null)}
+            >
+              ${msg("Like the room's walls")}
+            </button>`
+          : ''
+      }
+    </section>`;
   }
 
   /**
@@ -223,7 +284,7 @@ export class LxsWallInspector extends LitElement {
         </div>`;
       })}
       <button
-        class="btn add-door"
+        class="btn left"
         type="button"
         @click=${() => setDoors([...wall.doors, newDoor(wall, room)])}
       >

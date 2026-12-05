@@ -20,6 +20,7 @@ import {
   type LuminairePatch,
 } from './luminaires';
 import { DEFAULT_ROOM, resizeRoom, setSurface, type RoomSize } from './room';
+import { setRoomWallFinish, setWallFaceFinish } from './finishes';
 import { assertScene } from './scene-file';
 import { duplicateItems, removeItems } from './scene-items';
 import type {
@@ -34,7 +35,9 @@ import type {
   SurfaceName,
   TextureImage,
   TextureProvider,
+  RoomWall,
   WallAxis,
+  WallFace,
 } from './types';
 import { DEFAULT_DAYLIGHT, updateDaylight, type DaylightPatch } from './daylight';
 
@@ -248,6 +251,33 @@ export class Simulator {
    */
   setSurface(name: SurfaceName, patch: Partial<Surface>, options?: EditOptions): void {
     this.#commit(setSurface(this.#scene, name, patch), options, `Finish ${name}`, patch);
+  }
+
+  /**
+   * Finishes one of the room's own walls unlike the rest, e.g. an accent wall
+   * (ADR 0086): `patch` changes how it looks now. `null` finishes it as the
+   * rest again.
+   */
+  setRoomWallFinish(wall: RoomWall, patch: Partial<Surface> | null, options?: EditOptions): void {
+    this.#commit(setRoomWallFinish(this.#scene, wall, patch), options, `Finish ${wall}`, patch);
+  }
+
+  /**
+   * Finishes one face of an interior wall unlike the room's walls (ADR 0086):
+   * `patch` changes how it looks now. `null` finishes it as the room's walls
+   * again. Throws for an unknown id or an invalid value.
+   */
+  setWallFaceFinish(
+    id: string,
+    face: WallFace,
+    patch: Partial<Surface> | null,
+    options?: EditOptions,
+  ): void {
+    this.#commit(setWallFaceFinish(this.#scene, id, face, patch), options, 'Finish wall face', {
+      id,
+      face,
+      patch,
+    });
   }
 
   /**

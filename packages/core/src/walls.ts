@@ -4,6 +4,7 @@
 // inside the room, and the walls joined to one following it (ADR 0084).
 
 import { assertDoor, constrainDoors } from './doors';
+import { assertSurface, WALL_FACES } from './finishes';
 import { clamp } from './math';
 import type { FloorPoint, Room, Scene, Vec3, Wall, WallAxis } from './types';
 import { assertFinite, assertPositive } from './validate';
@@ -253,4 +254,10 @@ export function assertWall(wall: Wall): void {
   assertPositive(`${name} length`, wall.length);
   assertPositive(`${name} thickness`, wall.thickness);
   wall.doors.forEach((door, k) => assertDoor(door, `${name} doors[${k}]`));
+  for (const [face, surface] of Object.entries(wall.finishes ?? {})) {
+    if (!(WALL_FACES as readonly string[]).includes(face)) {
+      throw new RangeError(`${name} has an unknown face "${face}"`);
+    }
+    assertSurface(`${name} ${face}`, surface);
+  }
 }

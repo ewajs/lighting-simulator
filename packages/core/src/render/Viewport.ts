@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { constrainPosition, defaultPosition, mountSurfaceHit, roomSurfaceHit } from '../placement';
 import type { Simulator } from '../simulator';
 import { findItem, itemCentre } from '../scene-items';
-import type { FloorPoint, PickTarget, Scene, SurfaceName } from '../types';
+import type { FloorPoint, PickTarget, Scene, Surface } from '../types';
 import {
   indirectIlluminance,
   MIN_FILL_LUX,
@@ -32,7 +32,6 @@ import {
 import { SurfaceTextures, type PreparedTexture } from './SurfaceTextures';
 
 const VIEW_TRANSITION_MS = 450;
-const SURFACE_NAMES: readonly SurfaceName[] = ['floor', 'walls', 'ceiling'];
 /** Weight of each new frame in the smoothed frame time: about a second's memory at 60 fps. */
 const FRAME_SMOOTHING = 0.05;
 /** How far below the horizon the camera may orbit, in radians from straight down: 0.85 π, 63° below. */
@@ -153,8 +152,8 @@ export class Viewport {
   readonly #loadingListeners = new Set<(loading: boolean) => void>();
   /** What was last reported to loading listeners. */
   #lastLoading = false;
-  /** Each surface's texture as last drawn: kept while a new one loads, so no plain colour flashes. */
-  #shownTextures: Partial<Record<SurfaceName, PreparedTexture>> = {};
+  /** Each surface's texture as last drawn, by surface: kept while a new one loads, so no plain colour flashes. */
+  readonly #shownTextures = new Map<string, PreparedTexture>();
   #renderMode: RenderMode = 'realistic';
   #exposureEv = 0;
   #highlighted: readonly string[] = [];
@@ -593,24 +592,33 @@ export class Viewport {
    */
   #updateRoom(): void {
     const { room, windows } = this.#simulator.scene;
-    const shown: Partial<Record<SurfaceName, PreparedTexture>> = {};
-    this.#room.update(room, windows, this.#shading, (name) => {
-      const id = room.surfaces[name].texture;
-      const texture = id && this.#textures.get(id, this.#simulator.texture(id));
-      shown[name] =
-        texture || (id && !this.#textureReady(id) ? this.#shownTextures[name] : undefined);
-      return shown[name];
-    });
-    this.#shownTextures = shown;
-    // Interior walls are finished as the room's walls: a texture that arrives shows on them too.
+    this.#room.update(room, windows, this.#shading, (face, surface) =>
+      this.#textureFor(face, surface),
+    );
+    // A texture that arrives may be on the interior walls too.
     this.#syncWalls();
     this.#reportLoading();
   }
 
-  /** Brings the interior walls up to date, with the room walls' texture as last drawn. */
+  /** Brings the interior walls up to date, each part with its texture as last drawn. */
   #syncWalls(): void {
-    const texture = this.#shading === 'clay' ? undefined : this.#shownTextures.walls;
-    this.#walls.sync(this.#simulator.scene, this.#highlighted, this.#shading, texture);
+    this.#walls.sync(this.#simulator.scene, this.#highlighted, this.#shading, (key, surface) =>
+      this.#textureFor(key, surface),
+    );
+  }
+
+  /**
+   * The texture to draw on the surface `key` names, finished as `surface`:
+   * its texture once it's ready, or while a new one loads, the one it had.
+   */
+  #textureFor(key: string, surface: Surface): PreparedTexture | undefined {
+    const id = surface.texture;
+    const texture = id ? this.#textures.get(id, this.#simulator.texture(id)) : undefined;
+    const shown =
+      texture ?? (id && !this.#textureReady(id) ? this.#shownTextures.get(key) : undefined);
+    if (shown) this.#shownTextures.set(key, shown);
+    else this.#shownTextures.delete(key);
+    return shown;
   }
 
   /**
@@ -619,13 +627,10 @@ export class Viewport {
    * luminaire or surface waits meanwhile (ADR 0054).
    */
   get loading(): boolean {
-    const { luminaires, room } = this.#simulator.scene;
-    const products = new Set(luminaires.map((l) => l.productId));
+    const scene = this.#simulator.scene;
+    const products = new Set(scene.luminaires.map((l) => l.productId));
     for (const id of products) if (!this.#productReady(id)) return true;
-    return SURFACE_NAMES.some((name) => {
-      const id = room.surfaces[name].texture;
-      return id !== undefined && !this.#textureReady(id);
-    });
+    return usedTextures(scene).some((id) => !this.#textureReady(id));
   }
 
   /**
@@ -796,4 +801,14 @@ export class Viewport {
     const size = new THREE.Vector2(rect.width, rect.height);
     return this.#luminaires.nearestOnScreen(this.#camera, pointer, size, PICK_SLOP_PX) ?? null;
   }
+}
+
+/** The textures a scene's surfaces show: the room's, its walls' own and its interior walls'. */
+function usedTextures({ room, walls }: Scene): string[] {
+  const surfaces = [
+    ...Object.values(room.surfaces),
+    ...Object.values(room.wallFinishes ?? {}),
+    ...walls.flatMap((wall) => Object.values(wall.finishes ?? {})),
+  ];
+  return surfaces.flatMap((surface) => (surface.texture ? [surface.texture] : []));
 }

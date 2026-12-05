@@ -9,7 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
-      'interior-wall': `Pared`,
+      'all-walls': `Todas`,
+'interior-wall': `Pared`,
 's003d9ec3cbee7cb1': str`${0} · ${1} luminarias · ${2} muebles`,
 's01ed47d3bf697094': `Desactualizado`,
 's02815586ca8e2755': `Obra`,
@@ -46,6 +47,7 @@
 's19ffc8e54e5940f3': `Ver el manual completo`,
 's1a249b1921e2bdea': `apagada`,
 's1a4d393d083de02a': str`Luminarias: ${0}`,
+'s1ab06757c233e6af': `Qué cara`,
 's1b3a3c50a93313d9': `Iluminancia (lx)`,
 's1bf2abc5f5483970': str`${0} está dañado y no se puede abrir.`,
 's1d02e59756f16913': `No se pudo crear un enlace a esta escena.`,
@@ -85,6 +87,7 @@
 's352719d86112de9a': `Ayuda`,
 's36234b9e971fd695': `Apertura del haz`,
 's366991b9c9287765': `Derecha`,
+'s36dbeef51a59f77f': `Qué paredes`,
 's373a9f0c74f92155': `Con Orientar (E), arrastrá el punto a donde querés la luz, o girá el aro.`,
 's379c18aec5654894': `Mover`,
 's38ae7de61ceb8e1d': `Abrir…`,
@@ -179,6 +182,7 @@
 's7cdcaad4e374d9b7': str`${0} luminarias usan productos que este catálogo no tiene: se conservan, pero no se muestran.`,
 's7d8c91d3c8904b5b': `Living`,
 's7e9d0b96d39e517d': `Color`,
+'s7f549562aab71ff3': `Como las paredes del ambiente`,
 's7f59f507e02a2f38': `Vista`,
 's805e67e9597d25d0': `Mirá la luz en números`,
 's8129f98efad34eda': `Un dedo en un lugar vacío gira la vista, dos dedos la desplazan y pellizcando acercás.`,
@@ -199,6 +203,7 @@
 's8da37c19f4068f7c': `Maceta`,
 's8dd37619f42fa90c': `Giro`,
 's8e7a4862aeb198de': `Tapizado`,
+'s8e8a8bcb8d744b7a': `Como las demás paredes`,
 's8e985aeeca6a8166': `Blanco`,
 's8f4be9f086eb530f': `Deshacer`,
 's8f8c223b2411e2a5': `Ajustá la luz`,
