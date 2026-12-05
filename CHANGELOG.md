@@ -29,6 +29,11 @@ milestones and their PRs, to give the history a shape.
   section. Light passes through them, and only there; they stay put in the
   room as joined walls move around them. Scene files are now version 4;
   version 3 walls open without doors (ADR 0085).
+- A finish per wall (B4): each of the room's walls, and each face of an
+  interior wall, can be painted or textured on its own, e.g. an accent wall,
+  and set back to match the rest; in the picture and in bounced light. The
+  room inspector picks All or one wall; the wall inspector has a Finish
+  section per face. Scene files are now version 5 (ADR 0086).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

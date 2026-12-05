@@ -4,7 +4,8 @@
 // room shapes can become patches later without changing the solve.
 
 import { add, rotateY, scale } from '../math';
-import type { Room, Vec3 } from '../types';
+import { roomWallSurface } from '../finishes';
+import type { Room, RoomWall, Vec3 } from '../types';
 import type { Blocker } from './occlusion';
 
 /** A flat piece of a reflecting surface. */
@@ -133,7 +134,8 @@ export function roomPatches(room: Room, sizeM: number, cuts: PatchCuts = NO_CUTS
   const flip = (n: Vec3) => scale(n, -1);
   const floor = surfaces.floor.reflectance;
   const ceiling = surfaces.ceiling.reflectance;
-  const walls = surfaces.walls.reflectance;
+  // Each wall as it's finished (ADR 0086).
+  const wall = (name: RoomWall) => roomWallSurface(room, name).reflectance;
   const face = (
     corner: Vec3,
     u: Vec3,
@@ -146,10 +148,10 @@ export function roomPatches(room: Room, sizeM: number, cuts: PatchCuts = NO_CUTS
   return [
     ...face({ x: x0, y: 0, z: z0 }, X, Z, width, depth, Y, floor),
     ...face({ x: x0, y: height, z: z0 }, X, Z, width, depth, flip(Y), ceiling),
-    ...face({ x: x0, y: 0, z: z0 }, Z, Y, depth, height, X, walls),
-    ...face({ x: -x0, y: 0, z: z0 }, Z, Y, depth, height, flip(X), walls),
-    ...face({ x: x0, y: 0, z: z0 }, X, Y, width, height, Z, walls),
-    ...face({ x: x0, y: 0, z: -z0 }, X, Y, width, height, flip(Z), walls),
+    ...face({ x: x0, y: 0, z: z0 }, Z, Y, depth, height, X, wall('wall-x-')),
+    ...face({ x: -x0, y: 0, z: z0 }, Z, Y, depth, height, flip(X), wall('wall-x+')),
+    ...face({ x: x0, y: 0, z: z0 }, X, Y, width, height, Z, wall('wall-z-')),
+    ...face({ x: x0, y: 0, z: -z0 }, X, Y, width, height, flip(Z), wall('wall-z+')),
   ];
 }
 
@@ -163,7 +165,7 @@ const ON_FLOOR_M = 1e-6;
  * divided at `cuts` (ADR 0083).
  */
 export function boxPatches(blocker: Blocker, sizeM: number, cuts: PatchCuts = NO_CUTS): Patch[] {
-  const { centre, half, yawRad, reflectance } = blocker;
+  const { centre, half, yawRad, reflectance, sides } = blocker;
   // The box's own axes in the room: x across, y up, z front to back.
   const ax = rotateY({ x: 1, y: 0, z: 0 }, yawRad);
   const ay = { x: 0, y: 1, z: 0 };
@@ -172,8 +174,13 @@ export function boxPatches(blocker: Blocker, sizeM: number, cuts: PatchCuts = NO
     add(centre, add(scale(ax, x), add(scale(ay, y), scale(az, z))));
   const neg = (v: Vec3) => scale(v, -1);
   const [hx, hy, hz] = [half.x, half.y, half.z];
+  // A face across `sides.axis` reflects as that side is finished.
+  const reflectanceOf = (normal: Vec3) => {
+    if (!sides || Math.abs(normal[sides.axis]) < 0.5) return reflectance;
+    return normal[sides.axis] < 0 ? sides.minus : sides.plus;
+  };
   const face = (corner: Vec3, u: Vec3, v: Vec3, lu: number, lv: number, normal: Vec3) =>
-    rectanglePatches(corner, u, v, lu, lv, normal, reflectance, sizeM, cuts);
+    rectanglePatches(corner, u, v, lu, lv, normal, reflectanceOf(normal), sizeM, cuts);
   const faces = [
     face(point(-hx, hy, -hz), ax, az, 2 * hx, 2 * hz, ay),
     face(point(hx, -hy, -hz), az, ay, 2 * hz, 2 * hy, ax),

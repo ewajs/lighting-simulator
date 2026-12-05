@@ -7,6 +7,7 @@ import { FINISHES } from '../furniture-kinds';
 import type { Furniture, FurnitureKind, Room, Vec3, Wall } from '../types';
 import { DEG } from '../math';
 import { wallBoxes } from '../doors';
+import { wallFaceSurface } from '../finishes';
 
 /**
  * The thickness of a table or desk top, in m. Matches TOP_THICKNESS in
@@ -45,6 +46,11 @@ export interface Blocker {
   readonly yawRad: number;
   /** The share of light its faces reflect, diffusely, 0–1: its main finish's (ADR 0063). */
   readonly reflectance: number;
+  /**
+   * The faces across one of its own axes, when they reflect otherwise: an
+   * interior wall's two long faces, each with its own finish (ADR 0086).
+   */
+  readonly sides?: { readonly axis: 'x' | 'z'; readonly minus: number; readonly plus: number };
 }
 
 /** A segment shorter than this inside a box doesn't count as blocked, in m: points on a box's face stay lit from outside. */
@@ -78,16 +84,21 @@ export function furnitureBlockers(furniture: readonly Furniture[]): Blocker[] {
  * room's walls do.
  */
 export function wallBlockers(walls: readonly Wall[], room: Room): Blocker[] {
-  return walls
-    .flatMap((wall) => wallBoxes(wall, room))
-    .map(({ min, max }) => {
-      return {
-        centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
-        half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
-        yawRad: 0,
-        reflectance: room.surfaces.walls.reflectance,
-      };
-    });
+  return walls.flatMap((wall) => {
+    // Its long faces as they're finished (ADR 0086); its ends and top as the room's walls.
+    const sides = {
+      axis: wall.axis === 'x' ? ('z' as const) : ('x' as const),
+      minus: wallFaceSurface(room, wall, 'before').reflectance,
+      plus: wallFaceSurface(room, wall, 'after').reflectance,
+    };
+    return wallBoxes(wall, room).map(({ min, max }) => ({
+      centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
+      half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
+      yawRad: 0,
+      reflectance: room.surfaces.walls.reflectance,
+      sides,
+    }));
+  });
 }
 
 /**

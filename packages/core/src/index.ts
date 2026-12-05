@@ -109,6 +109,7 @@ export type {
   PickTarget,
   Product,
   Room,
+  RoomWall,
   RoomWindow,
   Daylight,
   SkyKind,
@@ -124,6 +125,7 @@ export type {
   Door,
   Wall,
   WallAxis,
+  WallFace,
   WindowCovering,
   WindowSurface,
 } from './types';
@@ -153,6 +155,7 @@ export {
   wallBoxes,
 } from './doors';
 export type { Box } from './doors';
+export { ROOM_WALLS, roomWallSurface, WALL_FACES, wallFaceSurface } from './finishes';
 export {
   addWindow,
   assertWindow,

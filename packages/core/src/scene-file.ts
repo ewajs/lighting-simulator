@@ -50,6 +50,9 @@ const UPGRADES: readonly SceneUpgrade[] = [
           ),
         }
       : scene,
+  // 4 → 5: walls could be finished one by one (ADR 0086); a version 4 scene
+  // has every wall finished alike, which is what no finishes of their own say.
+  (scene) => scene,
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -195,7 +198,11 @@ function readWindow(value: unknown, index: number): RoomWindow {
 function readWall(value: unknown, index: number): Wall {
   const name = `walls[${index}]`;
   const wall = record(value, name);
+  const finishes =
+    wall.finishes === undefined ? undefined : record(wall.finishes, `${name}.finishes`);
   return {
+    // Checked against the two faces by assertWall.
+    ...(finishes && { finishes: readFinishes(finishes, `${name}.finishes`) }),
     id: string(wall.id, `${name}.id`),
     // Checked against the two axes by assertWall.
     axis: string(wall.axis, `${name}.axis`) as WallAxis,
@@ -214,10 +221,21 @@ function readWall(value: unknown, index: number): Wall {
   };
 }
 
+/** A map of surfaces by name, as wall finishes are: the names are checked by the scene's assertions. */
+function readFinishes(finishes: Record<string, unknown>, path: string): Record<string, Surface> {
+  return Object.fromEntries(
+    Object.entries(finishes).map(([key, surface]) => [key, readSurface(surface, `${path}.${key}`)]),
+  );
+}
+
 function readRoom(value: unknown): Room {
   const room = record(value, 'room');
   const surfaces = record(room.surfaces, 'room.surfaces');
+  const finishes =
+    room.wallFinishes === undefined ? undefined : record(room.wallFinishes, 'room.wallFinishes');
   return {
+    // Checked against the four walls by assertRoom.
+    ...(finishes && { wallFinishes: readFinishes(finishes, 'room.wallFinishes') }),
     width: number(room.width, 'room.width'),
     depth: number(room.depth, 'room.depth'),
     height: number(room.height, 'room.height'),

@@ -215,7 +215,7 @@
   <target>Cielorraso</target>
 </trans-unit>
 <trans-unit id="s6282ee4c5295cdb3">
-  <source><x id="0" equiv-text="${label}"/> colour</source>
+  <source><x id="0" equiv-text="${this.label}"/> colour</source>
   <target>Color de <x id="0" equiv-text="${label}"/></target>
 </trans-unit>
 <trans-unit id="s71ddb19f3752ec52">
@@ -1295,6 +1295,26 @@
 <trans-unit id="s2d096db6db8f7544">
   <source>Add door</source>
   <target>Agregar puerta</target>
+</trans-unit>
+<trans-unit id="s36dbeef51a59f77f">
+  <source>Which walls</source>
+  <target>Qué paredes</target>
+</trans-unit>
+<trans-unit id="s8e8a8bcb8d744b7a">
+  <source>Like the other walls</source>
+  <target>Como las demás paredes</target>
+</trans-unit>
+<trans-unit id="s1ab06757c233e6af">
+  <source>Which face</source>
+  <target>Qué cara</target>
+</trans-unit>
+<trans-unit id="s7f549562aab71ff3">
+  <source>Like the room's walls</source>
+  <target>Como las paredes del ambiente</target>
+</trans-unit>
+<trans-unit id="all-walls">
+  <source>All</source>
+  <target>Todas</target>
 </trans-unit>
 </body>
 </file>

@@ -138,6 +138,7 @@ export class LxsInspector extends LitElement {
           .simulator=${this.simulator}
           .scene=${this.scene}
           .selection=${this.selection}
+          .display=${this.display}
         ></lxs-wall-inspector>`;
       default:
         return html`<lxs-room-inspector

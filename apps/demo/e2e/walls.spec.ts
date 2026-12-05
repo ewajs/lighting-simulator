@@ -28,7 +28,10 @@ async function field(page: Page, label: 'X' | 'Z' | 'Largo' | 'Espesor'): Promis
 
 /** Sets the inspector's number field with this label, as typing a value and pressing Enter. */
 async function setField(page: Page, label: string, value: string): Promise<void> {
-  const input = page.locator('lxs-wall-inspector').getByRole('textbox', { name: label });
+  // From the start of its name: a face's colour picker is named after the side too.
+  const input = page
+    .locator('lxs-wall-inspector')
+    .getByRole('textbox', { name: new RegExp(`^${label}`) });
   await input.fill(value);
   await input.press('Enter');
 }
@@ -225,5 +228,35 @@ test(
     await expect(door).toHaveCount(0);
     await page.keyboard.press('ControlOrMeta+z');
     await expect(door).toHaveCount(1);
+  },
+);
+
+test(
+  "one of the room's walls and a face of an interior wall are painted on their own, and set back",
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    // The Walls section: the floor and the ceiling offer the same colours.
+    const room = page
+      .locator('lxs-room-inspector section')
+      .filter({ has: page.getByRole('radiogroup', { name: 'Qué paredes' }) });
+    await room.getByRole('radio', { name: 'Pared del fondo' }).click();
+    await room.getByRole('button', { name: 'Carbón' }).click();
+    await expect(room.getByRole('radio', { name: 'Pared del fondo •' })).toBeVisible();
+    await expect(room.getByRole('button', { name: 'Como las demás paredes' })).toBeVisible();
+
+    await addWall(page, 'de lado a lado');
+    const wall = page.locator('lxs-wall-inspector');
+    await wall.getByRole('radio', { name: 'Delante' }).click();
+    await wall.getByRole('button', { name: 'Gris cálido' }).click();
+    await expect(wall.getByRole('radio', { name: 'Delante •' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('walls-painted.png');
+
+    // Undo takes the face's paint off; the back wall's goes with its own button.
+    await page.keyboard.press('ControlOrMeta+z');
+    await room.getByRole('radio', { name: 'Pared del fondo •' }).click();
+    await room.getByRole('button', { name: 'Como las demás paredes' }).click();
+    await expect(room.getByRole('radio', { name: 'Pared del fondo', exact: true })).toBeVisible();
   },
 );

@@ -46,7 +46,7 @@ describe('serializeScene and parseScene', () => {
   it('round-trip a scene', () => {
     const scene = sampleScene();
     const text = serializeScene(scene);
-    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 4 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 5 });
     expect(parseScene(text).windows).toHaveLength(2);
     expect(parseScene(text).walls).toHaveLength(1);
     expect(parseScene(text)).toEqual(scene);
@@ -69,9 +69,9 @@ describe('serializeScene and parseScene', () => {
   it('tells other files apart from damaged scene files', () => {
     expect(failure('not json').problem).toBe('not-a-scene');
     expect(failure('{"name": "package.json"}').problem).toBe('not-a-scene');
-    const newer = failure(fileWith(sampleScene(), 5));
+    const newer = failure(fileWith(sampleScene(), 6));
     expect(newer.problem).toBe('newer-version');
-    expect(newer.message).toMatch(/version 5.*up to 4/);
+    expect(newer.message).toMatch(/version 6.*up to 5/);
     expect(failure(fileWith(sampleScene(), 0.5)).problem).toBe('invalid');
   });
 
@@ -148,6 +148,21 @@ describe('serializeScene and parseScene', () => {
     expect(parseScene(serializeScene(withDoor)).walls[0]!.doors).toEqual([door]);
     const broken = { ...scene, walls: [{ ...wall!, doors: [{ ...door, width: 0 }] }] };
     expect(failure(fileWith(broken)).message).toMatch(/doors\[0\]\.width/);
+  });
+
+  it("keeps walls' own finishes, and refuses one for a wall that doesn't exist", () => {
+    const scene = sampleScene();
+    const accent = { color: '#2f4a6b', reflectance: 0.2 };
+    const finished = {
+      ...scene,
+      room: { ...scene.room, wallFinishes: { 'wall-z-': accent } },
+      walls: scene.walls.map((wall) => ({ ...wall, finishes: { after: accent } })),
+    };
+    expect(parseScene(serializeScene(finished))).toEqual(finished);
+    const unknown = { ...finished, room: { ...finished.room, wallFinishes: { roof: accent } } };
+    expect(failure(fileWith(unknown)).message).toMatch(/unknown wall "roof"/);
+    const sideways = { ...finished, walls: [{ ...finished.walls[0]!, finishes: { top: accent } }] };
+    expect(failure(fileWith(sideways)).message).toMatch(/unknown face "top"/);
   });
 
   it('refuses a wall with an unknown axis or no length', () => {
