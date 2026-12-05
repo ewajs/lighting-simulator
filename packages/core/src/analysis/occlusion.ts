@@ -6,7 +6,7 @@
 import { FINISHES } from '../furniture-kinds';
 import type { Furniture, FurnitureKind, Room, Vec3, Wall } from '../types';
 import { DEG } from '../math';
-import { wallBounds } from '../walls';
+import { wallBoxes } from '../doors';
 
 /**
  * The thickness of a table or desk top, in m. Matches TOP_THICKNESS in
@@ -74,18 +74,20 @@ export function furnitureBlockers(furniture: readonly Furniture[]): Blocker[] {
 
 /**
  * The boxes the room's interior walls block light with (ADR 0083): from the
- * floor to the ceiling, reflecting as the room's walls do.
+ * floor to the ceiling, around their doorways (ADR 0085), reflecting as the
+ * room's walls do.
  */
 export function wallBlockers(walls: readonly Wall[], room: Room): Blocker[] {
-  return walls.map((wall) => {
-    const { min, max } = wallBounds(wall, room);
-    return {
-      centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
-      half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
-      yawRad: 0,
-      reflectance: room.surfaces.walls.reflectance,
-    };
-  });
+  return walls
+    .flatMap((wall) => wallBoxes(wall, room))
+    .map(({ min, max }) => {
+      return {
+        centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
+        half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
+        yawRad: 0,
+        reflectance: room.surfaces.walls.reflectance,
+      };
+    });
 }
 
 /**

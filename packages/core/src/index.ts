@@ -121,6 +121,7 @@ export type {
   TextureImage,
   TextureProvider,
   Vec3,
+  Door,
   Wall,
   WallAxis,
   WindowCovering,
@@ -143,6 +144,15 @@ export {
   wallSides,
 } from './walls';
 export type { AddWallOptions, WallPatch, WallSide } from './walls';
+export {
+  constrainDoors,
+  DOOR_HEIGHT_M,
+  DOOR_WIDTH_M,
+  MIN_DOOR_HEIGHT_M,
+  MIN_DOOR_WIDTH_M,
+  wallBoxes,
+} from './doors';
+export type { Box } from './doors';
 export {
   addWindow,
   assertWindow,

@@ -12,6 +12,7 @@ const sideToSide: Wall = {
   position: { x: 0, y: 0, z: 0.5 },
   length: 5,
   thickness: 0.1,
+  doors: [],
 };
 
 /** Looking straight down at a floor point. */
@@ -54,7 +55,7 @@ describe('drawnWall', () => {
     // From the back wall to the centre line of the wall at z = 0.5.
     const shape = drawnWall({ x: 1, z: -2 }, { x: 1, z: 0.5 }, [sideToSide])!;
     expect(shape.length).toBeCloseTo(2.5 + WALL_THICKNESS_M / 2, 12);
-    const drawn = { ...shape, id: 'd', thickness: 0.1 };
+    const drawn = { ...shape, id: 'd', thickness: 0.1, doors: [] };
     expect(joinedEnds(drawn, sideToSide)).toEqual(['end']);
   });
 });
@@ -77,6 +78,7 @@ describe('WallDraw', () => {
         position: { x: expect.closeTo(-0.15, 12) as number, y: 0, z: -1 },
         length: expect.closeTo(2.7, 12) as number,
         thickness: WALL_THICKNESS_M,
+        doors: [],
       },
     ]);
     sim.undo();

@@ -195,3 +195,35 @@ test(
     await expect(page.getByRole('listbox', { name: 'Paredes' })).toHaveCount(0);
   },
 );
+
+test(
+  'a door is added to a wall, sized and placed in the inspector, and removed',
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    await addWall(page, 'de lado a lado');
+    await page.getByRole('button', { name: 'Agregar puerta' }).click();
+    const door = page.locator('lxs-wall-inspector .door');
+    await expect(door).toHaveCount(1);
+    const doorField = async (label: string) =>
+      Number((await door.getByRole('textbox', { name: label }).inputValue()).replace(',', '.'));
+    // A usual door in the middle of the 5 m wall: 2.1 m from its left end.
+    expect(await doorField('Desde el inicio')).toBe(2.1);
+    expect(await doorField('Ancho')).toBe(0.8);
+    expect(await doorField('Altura')).toBe(2);
+
+    const input = door.getByRole('textbox', { name: 'Desde el inicio' });
+    await input.fill('3');
+    await input.press('Enter');
+    await expect.poll(() => doorField('Desde el inicio')).toBe(3);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('wall-with-door.png');
+
+    await page.getByRole('tab', { name: 'Escena' }).click();
+    await page.getByRole('option', { name: /Pared 1/ }).click();
+    await page.getByRole('button', { name: 'Quitar Puerta 1' }).click();
+    await expect(door).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(door).toHaveCount(1);
+  },
+);

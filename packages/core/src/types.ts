@@ -176,9 +176,22 @@ export interface RoomWindow {
 export type WallAxis = 'x' | 'z';
 
 /**
+ * A doorway in an interior wall (ADR 0085): an opening from the floor up,
+ * through the wall's thickness, with the wall above it as a lintel.
+ */
+export interface Door {
+  /** Its centre along the wall, from the wall's centre, in m: negative towards −x or −z. */
+  readonly offset: number;
+  readonly width: number;
+  /** From the floor to the lintel, in m. As tall as the room, there's no lintel. */
+  readonly height: number;
+}
+
+/**
  * An interior wall (ADR 0083): a straight partition from the floor to the
  * ceiling, running along x or z, that divides the room into spaces. It is a
- * box: `length` along its axis, `thickness` across it, the room's height up.
+ * box: `length` along its axis, `thickness` across it, the room's height up,
+ * with its doorways cut out of it.
  */
 export interface Wall {
   readonly id: string;
@@ -189,6 +202,8 @@ export interface Wall {
   readonly length: number;
   /** Across its axis, in m. */
   readonly thickness: number;
+  /** Its doorways (ADR 0085), in no particular order. */
+  readonly doors: readonly Door[];
 }
 
 /** The four kinds of things placed in a room. */

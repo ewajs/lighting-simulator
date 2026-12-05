@@ -3,6 +3,7 @@
 // other scene items are: adding, changing and copying walls, keeping them
 // inside the room, and the walls joined to one following it (ADR 0084).
 
+import { assertDoor, constrainDoors } from './doors';
 import { clamp } from './math';
 import type { FloorPoint, Room, Scene, Vec3, Wall, WallAxis } from './types';
 import { assertFinite, assertPositive } from './validate';
@@ -44,7 +45,8 @@ export function wallBounds(wall: Wall, room: Room): { min: Vec3; max: Vec3 } {
 /**
  * Keeps a wall where it can be: its thickness within MIN_WALL_THICKNESS_M–
  * MAX_WALL_THICKNESS_M, its length from MIN_WALL_LENGTH_M up to the room's
- * extent along it, on the floor, and its whole footprint inside the room.
+ * extent along it, on the floor, its whole footprint inside the room, and its
+ * doors inside it (`constrainDoors`).
  */
 export function constrainWall(wall: Wall, room: Room): Wall {
   const across = acrossAxis(wall.axis);
@@ -63,7 +65,7 @@ export function constrainWall(wall: Wall, room: Room): Wall {
     [wall.axis]: inside(wall.position[wall.axis], length / 2, wall.axis),
     [across]: inside(wall.position[across], thickness / 2, across),
   };
-  return { ...wall, thickness, length, position };
+  return { ...wall, thickness, length, position, doors: constrainDoors(wall.doors, length, room) };
 }
 
 /** The wall fields a host may change. */
@@ -94,6 +96,7 @@ export function addWall(
       position: { x: at?.x ?? 0, y: 0, z: at?.z ?? 0, [axis]: 0 },
       length: roomExtent(scene.room, axis),
       thickness: WALL_THICKNESS_M,
+      doors: [],
       ...fields,
     },
     scene.room,
@@ -185,11 +188,17 @@ export function wallEnds(wall: Wall): [number, number] {
   return [centre - wall.length / 2, centre + wall.length / 2];
 }
 
-/** `wall` reaching from `start` to `end` along its axis, kept inside the room. */
+/**
+ * `wall` reaching from `start` to `end` along its axis, kept inside the room.
+ * Its doors stay where they are in the room, as its ends move around them.
+ */
 function withEnds(wall: Wall, start: number, end: number, room: Room): Wall {
   const [low, high] = start <= end ? [start, end] : [end, start];
-  const position = { ...wall.position, [wall.axis]: (low + high) / 2 };
-  return constrainWall({ ...wall, position, length: high - low }, room);
+  const centre = (low + high) / 2;
+  const moved = centre - wall.position[wall.axis];
+  const position = { ...wall.position, [wall.axis]: centre };
+  const doors = wall.doors.map((door) => ({ ...door, offset: door.offset - moved }));
+  return constrainWall({ ...wall, position, length: high - low, doors }, room);
 }
 
 /** One side of a wall: where its face is, and where the space beyond it ends, across it, in m. */
@@ -243,4 +252,5 @@ export function assertWall(wall: Wall): void {
   }
   assertPositive(`${name} length`, wall.length);
   assertPositive(`${name} thickness`, wall.thickness);
+  wall.doors.forEach((door, k) => assertDoor(door, `${name} doors[${k}]`));
 }

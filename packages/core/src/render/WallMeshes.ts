@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { brightnessScale } from '../texture-asset';
 import type { Room, Scene, Wall } from '../types';
+import { wallBoxes } from '../doors';
 import { wallBounds } from '../walls';
 import { selectionOutline, tagItem } from './overlay';
 import { CLAY_COLOR, type RenderMode } from './RoomMeshes';
@@ -10,18 +11,21 @@ import type { PreparedTexture } from './SurfaceTextures';
 const HIGHLIGHT_MARGIN = 0.02;
 
 interface Item {
-  readonly mesh: THREE.Mesh;
-  /** What the geometry was built for: the wall's size, the room's height and the texture's repeat. */
+  /** At the wall's centre on the floor: its boxes are children, so moving it is one assignment. */
+  readonly root: THREE.Group;
+  /** What the geometry was built for: the wall's size and doors, the room's height and the texture's repeat. */
   readonly shape: string;
+  /** The whole wall's extent around its root, doorways included: what the outline follows. */
+  readonly bounds: THREE.Box3;
   outline?: THREE.Box3Helper;
 }
 
 /**
- * The interior walls (ADR 0083): one box per wall, from the floor to the
- * ceiling, finished as the room's walls are, colour or texture. Unlike the
- * room's own walls, they're solid from every side, so they cast shadows and
- * hide what's behind them. A wall's box is rebuilt when its size changes;
- * moving it only moves its mesh.
+ * The interior walls (ADR 0083): each the boxes it's made of, from the floor
+ * to the ceiling around its doorways (ADR 0085), finished as the room's walls
+ * are, colour or texture. Unlike the room's own walls, they're solid from
+ * every side, so they cast shadows and hide what's behind them. A wall is
+ * rebuilt when its size or doors change; moving it only moves its root.
  */
 export class WallMeshes {
   readonly group = new THREE.Group();
@@ -47,6 +51,7 @@ export class WallMeshes {
         wall.axis,
         wall.length,
         wall.thickness,
+        wall.doors,
         scene.room.height,
         texture?.widthM,
         texture?.heightM,
@@ -57,7 +62,7 @@ export class WallMeshes {
         item = undefined;
       }
       item ??= this.#build(wall, scene.room, shape, texture);
-      item.mesh.position.set(wall.position.x, scene.room.height / 2, wall.position.z);
+      item.root.position.set(wall.position.x, 0, wall.position.z);
       this.#outline(item, highlighted.includes(wall.id));
     }
     for (const id of [...this.#items.keys()]) if (!present.has(id)) this.#remove(id);
@@ -88,27 +93,36 @@ export class WallMeshes {
   }
 
   #build(wall: Wall, room: Room, shape: string, texture: PreparedTexture | undefined): Item {
+    const root = new THREE.Group();
+    const { x, z } = wall.position;
+    for (const { min, max } of wallBoxes(wall, room)) {
+      const size = new THREE.Vector3(max.x - min.x, max.y - min.y, max.z - min.z);
+      const geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
+      textureCoordinates(geometry, size, texture);
+      const mesh = new THREE.Mesh(geometry, this.#material);
+      // Placed from the wall's centre on the floor, where its root stands.
+      mesh.position.set((min.x + max.x) / 2 - x, (min.y + max.y) / 2, (min.z + max.z) / 2 - z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      root.add(mesh);
+    }
+    tagItem(root, wall.id);
     const { min, max } = wallBounds(wall, room);
-    const size = new THREE.Vector3(max.x - min.x, max.y - min.y, max.z - min.z);
-    const geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
-    textureCoordinates(geometry, size, texture);
-    const mesh = new THREE.Mesh(geometry, this.#material);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    tagItem(mesh, wall.id);
-    const item: Item = { mesh, shape };
-    this.group.add(mesh);
+    const bounds = new THREE.Box3(
+      new THREE.Vector3(min.x - x, min.y, min.z - z),
+      new THREE.Vector3(max.x - x, max.y, max.z - z),
+    );
+    const item: Item = { root, shape, bounds };
+    this.group.add(root);
     this.#items.set(wall.id, item);
     return item;
   }
 
   #outline(item: Item, on: boolean): void {
     if (on && !item.outline) {
-      item.mesh.geometry.computeBoundingBox();
-      const box = item.mesh.geometry.boundingBox!.clone().expandByScalar(HIGHLIGHT_MARGIN);
-      const outline = selectionOutline(box);
+      const outline = selectionOutline(item.bounds.clone().expandByScalar(HIGHLIGHT_MARGIN));
       // A child of the wall, so it moves with it.
-      item.mesh.add(outline);
+      item.root.add(outline);
       item.outline = outline;
     } else if (!on && item.outline) {
       this.#removeOutline(item);
@@ -117,7 +131,7 @@ export class WallMeshes {
 
   #removeOutline(item: Item): void {
     if (!item.outline) return;
-    item.mesh.remove(item.outline);
+    item.root.remove(item.outline);
     item.outline.dispose();
     delete item.outline;
   }
@@ -126,8 +140,10 @@ export class WallMeshes {
     const item = this.#items.get(id);
     if (!item) return;
     this.#removeOutline(item);
-    this.group.remove(item.mesh);
-    item.mesh.geometry.dispose();
+    this.group.remove(item.root);
+    for (const child of item.root.children) {
+      if (child instanceof THREE.Mesh) (child.geometry as THREE.BufferGeometry).dispose();
+    }
     this.#items.delete(id);
   }
 }
