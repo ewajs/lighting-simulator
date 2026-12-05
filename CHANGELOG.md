@@ -18,6 +18,12 @@ milestones and their PRs, to give the history a shape.
   shadows, and in the calculation block direct light and daylight and keep
   bounced light on their side. Scene files are now version 3; version 2
   files open without walls (ADR 0083).
+- Drawing walls (B2): a third edit tool, Draw walls (D), draws a wall by
+  dragging over the floor, snapped to the room's walls, other walls' lines
+  and ends, or the grid, its length and the spaces either side shown as it
+  goes. Walls joined to a wall follow it as it moves, and walls against the
+  room's walls follow them as the room is resized. The wall inspector shows
+  the space either side, and typing one moves the wall (ADR 0084).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

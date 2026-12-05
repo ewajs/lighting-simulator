@@ -20,8 +20,11 @@ export interface ItemRules {
   constrain(id: string, position: Vec3): Vec3;
   /** The axes item `id` can slide along at `position`; none if it's unknown. */
   axes(id: string, position: Vec3): MoveAxis[];
-  /** Moves item `id` to `position`, as an edit with `options`. */
-  move(id: string, position: Vec3, options: EditOptions): void;
+  /**
+   * Moves item `id` to `position`, as an edit with `options`. `together` are
+   * the items moving with it in the same gesture, itself included.
+   */
+  move(id: string, position: Vec3, options: EditOptions, together?: readonly string[]): void;
 }
 
 /** The rules for one kind of item in `simulator`'s scene, read as it changes. */
@@ -67,7 +70,9 @@ export function itemRules(simulator: Simulator, kind: ItemKind): ItemRules {
       },
       // A wall slides over the floor, both ways.
       axes: (id) => (wall(id) ? ['x', 'z'] : []),
-      move: (id, position, options) => simulator.updateWall(id, { position }, options),
+      // Walls joined to it follow, unless they're moving with it (ADR 0084).
+      move: (id, position, options, together) =>
+        simulator.updateWall(id, { position }, { ...options, together }),
     };
   }
   const piece = (id: string) => simulator.scene.furniture.find((f) => f.id === id);

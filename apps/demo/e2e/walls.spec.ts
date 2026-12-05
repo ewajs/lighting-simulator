@@ -26,6 +26,35 @@ async function field(page: Page, label: 'X' | 'Z' | 'Largo' | 'Espesor'): Promis
   return Number(value.replace(',', '.'));
 }
 
+/** Sets the inspector's number field with this label, as typing a value and pressing Enter. */
+async function setField(page: Page, label: string, value: string): Promise<void> {
+  const input = page.locator('lxs-wall-inspector').getByRole('textbox', { name: label });
+  await input.fill(value);
+  await input.press('Enter');
+}
+
+/** Drags from one screen point to another, in steps, as a mouse would. */
+async function dragFrom(page: Page, from: Point, to: Point): Promise<void> {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.mouse.up();
+}
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+// In the Plan view at 1280×800 the floor spans x 446–838 and y 253–565 on
+// screen, about 78 px a metre, its centre at (642, 409).
+const PLAN = {
+  backWallAtX1: { x: 720, y: 256 },
+  middleAtX1: { x: 720, y: 409 },
+  leftWallAtZ0: { x: 448, y: 409 },
+};
+
 const selectedCount = (page: Page) => page.getByText(/^Seleccionadas: \d+$/);
 const inspectorHeading = (page: Page) => page.locator('lxs-inspector h2');
 const subtitle = (page: Page) => page.locator('lxs-wall-inspector .sub');
@@ -126,3 +155,43 @@ test('a wall is part of the calculation: the Analysis panel recalculates with it
   await expect.poll(average, { timeout: 30_000 }).not.toBe(open);
   await expect(calculated).toBeVisible();
 });
+
+test(
+  'walls are drawn in the plan; a room is sized by typing, and the walls joined to it follow',
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    await page.getByRole('button', { name: 'Planta' }).click();
+    // The camera flies to the plan in 450 ms (VIEW_TRANSITION_MS); screen points need it there.
+    await page.waitForTimeout(600);
+    await page.keyboard.press('d');
+    await expect(page.getByRole('radio', { name: 'Dibujar' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    // From the back wall to the middle of the room, at x = 1.
+    await dragFrom(page, PLAN.backWallAtX1, PLAN.middleAtX1);
+    await expect(page.getByText('Pared 1', { exact: true })).toBeVisible();
+    await expect(subtitle(page)).toHaveText('De fondo a frente');
+    expect(await field(page, 'Largo')).toBe(2);
+    // From the left wall to the first wall: it reaches the first wall's far face.
+    await dragFrom(page, PLAN.leftWallAtZ0, PLAN.middleAtX1);
+    await expect(page.getByText('Pared 2', { exact: true })).toBeVisible();
+    expect(await field(page, 'Largo')).toBe(3.55);
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('walls-drawn.png');
+
+    // The room behind the second wall made 1.5 m deep: the wall moves, the first follows.
+    await setField(page, 'Detrás', '1,5');
+    await expect.poll(() => field(page, 'Z')).toBe(-0.45);
+    await page.getByRole('tab', { name: 'Escena' }).click();
+    await page.getByRole('option', { name: /Pared 1/ }).click();
+    expect(await field(page, 'Largo')).toBe(1.55);
+
+    // One undo step each: the move, then each wall drawn.
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(() => field(page, 'Largo')).toBe(2);
+    await page.keyboard.press('ControlOrMeta+z');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(page.getByRole('listbox', { name: 'Paredes' })).toHaveCount(0);
+  },
+);

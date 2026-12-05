@@ -5,7 +5,7 @@ import { expect, ready, test, type Page } from './fixtures';
 // refresh the baselines with `npm run test:e2e -- --update-snapshots=changed`.
 const PENDANT = { x: 642, y: 356 };
 const WALL_LIGHT = { x: 845, y: 437 };
-const EMPTY_SPACE = { x: 380, y: 150 };
+const EMPTY_SPACE = { x: 380, y: 230 };
 
 /** Opens the demo and returns the page and console errors seen so far (and from now on). */
 async function openDemo(page: Page): Promise<string[]> {

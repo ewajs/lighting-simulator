@@ -4,6 +4,7 @@ import {
   MIN_WALL_LENGTH_M,
   MIN_WALL_THICKNESS_M,
   roomExtent,
+  wallSides,
   type Scene,
   type Simulator,
   type Wall,
@@ -30,7 +31,8 @@ const AXES: readonly WallAxis[] = ['x', 'z'];
 
 /**
  * Edits the selected interior walls (ADR 0083): which way one runs, its
- * length, thickness and place; duplicate and delete for several. Edits go
+ * length, thickness and place, and the spaces either side of it (ADR 0084);
+ * duplicate and delete for several. Edits go
  * straight to the Simulator, which keeps each wall inside the room; after
  * duplicating, it asks the host to select the copies.
  *
@@ -129,7 +131,45 @@ export class LxsWallInspector extends LitElement {
         </div>
         <div class="grid-3">${at(across)} ${at(wall.axis)}</div>
       </section>
+      ${this.#spaces(wall)}
     `;
+  }
+
+  /**
+   * The spaces either side of the wall, at its middle, to the next wall
+   * across (ADR 0084): typing one moves the wall, and the walls joined to it
+   * follow, so a room is sized by its measurement.
+   */
+  #spaces(wall: Wall) {
+    const { room, walls } = this.scene!;
+    const across = acrossAxis(wall.axis);
+    const { before, after } = wallSides(wall, walls, room);
+    const half = wall.thickness / 2;
+    const extent = roomExtent(room, across);
+    const space = (label: string, value: number, place: (v: number) => number) =>
+      html`<lxs-number-field
+        label=${label}
+        unit="m"
+        .value=${value}
+        .step=${LENGTH_STEP}
+        .min=${0}
+        .max=${extent}
+        @lxs-change=${({ detail }: CustomEvent<FieldChange>) =>
+          this.simulator?.updateWall(
+            wall.id,
+            { position: { ...wall.position, [across]: place(detail.value) } },
+            { mergeKey: detail.mergeKey },
+          )}
+      ></lxs-number-field>`;
+    const [beforeLabel, afterLabel] =
+      wall.axis === 'x' ? [msg('Behind'), msg('In front')] : [msg('Left'), msg('Right')];
+    return html`<section>
+      <h3>${msg('Space either side')}</h3>
+      <div class="grid-3">
+        ${space(beforeLabel, before.face - before.stop, (v) => before.stop + v + half)}
+        ${space(afterLabel, after.stop - after.face, (v) => after.stop - v - half)}
+      </div>
+    </section>`;
   }
 
   #many(selected: readonly Wall[]) {

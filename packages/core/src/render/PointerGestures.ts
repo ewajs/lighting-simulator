@@ -14,12 +14,17 @@ const MAIN_BUTTON = 0;
 /** How long a touch or pen must stay still to count as a long press, in ms. */
 export const LONG_PRESS_MS = 500;
 
-/** Something under the pointer that can be dragged: a fixture, a piece of furniture, part of a handle, or a piece's rotation ring. */
+/**
+ * Something under the pointer that can be dragged: a fixture, a piece of
+ * furniture, a window or wall, part of a handle, a piece's rotation ring, or
+ * the floor where a wall can be drawn (ADR 0084).
+ */
 export type PressTarget =
   | PickTarget
   | { readonly kind: 'move-axis'; readonly axis: MoveAxis }
   | { readonly kind: 'aim'; readonly part: AimPart }
-  | { readonly kind: 'rotate' };
+  | { readonly kind: 'rotate' }
+  | { readonly kind: 'draw' };
 
 /** What the gestures do, supplied by the Viewport. */
 export interface GestureActions {
@@ -156,10 +161,10 @@ export class PointerGestures {
     dragTo(event);
   }
 
-  /** With a mouse, fixtures, furniture and handles show they can be grabbed. */
+  /** With a mouse, fixtures, furniture and handles show they can be grabbed; the floor, that a wall can be drawn. */
   #showHover(event: PointerEvent): void {
     const target = this.#actions.targetAt(event.clientX, event.clientY);
-    this.#canvas.style.cursor = target ? 'grab' : '';
+    this.#canvas.style.cursor = !target ? '' : target.kind === 'draw' ? 'crosshair' : 'grab';
     this.#actions.hover(target);
   }
 

@@ -119,7 +119,7 @@ export class AxisDrag {
     const present = new Set(this.#rules.items().map((item) => item.id));
     for (const [id, start] of this.#start) {
       if (!present.has(id)) continue;
-      this.#rules.move(id, this.#moved(start, distance), options);
+      this.#rules.move(id, this.#moved(start, distance), options, [...this.#start.keys()]);
     }
     return guides;
   }

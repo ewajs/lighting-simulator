@@ -1,4 +1,4 @@
-import { addWall, updateWall, type WallPatch } from './walls';
+import { addWall, updateWall, type AddWallOptions, type WallPatch } from './walls';
 import { addWindow, updateWindow, type WindowPatch, type WindowPreset } from './windows';
 import {
   addFurniture,
@@ -24,7 +24,6 @@ import { assertScene } from './scene-file';
 import { duplicateItems, removeItems } from './scene-items';
 import type {
   Catalog,
-  FloorPoint,
   FurnitureKind,
   ModelProvider,
   Photometry,
@@ -46,6 +45,15 @@ export interface EditOptions {
    * key per slider drag.
    */
   readonly mergeKey?: string;
+}
+
+/** Options for moving a wall as part of a gesture that moves others too. */
+export interface WallEditOptions extends EditOptions {
+  /**
+   * The walls moving with this one in the same gesture, itself included:
+   * they don't follow it as joined walls do (ADR 0084).
+   */
+  readonly together?: readonly string[];
 }
 
 /** Called after every scene change, including undo and redo. */
@@ -341,19 +349,30 @@ export class Simulator {
   /**
    * Adds an interior wall running along `axis` across the whole room, through
    * the floor point `at` or the room centre (ADR 0083), and returns its id.
+   * Other fields given replace the defaults, e.g. a drawn wall's length and
+   * place. With a `mergeKey`, the edits that follow with the same key are
+   * the same undo step, as while a wall is drawn (ADR 0084).
    */
-  addWall(axis: WallAxis = 'x', at?: FloorPoint): string {
+  addWall(axis: WallAxis = 'x', fields: AddWallOptions = {}, options?: EditOptions): string {
     const id = crypto.randomUUID();
-    this.#commit(addWall(this.#scene, id, axis, at), undefined, 'Add wall', { id, axis, at });
+    this.#commit(addWall(this.#scene, id, axis, fields), options, 'Add wall', {
+      id,
+      axis,
+      ...fields,
+    });
     return id;
   }
 
   /**
    * Changes a wall's axis, place, length or thickness. The result is kept
-   * inside the room. Throws for an unknown id or an invalid value.
+   * inside the room; walls joined to it follow it as it moves across itself
+   * (ADR 0084). Throws for an unknown id or an invalid value.
    */
-  updateWall(id: string, patch: WallPatch, options?: EditOptions): void {
-    this.#commit(updateWall(this.#scene, id, patch), options, 'Update wall', { id, ...patch });
+  updateWall(id: string, patch: WallPatch, options?: WallEditOptions): void {
+    this.#commit(updateWall(this.#scene, id, patch, options?.together), options, 'Update wall', {
+      id,
+      ...patch,
+    });
   }
 
   /**
