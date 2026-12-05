@@ -14,7 +14,7 @@ On Windows and Linux, use **Ctrl** instead of **⌘**.
 | **Esc** | Pick none |
 | **H** | Switch the selection on or off |
 | **F** | Frame the selection |
-| **W** / **E** | Move / Aim tool |
+| **W** / **E** / **D** | Move / Aim / Draw walls tool |
 | **Alt** (⌥) while dragging | Move without the magnet |
 | **1** / **2** / **3** | Realistic / Clay / Illuminance |
 | **0** / **7** / **8** / **9** | 3D / Plan / Front / Side view |

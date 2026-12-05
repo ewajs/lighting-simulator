@@ -1,0 +1,94 @@
+# Paredes y planos
+
+Con paredes interiores podés armar una planta entera, no solo un ambiente:
+el ambiente es el contorno de la planta y las paredes lo dividen en
+habitaciones. Después las amueblás, las iluminás y las pintás como siempre.
+
+## La forma de trabajar
+
+1. En **El ambiente**, poné el **ancho** y la **profundidad** del contorno de
+   la planta, y la **altura** de los techos.
+2. Pasá a la vista **Planta** (7) y elegí la herramienta **Dibujar** (D).
+3. Dibujá las paredes arrastrando sobre el piso, de una punta a la otra.
+4. Corregí las medidas a medida que las tengas: escribí cuánto mide cada
+   habitación y la pared se corre; las que llegan a ella la siguen.
+5. Agregá las puertas y pintá cada lado.
+
+Las medidas no tienen que ser exactas al principio: todo se ajusta después
+sin desarmar nada.
+
+## Agregar paredes
+
+**Desde el catálogo:** arriba del **Catálogo**, elegí **Obra**. Hay dos
+paredes, **de lado a lado** y **de fondo a frente**. Con un clic, la pared
+cruza todo el ambiente por el medio; arrastrándola a la vista 3D, pasa por
+donde la soltás.
+
+![Paredes en el catálogo de obra](/screenshots/es/walls-catalog.png)
+
+**Dibujando:** con la herramienta **Dibujar** (D), arrastrá sobre el piso
+desde donde empieza la pared hasta donde termina. Va en la dirección en que
+más arrastraste. Las puntas se pegan a las paredes del ambiente, a las de
+otras paredes y a sus esquinas, o si no, a una cuadrícula de 10 cm (con
+**Alt** apretado, sin imán). Mientras dibujás, se ven el largo y el espacio
+a cada lado. Una pared que termina en otra llega hasta su cara de atrás, así
+la esquina queda llena.
+
+![Paredes dibujadas en la planta](/screenshots/es/walls-plan.png)
+
+Con **Dibujar** elegida, un clic no elige nada: para elegir y mover, volvé a
+**Mover** (W).
+
+## Mover y medir
+
+Hacé clic en una pared para elegirla y **arrastrala** por el piso. Mientras
+la movés, unas líneas muestran el espacio a cada lado, hasta la pared
+paralela más cercana o la del ambiente.
+
+**Las paredes unidas se acompañan.** Si una pared termina en otra, cuando
+movés la segunda, la primera se alarga o se acorta para seguir unida. Y si
+cambiás el tamaño del ambiente, las paredes que llegan a sus bordes los
+siguen.
+
+## Propiedades
+
+![Las propiedades de una pared](/screenshots/es/wall-inspector.png)
+
+- **Tamaño:** largo y espesor (10 cm al empezar, de 5 a 50 cm).
+- **Posición:** la **dirección** (de lado a lado o de fondo a frente) y dónde
+  está.
+- **Espacio a cada lado:** cuánto mide la habitación de cada lado, a la
+  altura del medio de la pared. **Escribí la medida** y la pared se corre;
+  las paredes unidas a ella la siguen. Así se dimensiona una habitación.
+- **Puertas:** **Agregar puerta** pone una de 0,8 × 2 m en el tramo más
+  largo. Cada una se ubica por la distancia **desde el inicio** de la pared
+  (su punta izquierda o del fondo) hasta el costado de la puerta, con su
+  ancho y su altura. Una puerta tan alta como el ambiente es un vano.
+- **Terminación:** cada cara de la pared puede tener su propio color o
+  material; si no, es como las paredes del ambiente.
+
+**⌘D** duplica la pared un metro más allá, y **Supr** la borra.
+
+## Pintar las paredes
+
+En **El ambiente**, la sección **Paredes** tiene **Todas** y cada una de las
+cuatro paredes del ambiente. Con **Todas** cambiás las que no tienen color
+propio; con una, solo esa, por ejemplo una pared de acento. Las paredes con
+color propio tienen un punto, y **Como las demás paredes** las devuelve al
+resto.
+
+Las caras de las paredes interiores se pintan en su **Terminación**, del
+mismo modo.
+
+## La luz
+
+Las paredes cortan la luz: lo que está del otro lado queda en sombra, y la
+luz que rebota no cruza de una habitación a otra. Por una puerta sí pasa.
+El color de cada pared cambia cuánta luz devuelve, en el cálculo y en la
+imagen.
+
+En la imagen, solo las ocho luces más fuertes hacen sombra: en una planta
+con muchas, algunas pueden verse a través de las paredes. El **Análisis**
+no tiene ese límite.
+
+Con paredes, el cálculo tarda más: unos segundos en una planta de 80 m².

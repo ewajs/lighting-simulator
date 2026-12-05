@@ -153,7 +153,7 @@ for (const language of LANGUAGES) {
     test('windows and daylight', async ({ page }) => {
       await open(page, language);
       const es = language === 'es';
-      await page.getByRole('radio', { name: es ? 'Ventanas' : 'Windows', exact: true }).click();
+      await page.getByRole('radio', { name: es ? 'Obra' : 'Building', exact: true }).click();
       await page.locator('lxs-library').screenshot({ path: out(language, 'windows-catalog') });
       await page
         .locator('lxs-window-list')
@@ -174,6 +174,31 @@ for (const language of LANGUAGES) {
       const settings = page.locator('lxs-daylight-inspector');
       await settings.scrollIntoViewIfNeeded();
       await settings.screenshot({ path: out(language, 'daylight-settings') });
+    });
+
+    test('walls and floor plans', async ({ page }) => {
+      await open(page, language);
+      const es = language === 'es';
+      await page.getByRole('radio', { name: es ? 'Obra' : 'Building', exact: true }).click();
+      await page.locator('lxs-library').screenshot({ path: out(language, 'walls-catalog') });
+      // In the Plan view the floor spans x 446–838, y 253–565 at 1280 × 800 (as in walls.spec.ts).
+      await page.getByRole('button', { name: es ? 'Planta' : 'Plan', exact: true }).click();
+      await page.waitForTimeout(600);
+      await page.keyboard.press('d');
+      const drag = async (from: [number, number], to: [number, number]) => {
+        await page.mouse.move(...from);
+        await page.mouse.down();
+        await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 5 });
+        await page.mouse.move(...to, { steps: 5 });
+        await page.mouse.up();
+      };
+      // A wall from the back wall to the middle, then one from the left wall to it.
+      await drag([720, 256], [720, 409]);
+      await drag([448, 409], [720, 409]);
+      await page.getByRole('button', { name: es ? 'Agregar puerta' : 'Add door' }).click();
+      await page.keyboard.press('w');
+      await page.locator('lxs-viewport').screenshot({ path: out(language, 'walls-plan') });
+      await page.locator('lxs-inspector').screenshot({ path: out(language, 'wall-inspector') });
     });
 
     test('room', async ({ page }) => {

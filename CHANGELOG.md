@@ -34,6 +34,10 @@ milestones and their PRs, to give the history a shape.
   and set back to match the rest; in the picture and in bounced light. The
   room inspector picks All or one wall; the wall inspector has a Finish
   section per face. Scene files are now version 5 (ADR 0086).
+- The manual's Walls and floor plans page, in Spanish and English: how to lay
+  out a floor, draw and size walls, add doors and paint each side. The
+  windows page and the shortcuts follow the catalog's new Building section
+  and the Draw walls tool (B5).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

@@ -5,7 +5,8 @@ overcast or clear with the sun, and shows it in the 3D view.
 
 ## Adding windows
 
-At the top of the **Catalog**, choose **Windows**. There are three:
+At the top of the **Catalog**, choose **Building**: below the walls are three
+windows:
 
 - **Window:** 1.2 × 1.2 m, its sill (the bottom edge) at 0.9 m.
 - **Tall window:** 1.8 × 2.1 m, nearly down to the floor.
