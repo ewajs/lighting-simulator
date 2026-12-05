@@ -76,6 +76,7 @@ const request = (width: number): Omit<AnalysisRequest, 'id' | 'type'> => ({
     luminaires: [],
     furniture: [],
     windows: [],
+    walls: [],
     daylight: DEFAULT_DAYLIGHT,
   },
   snapshot: { products: [], photometry: {}, modelFiles: {} },

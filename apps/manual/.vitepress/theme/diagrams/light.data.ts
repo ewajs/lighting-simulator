@@ -121,7 +121,14 @@ function lightAt(origin: Vec3, photometry: Photometry) {
     cct: 3000,
   };
   const light = directLight(
-    { room: ROOM, luminaires: [luminaire], furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+    {
+      room: ROOM,
+      luminaires: [luminaire],
+      furniture: [],
+      windows: [],
+      walls: [],
+      daylight: DEFAULT_DAYLIGHT,
+    },
     { catalog, photometry: () => photometry, modelFile: () => undefined },
     AS_INSTALLED,
   );

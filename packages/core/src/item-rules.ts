@@ -1,4 +1,5 @@
-// How luminaires, furniture and windows move, one set of rules per kind (ADRs 0048, 0078):
+// How luminaires, furniture, windows and walls move, one set of rules per kind
+// (ADRs 0048, 0078, 0083):
 // where each item can be, which axes it slides along, and how a move is
 // applied. Dragging an item and the move arrows both go through these.
 
@@ -8,6 +9,7 @@ import type { MoveAxis } from './move-handle';
 import { constrainPosition, wallNormalAxis } from './placement';
 import type { EditOptions, Simulator } from './simulator';
 import type { Furniture, ItemKind, Product, Room, Vec3, WindowSurface } from './types';
+import { constrainWall } from './walls';
 import { constrainWindow } from './windows';
 
 /** How the items of one kind move. Unknown ids are ignored. */
@@ -22,7 +24,7 @@ export interface ItemRules {
   move(id: string, position: Vec3, options: EditOptions): void;
 }
 
-/** The rules for luminaires, furniture or windows in `simulator`'s scene, read as it changes. */
+/** The rules for one kind of item in `simulator`'s scene, read as it changes. */
 export function itemRules(simulator: Simulator, kind: ItemKind): ItemRules {
   const room = () => simulator.scene.room;
   if (kind === 'luminaire') {
@@ -53,6 +55,19 @@ export function itemRules(simulator: Simulator, kind: ItemKind): ItemRules {
         return found ? windowAxes(found.surface) : [];
       },
       move: (id, position, options) => simulator.updateWindow(id, { position }, options),
+    };
+  }
+  if (kind === 'wall') {
+    const wall = (id: string) => simulator.scene.walls.find((w) => w.id === id);
+    return {
+      items: () => simulator.scene.walls,
+      constrain: (id, position) => {
+        const found = wall(id);
+        return found ? constrainWall({ ...found, position }, room()).position : position;
+      },
+      // A wall slides over the floor, both ways.
+      axes: (id) => (wall(id) ? ['x', 'z'] : []),
+      move: (id, position, options) => simulator.updateWall(id, { position }, options),
     };
   }
   const piece = (id: string) => simulator.scene.furniture.find((f) => f.id === id);

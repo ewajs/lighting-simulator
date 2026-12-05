@@ -5,8 +5,8 @@ import { customElement, property } from 'lit/decorators.js';
 import { EMPTY_DISPLAY_CATALOG, luminaireNames, type DisplayCatalog } from './display-catalog';
 import { formatNumber } from './format';
 import { furnitureIcon } from './furniture-icons';
-import { iconPresetFor, mountIcon, windowIcon } from './icons';
-import { furnitureNames, surfaceLabel, windowNames } from './labels';
+import { iconPresetFor, mountIcon, wallIcon, windowIcon } from './icons';
+import { furnitureNames, surfaceLabel, wallAxisLabel, wallNames, windowNames } from './labels';
 import { sharedStyles } from './styles';
 
 /**
@@ -19,7 +19,7 @@ export interface SelectDetail {
 }
 
 /**
- * Scene totals and the lists of luminaires, furniture and windows. Rows report clicks;
+ * Scene totals and the lists of luminaires, furniture, windows and walls. Rows report clicks;
  * the selection itself is owned by the host (ADR 0019).
  *
  * @fires lxs-select - `detail: SelectDetail`
@@ -119,6 +119,7 @@ export class LxsScenePanel extends LitElement {
     const count = scene?.luminaires.length ?? 0;
     const pieces = scene?.furniture.length ?? 0;
     const windows = scene?.windows.length ?? 0;
+    const walls = scene?.walls.length ?? 0;
     return html`
       <div class="panel-header" part="header">
         <h2>${msg('Scene')}</h2>
@@ -127,10 +128,11 @@ export class LxsScenePanel extends LitElement {
       ${scene && this.products ? this.#stats(scene, this.products) : ''}
       <div class="list">
         ${
-          scene && count + pieces + windows > 0
-            ? html`${count > 0 ? this.#luminaireRows(scene, pieces + windows > 0) : ''}
+          scene && count + pieces + windows + walls > 0
+            ? html`${count > 0 ? this.#luminaireRows(scene, pieces + windows + walls > 0) : ''}
               ${pieces > 0 ? this.#furnitureRows(scene) : ''}
-              ${windows > 0 ? this.#windowRows(scene) : ''}`
+              ${windows > 0 ? this.#windowRows(scene) : ''}
+              ${walls > 0 ? this.#wallRows(scene) : ''}`
             : this.#empty()
         }
       </div>
@@ -197,6 +199,17 @@ export class LxsScenePanel extends LitElement {
       </div>`;
   }
 
+  /** The interior walls, each with the way it runs. */
+  #wallRows(scene: Scene) {
+    const names = wallNames(scene);
+    return html`<div class="group-label" aria-hidden="true">${msg('Walls')}</div>
+      <div role="listbox" aria-multiselectable="true" aria-label=${msg('Walls')}>
+        ${scene.walls.map((wall) =>
+          this.#row(wall.id, wallIcon(), names.get(wall.id), wallAxisLabel(wall.axis), ''),
+        )}
+      </div>`;
+  }
+
   #row(id: string, rowIcon: unknown, name: string | undefined, meta: string, state: string) {
     return html`<button
       class="row ${state}"
@@ -221,7 +234,9 @@ export class LxsScenePanel extends LitElement {
 
   #empty() {
     return html`<div class="empty">
-      <p>${msg('Nothing here yet. Add luminaires, furniture or windows from the catalog.')}</p>
+      <p>
+        ${msg('Nothing here yet. Add luminaires, furniture, walls or windows from the catalog.')}
+      </p>
       <button
         class="btn"
         type="button"

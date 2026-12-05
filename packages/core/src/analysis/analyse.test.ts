@@ -233,6 +233,7 @@ describe('analyseIlluminance', () => {
     luminaires,
     furniture: [],
     windows: [],
+    walls: [],
     daylight: DEFAULT_DAYLIGHT,
   });
 
@@ -318,7 +319,14 @@ describe('analyseIlluminance', () => {
     };
     const luminaires = [placed('recessed', { x: 0, y: 2.7, z: 0 })];
     const result = analyseIlluminance(
-      { room, luminaires, furniture: [bookcase], windows: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires,
+        furniture: [bookcase],
+        windows: [],
+        walls: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       ies,
     );
     const workPlane = result.surfaces[0]!;
@@ -355,7 +363,7 @@ describe('analyseIlluminance: bounced light', () => {
 
   it('adds the room’s reflections to the direct light at every point', () => {
     const result = analyseIlluminance(
-      { room, luminaires: one, furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      { room, luminaires: one, furniture: [], windows: [], walls: [], daylight: DEFAULT_DAYLIGHT },
       ies,
     );
     for (const surface of result.surfaces) {
@@ -375,6 +383,7 @@ describe('analyseIlluminance: bounced light', () => {
         luminaires: one,
         furniture: [],
         windows: [],
+        walls: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       ies,
@@ -390,6 +399,7 @@ describe('analyseIlluminance: bounced light', () => {
           luminaires: one,
           furniture: [],
           windows: [],
+          walls: [],
           daylight: DEFAULT_DAYLIGHT,
         },
         ies,
@@ -417,6 +427,7 @@ describe('analyseIlluminance: features switched off', () => {
     luminaires: [placed('recessed', { x: 0, y: 2.7, z: 0 })],
     furniture: [sofa],
     windows: [],
+    walls: [],
     daylight: DEFAULT_DAYLIGHT,
   };
   const withOptions = (changes: Partial<CalculationOptions>) =>
@@ -525,7 +536,7 @@ describe('analyseIlluminance: luminaire bodies (ADR 0075)', () => {
   const luminaire = placed('recessed', { x: 0, y: 2.7, z: 0 });
   const analyse = (luminaireBodies: boolean, luminaires = [luminaire], cache?: AnalysisCache) =>
     analyseIlluminance(
-      { room, luminaires, furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      { room, luminaires, furniture: [], windows: [], walls: [], daylight: DEFAULT_DAYLIGHT },
       panel,
       DEFAULT_ANALYSIS_SETTINGS,
       { ...DEFAULT_CALCULATION_OPTIONS, luminaireBodies },
@@ -562,11 +573,25 @@ describe('analyseIlluminance: luminaire bodies (ADR 0075)', () => {
 
   it('come from luminous openings only: a point source has none', () => {
     const point = analyseIlluminance(
-      { room, luminaires: [luminaire], furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires: [luminaire],
+        furniture: [],
+        windows: [],
+        walls: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       { ...panel, photometry: () => isotropic(100) },
     );
     const pointOff = analyseIlluminance(
-      { room, luminaires: [luminaire], furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires: [luminaire],
+        furniture: [],
+        windows: [],
+        walls: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       { ...panel, photometry: () => isotropic(100) },
       DEFAULT_ANALYSIS_SETTINGS,
       { ...DEFAULT_CALCULATION_OPTIONS, luminaireBodies: false },

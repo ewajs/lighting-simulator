@@ -172,20 +172,41 @@ export interface RoomWindow {
   readonly covering: WindowCovering;
 }
 
-/** The three kinds of things placed in a room. */
-export type ItemKind = 'luminaire' | 'furniture' | 'window';
+/** Which way an interior wall runs on the floor plan: along x (the room's width) or z (its depth). */
+export type WallAxis = 'x' | 'z';
 
-/** A luminaire, a piece of furniture or a window, with its kind, e.g. as found by `findItem`. */
+/**
+ * An interior wall (ADR 0083): a straight partition from the floor to the
+ * ceiling, running along x or z, that divides the room into spaces. It is a
+ * box: `length` along its axis, `thickness` across it, the room's height up.
+ */
+export interface Wall {
+  readonly id: string;
+  readonly axis: WallAxis;
+  /** The centre of its footprint, on the floor, so y = 0. */
+  readonly position: Vec3;
+  /** End to end, along its axis, in m. */
+  readonly length: number;
+  /** Across its axis, in m. */
+  readonly thickness: number;
+}
+
+/** The four kinds of things placed in a room. */
+export type ItemKind = 'luminaire' | 'furniture' | 'window' | 'wall';
+
+/** A luminaire, a piece of furniture, a window or a wall, with its kind, e.g. as found by `findItem`. */
 export type SceneItem =
   | { readonly kind: 'luminaire'; readonly item: Luminaire }
   | { readonly kind: 'furniture'; readonly item: Furniture }
-  | { readonly kind: 'window'; readonly item: RoomWindow };
+  | { readonly kind: 'window'; readonly item: RoomWindow }
+  | { readonly kind: 'wall'; readonly item: Wall };
 
-/** A luminaire, a piece of furniture or a window by id, e.g. as picked in the viewport. */
+/** A luminaire, a piece of furniture, a window or a wall by id, e.g. as picked in the viewport. */
 export type PickTarget =
   | { readonly kind: 'luminaire'; readonly id: string }
   | { readonly kind: 'furniture'; readonly id: string }
-  | { readonly kind: 'window'; readonly id: string };
+  | { readonly kind: 'window'; readonly id: string }
+  | { readonly kind: 'wall'; readonly id: string };
 
 /**
  * The sky outside: overcast, or clear with the sun. Night is a time, not a
@@ -220,6 +241,8 @@ export interface Scene {
   readonly luminaires: readonly Luminaire[];
   readonly furniture: readonly Furniture[];
   readonly windows: readonly RoomWindow[];
+  /** Interior walls (ADR 0083). The room's own four walls aren't among them. */
+  readonly walls: readonly Wall[];
   readonly daylight: Daylight;
 }
 

@@ -99,7 +99,10 @@ Priority: **P0** = first version, **P1** = next, **P2** = later.
   (white paint 0.8, concrete 0.4, wood floor 0.3, dark 0.1). A surface can
   also show a texture from the host, its brightness matched to ρ
   ([ADR 0050](./decisions/0050-surface-textures.md)).
-- P1: L-shaped / polygon floor plans drawn in a 2D plan view.
+- P1: L-shaped / polygon floor plans drawn in a 2D plan view. On the `house`
+  branch, a floor of a house as the room's outline divided by interior walls
+  at right angles: added, dragged and sized like other items, and part of the
+  calculation ([ADR 0083](./decisions/0083-interior-walls.md)).
 - P1: Openings as cut-outs: windows and skylights (M6, ADR 0078); doors later.
 - P1: Simple parametric furniture and props (table, sofa, desk, shelf) for
   scale and to catch light: 14 procedural pieces, moved, turned and measured
@@ -176,6 +179,8 @@ Illuminance has two parts, computed in a Web Worker so rendering never blocks
   clear sky at IES availability levels, the ground and the sun, for the
   scene's date, solar time, latitude and north (ADR 0079). It joins the
   direct light and bounces with it; light reaching a window leaves the room.
+- **Interior walls** (ADR 0083): boxes that block direct light and daylight,
+  hide and reflect bounced light, and that no patch reaches across.
 
 The numbers are independent of the rendered image, so they stay the same
 whatever the visual quality.

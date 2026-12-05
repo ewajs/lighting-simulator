@@ -47,7 +47,14 @@ describe('groupAxes', () => {
   const shared = (...luminaires: Luminaire[]) => {
     const sim = new Simulator({
       catalog,
-      scene: { room, luminaires, furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      scene: {
+        room,
+        luminaires,
+        furniture: [],
+        windows: [],
+        walls: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
     });
     return groupAxes(
       itemRules(sim, 'luminaire'),

@@ -1,6 +1,6 @@
-// Moving luminaires, furniture and windows by dragging them in the viewport. Rays are
-// plain data, so this runs without three.js and is unit-tested in Node. See
-// ADRs 0038, 0041, 0047, 0048 and 0078.
+// Moving luminaires, furniture, windows and walls by dragging them in the
+// viewport. Rays are plain data, so this runs without three.js and is
+// unit-tested in Node. See ADRs 0038, 0041, 0047, 0048, 0078 and 0083.
 
 import { FURNITURE_TYPES } from './furniture-kinds';
 import { itemRules, type ItemRules } from './item-rules';
@@ -43,7 +43,7 @@ export class ItemDrag {
   /**
    * Starts dragging `grabbed`, with every item of its kind in `groupIds`
    * moving along. `ray` points at where it was grabbed; a piece of furniture
-   * was grabbed `grabHeight` m above the floor. Throws if the item or a
+   * or a wall was grabbed `grabHeight` m above the floor. Throws if the item or a
    * luminaire's product is unknown.
    */
   constructor(
@@ -59,6 +59,7 @@ export class ItemDrag {
       luminaire: () => luminaireSlide(simulator, grabbed.id),
       furniture: () => furnitureSlide(simulator, grabbed.id, grabHeight),
       window: () => windowSlide(simulator, grabbed.id),
+      wall: () => floorSlide(grabHeight),
     }[grabbed.kind]();
     for (const id of new Set([grabbed.id, ...groupIds])) {
       const position = this.#position(id);
@@ -133,6 +134,14 @@ function furnitureSlide(simulator: Simulator, id: string, grabHeight: number): S
   if (FURNITURE_TYPES[grabbed.kind].onWall) {
     return { hit: (ray, from) => wallSlideHit(ray, from, simulator.scene.room), level: false };
   }
+  return floorSlide(grabHeight);
+}
+
+/**
+ * Over the floor, on the plane at `grabHeight`: what was grabbed up high
+ * follows the pointer there, not on the floor far behind it.
+ */
+function floorSlide(grabHeight: number): Slide {
   return {
     hit: (ray) => {
       const hit = horizontalHit(ray, grabHeight);

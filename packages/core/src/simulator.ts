@@ -1,3 +1,4 @@
+import { addWall, updateWall, type WallPatch } from './walls';
 import { addWindow, updateWindow, type WindowPatch, type WindowPreset } from './windows';
 import {
   addFurniture,
@@ -23,6 +24,7 @@ import { assertScene } from './scene-file';
 import { duplicateItems, removeItems } from './scene-items';
 import type {
   Catalog,
+  FloorPoint,
   FurnitureKind,
   ModelProvider,
   Photometry,
@@ -33,6 +35,7 @@ import type {
   SurfaceName,
   TextureImage,
   TextureProvider,
+  WallAxis,
 } from './types';
 import { DEFAULT_DAYLIGHT, updateDaylight, type DaylightPatch } from './daylight';
 
@@ -102,6 +105,7 @@ export class Simulator {
       luminaires: [],
       furniture: [],
       windows: [],
+      walls: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     assertScene(initial);
@@ -113,7 +117,7 @@ export class Simulator {
     this.#scene = initial;
     const { width, depth, height } = initial.room;
     this.#logger.debug(
-      `[scene] Started: ${width} × ${depth} × ${height} m room, ${initial.luminaires.length} luminaires, ${initial.furniture.length} pieces of furniture, ${initial.windows.length} windows`,
+      `[scene] Started: ${width} × ${depth} × ${height} m room, ${initial.luminaires.length} luminaires, ${initial.furniture.length} pieces of furniture, ${initial.windows.length} windows, ${initial.walls.length} walls`,
     );
   }
 
@@ -335,8 +339,26 @@ export class Simulator {
   }
 
   /**
-   * Removes these luminaires, pieces of furniture and windows, as one undo step. An
-   * empty list changes nothing. Throws for an unknown id.
+   * Adds an interior wall running along `axis` across the whole room, through
+   * the floor point `at` or the room centre (ADR 0083), and returns its id.
+   */
+  addWall(axis: WallAxis = 'x', at?: FloorPoint): string {
+    const id = crypto.randomUUID();
+    this.#commit(addWall(this.#scene, id, axis, at), undefined, 'Add wall', { id, axis, at });
+    return id;
+  }
+
+  /**
+   * Changes a wall's axis, place, length or thickness. The result is kept
+   * inside the room. Throws for an unknown id or an invalid value.
+   */
+  updateWall(id: string, patch: WallPatch, options?: EditOptions): void {
+    this.#commit(updateWall(this.#scene, id, patch), options, 'Update wall', { id, ...patch });
+  }
+
+  /**
+   * Removes these luminaires, pieces of furniture, windows and walls, as one
+   * undo step. An empty list changes nothing. Throws for an unknown id.
    */
   remove(ids: readonly string[]): void {
     if (ids.length === 0) return;
@@ -344,7 +366,7 @@ export class Simulator {
   }
 
   /**
-   * Copies these luminaires and pieces of furniture, each beside its source,
+   * Copies these items, each beside its source,
    * as one undo step, and returns the new ids in the same order. An empty list
    * changes nothing. Throws for an unknown id.
    */

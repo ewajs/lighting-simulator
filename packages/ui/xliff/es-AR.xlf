@@ -1076,12 +1076,8 @@
   <target>Ventanas</target>
 </trans-unit>
 <trans-unit id="s5f0cfca90a7b467e">
-  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length}"/> kinds</source>
+  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length + 2}"/> kinds</source>
   <target><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length}"/> tipos</target>
-</trans-unit>
-<trans-unit id="s8353defd914b80fe">
-  <source>Nothing here yet. Add luminaires, furniture or windows from the catalog.</source>
-  <target>Todavía no hay nada. Agregá luminarias, muebles o ventanas desde el catálogo.</target>
 </trans-unit>
 <trans-unit id="s3da9d815a26aea7c">
   <source>Surface</source>
@@ -1207,6 +1203,54 @@
   <source>Clear</source>
   <target>Despejado</target>
   <note from="lit-localize">A clear sky, with the sun</note>
+</trans-unit>
+<trans-unit id="sbb91f641a11ca656">
+  <source>Side to side</source>
+  <target>De lado a lado</target>
+</trans-unit>
+<trans-unit id="sa7b0fb4db40d379c">
+  <source>Back to front</source>
+  <target>De fondo a frente</target>
+</trans-unit>
+<trans-unit id="interior-wall">
+  <source>Wall</source>
+  <target>Pared</target>
+</trans-unit>
+<trans-unit id="s02815586ca8e2755">
+  <source>Building</source>
+  <target>Obra</target>
+</trans-unit>
+<trans-unit id="s959148ca00445929">
+  <source>Nothing here yet. Add luminaires, furniture, walls or windows from the catalog.</source>
+  <target>Todavía no hay nada. Agregá luminarias, muebles, paredes o ventanas desde el catálogo.</target>
+</trans-unit>
+<trans-unit id="s202fffd5a2e1c595">
+  <source>Length</source>
+  <target>Largo</target>
+</trans-unit>
+<trans-unit id="s289be54832e4be75">
+  <source>Thickness</source>
+  <target>Espesor</target>
+</trans-unit>
+<trans-unit id="s678c55c66c37eded">
+  <source><x id="0" equiv-text="${selected.length}"/> walls selected</source>
+  <target><x id="0" equiv-text="${selected.length}"/> paredes seleccionadas</target>
+</trans-unit>
+<trans-unit id="s7a798ce604e8b9f4">
+  <source>Wall side to side</source>
+  <target>Pared de lado a lado</target>
+</trans-unit>
+<trans-unit id="s6c90d9e7977b8792">
+  <source>Wall back to front</source>
+  <target>Pared de fondo a frente</target>
+</trans-unit>
+<trans-unit id="s1d8580bd47da425e">
+  <source>Floor to ceiling · <x id="0" equiv-text="${thickness}"/> cm</source>
+  <target>Del piso al techo · <x id="0" equiv-text="${thickness}"/> cm</target>
+</trans-unit>
+<trans-unit id="sd23ee5e66df8400a">
+  <source>Direction</source>
+  <target>Dirección</target>
 </trans-unit>
 </body>
 </file>

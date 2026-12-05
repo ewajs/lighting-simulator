@@ -1,31 +1,37 @@
-// Scene operations that work on luminaires, furniture and windows alike, by id
-// (ADRs 0048, 0078). Ids are unique across the lists. Pure functions over plain data.
+// Scene operations that work on luminaires, furniture, windows and walls alike,
+// by id (ADRs 0048, 0078, 0083). Ids are unique across the lists. Pure
+// functions over plain data.
 
 import { copyFurniture } from './furniture';
 import { copyLuminaire } from './luminaires';
+import { copyWall } from './walls';
 import { copyWindow } from './windows';
-import type { Catalog, Scene, SceneItem, Vec3 } from './types';
+import type { Catalog, Room, Scene, SceneItem, Vec3 } from './types';
 
-/** The luminaire, piece of furniture or window with this id, or undefined if there is none. */
+/** The luminaire, piece of furniture, window or wall with this id, or undefined if there is none. */
 export function findItem(scene: Scene, id: string): SceneItem | undefined {
   const luminaire = scene.luminaires.find((l) => l.id === id);
   if (luminaire) return { kind: 'luminaire', item: luminaire };
   const piece = scene.furniture.find((f) => f.id === id);
   if (piece) return { kind: 'furniture', item: piece };
   const window = scene.windows.find((w) => w.id === id);
-  return window && { kind: 'window', item: window };
+  if (window) return { kind: 'window', item: window };
+  const wall = scene.walls.find((w) => w.id === id);
+  return wall && { kind: 'wall', item: wall };
 }
 
 /**
- * The middle of an item: a luminaire's position; a piece's centre, half its
- * height above the floor (a wall piece's position already is its centre).
+ * The middle of an item in `room`: a luminaire's or window's position; a
+ * piece's centre, half its height above the floor (a wall piece's position
+ * already is its centre); a wall's, half the room's height up.
  */
-export function itemCentre({ kind, item }: SceneItem): Vec3 {
+export function itemCentre({ kind, item }: SceneItem, room: Room): Vec3 {
+  if (kind === 'wall') return { ...item.position, y: room.height / 2 };
   if (kind !== 'furniture' || item.position.y !== 0) return item.position;
   return { ...item.position, y: item.size.height / 2 };
 }
 
-/** Removes the given luminaires, pieces and windows. Unknown ids are an error. */
+/** Removes the given luminaires, pieces, windows and walls. Unknown ids are an error. */
 export function removeItems(scene: Scene, ids: readonly string[]): Scene {
   ids.forEach((id) => mustFind(scene, id));
   const removed = new Set(ids);
@@ -34,12 +40,14 @@ export function removeItems(scene: Scene, ids: readonly string[]): Scene {
     luminaires: scene.luminaires.filter((l) => !removed.has(l.id)),
     furniture: scene.furniture.filter((f) => !removed.has(f.id)),
     windows: scene.windows.filter((w) => !removed.has(w.id)),
+    walls: scene.walls.filter((w) => !removed.has(w.id)),
   };
 }
 
 /**
- * Copies the given luminaires and pieces, each beside its source (see
- * `copyLuminaire`, `copyFurniture`). `newIds[i]` is the id of the copy of `ids[i]`.
+ * Copies the given items, each beside its source (see `copyLuminaire`,
+ * `copyFurniture`, `copyWindow`, `copyWall`). `newIds[i]` is the id of the
+ * copy of `ids[i]`.
  */
 export function duplicateItems(
   scene: Scene,
@@ -62,8 +70,10 @@ export function duplicateItems(
         ...next,
         furniture: [...next.furniture, copyFurniture(found.item, newId, scene.room)],
       };
-    } else {
+    } else if (found.kind === 'window') {
       next = { ...next, windows: [...next.windows, copyWindow(found.item, newId, scene.room)] };
+    } else {
+      next = { ...next, walls: [...next.walls, copyWall(found.item, newId, scene.room)] };
     }
   });
   return next;
@@ -71,6 +81,6 @@ export function duplicateItems(
 
 function mustFind(scene: Scene, id: string): SceneItem {
   const found = findItem(scene, id);
-  if (!found) throw new Error(`Unknown luminaire, piece of furniture or window "${id}"`);
+  if (!found) throw new Error(`Unknown luminaire, piece of furniture, window or wall "${id}"`);
   return found;
 }

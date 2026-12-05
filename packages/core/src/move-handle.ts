@@ -94,7 +94,8 @@ export class AxisDrag {
     this.#rules = itemRules(simulator, found[0]?.kind ?? 'luminaire');
     for (const { item } of found) this.#start.set(item.id, item.position);
     this.#axis = axis;
-    this.#origin = groupCenter(found.map(itemCentre));
+    const { room } = simulator.scene;
+    this.#origin = groupCenter(found.map((item) => itemCentre(item, room)));
     this.#grabbed = axisOffset(ray, this.#origin, axis);
   }
 

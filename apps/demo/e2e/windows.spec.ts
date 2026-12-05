@@ -13,7 +13,7 @@ async function openDemo(page: Page): Promise<void> {
 
 /** Opens the catalog's windows and clicks the card whose name starts with `name`. */
 async function addWindow(page: Page, name: 'Ventana' | 'Ventanal' | 'Tragaluz'): Promise<void> {
-  await page.getByRole('radio', { name: 'Ventanas' }).click();
+  await page.getByRole('radio', { name: 'Obra' }).click();
   await page
     .locator('lxs-window-list')
     .getByRole('button', { name: new RegExp(`^${name} `) })
@@ -38,7 +38,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await addWindow(page, 'Ventana');
-    await expect(page.getByText('3 tipos')).toBeVisible();
+    await expect(page.getByText('5 tipos')).toBeVisible();
     await expect(inspectorHeading(page)).toHaveText('Ventana');
     await expect(page.getByText('Ventana 1', { exact: true })).toBeVisible();
     await expect(subtitle(page)).toHaveText('Pared del fondo');
@@ -87,7 +87,7 @@ test('a window dropped near a wall goes in it; windows are listed in the Scene p
   page,
 }) => {
   await openDemo(page);
-  await page.getByRole('radio', { name: 'Ventanas' }).click();
+  await page.getByRole('radio', { name: 'Obra' }).click();
   // Onto the floor by the right wall.
   await page
     .locator('lxs-window-list')

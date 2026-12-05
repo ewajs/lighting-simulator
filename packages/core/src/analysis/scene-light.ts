@@ -6,7 +6,8 @@ import { directIlluminance } from './direct';
 import { directLight, type DirectLight } from './direct-light';
 import { DEFAULT_CALCULATION_OPTIONS, type CalculationOptions } from './options';
 import { AnalysisCache, bounceGeometryKey } from './cache';
-import { boxPatches, roomPatches } from './patches';
+import { coveredByFurniture, type Blocker } from './occlusion';
+import { boxPatches, roomPatches, type Patch, type PatchCuts } from './patches';
 import {
   daylightIlluminance,
   daylightSources,
@@ -89,16 +90,20 @@ export function indirectLight(
   if (!options.bouncedLight) {
     return { patches: [], exitance: new Float64Array(0), iterations: 0, blockers: [] };
   }
-  // Furniture hides and reflects bounced light when it counts (ADR 0063);
-  // luminaires' bodies hide it, and reflect none (ADR 0075).
-  const furniture = options.furnitureInBouncedLight ? direct.blockers : [];
-  const blockers = [...furniture, ...(options.luminaireBodies ? direct.bodies : [])];
+  // Interior walls always hide and reflect bounced light, and furniture does
+  // when it counts (ADR 0063); luminaires' bodies hide it, and reflect none (ADR 0075).
+  const solids = options.furnitureInBouncedLight ? direct.blockers : direct.walls;
+  const blockers = [...solids, ...(options.luminaireBodies ? direct.bodies : [])];
+  // No patch reaches across a wall, and none is left inside one (ADR 0083).
+  const cuts = wallCuts(direct.walls);
+  const outsideWalls = (patch: Patch) =>
+    !coveredByFurniture(patch.centre, patch.normal, direct.walls);
   const patches = [
-    ...roomPatches(room, options.patchSizeM).map((patch) =>
+    ...roomPatches(room, options.patchSizeM, cuts).map((patch) =>
       withoutOpenings(patch, daylight.windows),
     ),
-    ...furniture.flatMap((blocker) => boxPatches(blocker, options.patchSizeM)),
-  ];
+    ...solids.flatMap((blocker) => boxPatches(blocker, options.patchSizeM, cuts)),
+  ].filter(outsideWalls);
   // Each patch's direct light, averaged over its sample points: a spot's
   // sharp-edged pool lands partly on a patch.
   const average = (light: (sample: Vec3, normal: Vec3) => number) =>
@@ -126,6 +131,14 @@ export function indirectLight(
   const compute = () => formFactors(patches, boxVisibility(blockers));
   const factors = cache ? cache.formFactors(geometry, compute) : compute();
   return solveIndirectLight(patches, factors, directOnPatches, options.tolerance, blockers);
+}
+
+/** Where patches are cut so none reaches across a wall: each wall box's faces and ends (ADR 0083). */
+function wallCuts(walls: readonly Blocker[]): PatchCuts {
+  return {
+    x: walls.flatMap(({ centre, half }) => [centre.x - half.x, centre.x + half.x]),
+    z: walls.flatMap(({ centre, half }) => [centre.z - half.z, centre.z + half.z]),
+  };
 }
 
 /** The light at a point facing `normal` (a unit vector), direct, through the windows, and bounced. */

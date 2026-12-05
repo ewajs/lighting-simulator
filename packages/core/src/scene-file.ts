@@ -6,6 +6,7 @@
 import { assertFurniture } from './furniture';
 import { assertLuminaire } from './luminaires';
 import { assertRoom } from './room';
+import { assertWall } from './walls';
 import { assertWindow } from './windows';
 import { assertDaylight, DEFAULT_DAYLIGHT } from './daylight';
 import type {
@@ -22,6 +23,8 @@ import type {
   SkyKind,
   Surface,
   Vec3,
+  Wall,
+  WallAxis,
   WindowCovering,
   WindowSurface,
 } from './types';
@@ -35,6 +38,8 @@ const UPGRADES: readonly SceneUpgrade[] = [
   // 1 → 2: scenes gained windows (ADR 0078), and daylight (ADR 0079): a
   // version 1 scene has no windows, and the neutral daylight.
   (scene) => (isRecord(scene) ? { ...scene, windows: [], daylight: DEFAULT_DAYLIGHT } : scene),
+  // 2 → 3: scenes gained interior walls (ADR 0083): a version 2 scene has none.
+  (scene) => (isRecord(scene) ? { ...scene, walls: [] } : scene),
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -119,9 +124,11 @@ export function assertScene(scene: Scene): void {
   scene.luminaires.forEach(assertLuminaire);
   scene.furniture.forEach(assertFurniture);
   scene.windows.forEach(assertWindow);
+  scene.walls.forEach(assertWall);
   assertDaylight(scene.daylight);
   const ids = new Set<string>();
-  for (const { id } of [...scene.luminaires, ...scene.furniture, ...scene.windows]) {
+  const items = [...scene.luminaires, ...scene.furniture, ...scene.windows, ...scene.walls];
+  for (const { id } of items) {
     if (ids.has(id)) throw new RangeError(`Two items share the id "${id}"`);
     ids.add(id);
   }
@@ -144,6 +151,7 @@ function readScene(value: unknown): Scene {
     luminaires: list(scene.luminaires, 'luminaires').map(readLuminaire),
     furniture: list(scene.furniture, 'furniture').map(readFurniture),
     windows: list(scene.windows, 'windows').map(readWindow),
+    walls: list(scene.walls, 'walls').map(readWall),
     daylight: readDaylight(scene.daylight),
   };
 }
@@ -171,6 +179,19 @@ function readWindow(value: unknown, index: number): RoomWindow {
     height: number(window.height, `${name}.height`),
     glazing: string(window.glazing, `${name}.glazing`) as GlazingKind,
     covering: string(window.covering, `${name}.covering`) as WindowCovering,
+  };
+}
+
+function readWall(value: unknown, index: number): Wall {
+  const name = `walls[${index}]`;
+  const wall = record(value, name);
+  return {
+    id: string(wall.id, `${name}.id`),
+    // Checked against the two axes by assertWall.
+    axis: string(wall.axis, `${name}.axis`) as WallAxis,
+    position: vec3(wall.position, `${name}.position`),
+    length: number(wall.length, `${name}.length`),
+    thickness: number(wall.thickness, `${name}.thickness`),
   };
 }
 

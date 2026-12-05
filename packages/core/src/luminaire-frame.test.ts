@@ -188,7 +188,14 @@ describe('the renderer and the calculation agree', () => {
       logger: { debug() {}, info() {}, warn() {}, error() {} },
     });
     meshes.sync(
-      { room, luminaires: [placed], furniture: [], windows: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires: [placed],
+        furniture: [],
+        windows: [],
+        walls: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       [],
       'realistic',
     );

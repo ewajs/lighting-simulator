@@ -1,11 +1,12 @@
-// Furniture shadows for the illuminance calculation (ADR 0057): each piece
-// becomes a box, turned as the piece is, and light is blocked where the line
-// from a source to a point passes through one. Furniture blocks direct light
-// only; light it reflects is not counted.
+// Shadows for the illuminance calculation (ADR 0057): each piece of furniture
+// becomes a box, turned as the piece is, and so does each interior wall
+// (ADR 0083). Light is blocked where the line from a source to a point passes
+// through one; bounced light also sees the boxes (ADR 0063).
 
 import { FINISHES } from '../furniture-kinds';
-import type { Furniture, FurnitureKind, Vec3 } from '../types';
+import type { Furniture, FurnitureKind, Room, Vec3, Wall } from '../types';
 import { DEG } from '../math';
+import { wallBounds } from '../walls';
 
 /**
  * The thickness of a table or desk top, in m. Matches TOP_THICKNESS in
@@ -69,6 +70,22 @@ export function furnitureBlockers(furniture: readonly Furniture[]): Blocker[] {
     });
   }
   return blockers;
+}
+
+/**
+ * The boxes the room's interior walls block light with (ADR 0083): from the
+ * floor to the ceiling, reflecting as the room's walls do.
+ */
+export function wallBlockers(walls: readonly Wall[], room: Room): Blocker[] {
+  return walls.map((wall) => {
+    const { min, max } = wallBounds(wall, room);
+    return {
+      centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
+      half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
+      yawRad: 0,
+      reflectance: room.surfaces.walls.reflectance,
+    };
+  });
 }
 
 /**

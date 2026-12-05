@@ -62,6 +62,7 @@ export {
   coveredByFurniture,
   FURNITURE_BLOCKING,
   TABLE_TOP_M,
+  wallBlockers,
 } from './analysis/occlusion';
 export type { Blocker } from './analysis/occlusion';
 export type { Distribution, PointSource } from './analysis/sources';
@@ -120,9 +121,26 @@ export type {
   TextureImage,
   TextureProvider,
   Vec3,
+  Wall,
+  WallAxis,
   WindowCovering,
   WindowSurface,
 } from './types';
+export {
+  acrossAxis,
+  addWall,
+  assertWall,
+  constrainWall,
+  copyWall,
+  MAX_WALL_THICKNESS_M,
+  MIN_WALL_LENGTH_M,
+  MIN_WALL_THICKNESS_M,
+  roomExtent,
+  updateWall,
+  WALL_THICKNESS_M,
+  wallBounds,
+} from './walls';
+export type { WallPatch } from './walls';
 export {
   addWindow,
   assertWindow,
