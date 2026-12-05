@@ -1252,6 +1252,30 @@
   <source>Direction</source>
   <target>Dirección</target>
 </trans-unit>
+<trans-unit id="sde742bdcb8187ad6">
+  <source>Draw walls</source>
+  <target>Dibujar</target>
+</trans-unit>
+<trans-unit id="se5e38e82c5fad849">
+  <source>Behind</source>
+  <target>Detrás</target>
+</trans-unit>
+<trans-unit id="sad8ec99fa2c350ad">
+  <source>In front</source>
+  <target>Delante</target>
+</trans-unit>
+<trans-unit id="sa5c371b4bb75e590">
+  <source>Left</source>
+  <target>Izquierda</target>
+</trans-unit>
+<trans-unit id="s366991b9c9287765">
+  <source>Right</source>
+  <target>Derecha</target>
+</trans-unit>
+<trans-unit id="s87efe56cba80ac0d">
+  <source>Space either side</source>
+  <target>Espacio a cada lado</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

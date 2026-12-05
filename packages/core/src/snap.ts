@@ -66,8 +66,8 @@ export function snapTurn(angleDeg: number): number {
   return snapped >= 180 ? snapped - 360 : snapped;
 }
 
-/** The nearest grid line. Dividing by the lines per metre keeps results like 0.3 exact. */
-function toGrid(value: number): number {
+/** The nearest grid line, GRID_STEP apart. Dividing by the lines per metre keeps results like 0.3 exact. */
+export function toGrid(value: number): number {
   const perMetre = Math.round(1 / GRID_STEP);
   return Math.round(value * perMetre) / perMetre;
 }

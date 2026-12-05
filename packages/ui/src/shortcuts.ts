@@ -20,7 +20,7 @@ const RENDER_MODE_KEYS: Record<string, RenderMode> = {
   '2': 'clay',
   '3': 'illuminance',
 };
-const TOOL_KEYS: Record<string, EditTool> = { w: 'move', e: 'aim' };
+const TOOL_KEYS: Record<string, EditTool> = { w: 'move', e: 'aim', d: 'draw' };
 const VIEW_KEYS: Record<string, ViewName> = {
   '0': 'perspective',
   '7': 'top',

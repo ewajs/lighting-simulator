@@ -29,9 +29,10 @@ describe('shortcutAction', () => {
     expect(shortcutAction(press('f'))).toEqual({ type: 'frame' });
   });
 
-  it('maps W and E to the move and aim tools', () => {
+  it('maps W, E and D to the move, aim and draw-walls tools', () => {
     expect(shortcutAction(press('w'))).toEqual({ type: 'tool', tool: 'move' });
     expect(shortcutAction(press('E'))).toEqual({ type: 'tool', tool: 'aim' });
+    expect(shortcutAction(press('d'))).toEqual({ type: 'tool', tool: 'draw' });
   });
 
   it('maps render modes and views', () => {
@@ -42,7 +43,8 @@ describe('shortcutAction', () => {
 
   it('ignores unmapped keys and Alt combinations', () => {
     expect(shortcutAction(press('q'))).toBeNull();
-    expect(shortcutAction(press('d'))).toBeNull(); // plain D is not duplicate
+    // Plain D draws walls; only ⌘D duplicates.
+    expect(shortcutAction(press('d'))).not.toEqual({ type: 'duplicate' });
     expect(shortcutAction(press('z', { metaKey: true, altKey: true }))).toBeNull();
   });
 });

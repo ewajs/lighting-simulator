@@ -831,7 +831,7 @@ export class LxsApp extends LitElement {
   };
 
   #onDropWall = ({ detail }: CustomEvent<DropWallDetail>): void => {
-    if (this.simulator) this.selection = [this.simulator.addWall(detail.axis, detail.at)];
+    if (this.simulator) this.selection = [this.simulator.addWall(detail.axis, { at: detail.at })];
   };
 
   #onKeyDown = (event: KeyboardEvent): void => {

@@ -1,6 +1,6 @@
 import { constrainFurniture } from './furniture';
 import { constrainPosition } from './placement';
-import { constrainWall } from './walls';
+import { fitWallsToRoom } from './walls';
 import { constrainWindow } from './windows';
 import type { Catalog, Room, Scene, Surface, SurfaceName } from './types';
 import { assertHexColor, assertInRange, assertPositive } from './validate';
@@ -34,8 +34,8 @@ export function resizeRoom(scene: Scene, size: Partial<RoomSize>, catalog: Catal
     furniture: scene.furniture.map((piece) => constrainFurniture(piece, room)),
     // A window stays on its wall as the wall moves, and shrinks if it no longer fits.
     windows: scene.windows.map((window) => constrainWindow(window, room)),
-    // A wall stays where it is, shortened if the room no longer holds it.
-    walls: scene.walls.map((wall) => constrainWall(wall, room)),
+    // A wall against the room's own walls stays against them (ADR 0084).
+    walls: fitWallsToRoom(scene.walls, scene.room, room),
   };
 }
 

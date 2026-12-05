@@ -1,5 +1,5 @@
 export { Simulator } from './simulator';
-export type { EditOptions, SceneListener, SimulatorOptions } from './simulator';
+export type { EditOptions, SceneListener, SimulatorOptions, WallEditOptions } from './simulator';
 export type { PhotometryListener } from './photometry/asset';
 export type { ModelListener } from './model-asset';
 export type { TextureListener } from './texture-asset';
@@ -139,8 +139,10 @@ export {
   updateWall,
   WALL_THICKNESS_M,
   wallBounds,
+  wallEnds,
+  wallSides,
 } from './walls';
-export type { WallPatch } from './walls';
+export type { AddWallOptions, WallPatch, WallSide } from './walls';
 export {
   addWindow,
   assertWindow,

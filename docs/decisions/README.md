@@ -87,3 +87,4 @@ Each file records one decision: context, options, decision and consequences. To 
 | 0081 | [Daylight against Radiance: open windows, gensky's CIE skies at Lux Studio's levels](0081-daylight-references.md) | Accepted |
 | 0082 | [Daylight in the picture: the sun with shadows, a glow per window, the eye's adaptation](0082-daylight-in-the-picture.md) | Accepted |
 | 0083 | [Interior walls: straight partitions that divide the room](0083-interior-walls.md) | Accepted |
+| 0084 | [Drawing walls, and walls that stay joined](0084-drawing-walls-and-joined-walls.md) | Accepted |

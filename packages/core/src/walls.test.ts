@@ -10,11 +10,14 @@ import {
   addWall,
   constrainWall,
   copyWall,
+  joinedEnds,
   MAX_WALL_THICKNESS_M,
   MIN_WALL_LENGTH_M,
   updateWall,
   WALL_THICKNESS_M,
   wallBounds,
+  wallEnds,
+  wallSides,
 } from './walls';
 
 // DEFAULT_ROOM is 5 × 4 × 2.7 m: x ∈ [−2.5, 2.5], z ∈ [−2, 2].
@@ -40,7 +43,7 @@ describe('addWall', () => {
   });
 
   it('goes through the point given, still from wall to wall', () => {
-    const [added] = addWall(emptyScene, 'w', 'z', { x: 1.2, z: 0.7 }).walls;
+    const [added] = addWall(emptyScene, 'w', 'z', { at: { x: 1.2, z: 0.7 } }).walls;
     expect(added).toMatchObject({ axis: 'z', position: { x: 1.2, y: 0, z: 0 }, length: 4 });
   });
 });
@@ -99,16 +102,83 @@ describe('wallBounds', () => {
 
 describe('resizing the room', () => {
   it('shortens a wall the room no longer holds, and keeps it inside', () => {
-    const scene = addWall(emptyScene, 'w', 'x', { x: 0, z: 1.5 });
+    const scene = addWall(emptyScene, 'w', 'x', { at: { x: 0, z: 1.5 } });
     const smaller = resizeRoom(scene, { width: 3, depth: 2 }, catalog);
     expect(smaller.walls[0]).toMatchObject({ length: 3, position: { x: 0, y: 0, z: 0.95 } });
+  });
+});
+
+describe('resizing the room, walls against its own walls', () => {
+  it('keeps them against those walls as they move', () => {
+    // Side to side, wall to wall; and a stub from the back wall to it.
+    let scene = addWall(emptyScene, 'w', 'x', { at: { x: 0, z: 0.5 } });
+    scene = addWall(scene, 's', 'z', { position: { x: 1, y: 0, z: -0.75 }, length: 2.5 });
+    const bigger = resizeRoom(scene, { width: 7, depth: 6 }, catalog);
+    expect(bigger.walls[0]).toMatchObject({ length: 7, position: { x: 0, y: 0, z: 0.5 } });
+    // The stub's back end follows the back wall from z = −2 to −3; its front end stays at 0.5.
+    expect(bigger.walls[1]!.length).toBeCloseTo(3.5, 12);
+    expect(bigger.walls[1]!.position.z).toBeCloseTo(-1.25, 12);
+  });
+});
+
+describe('joined walls', () => {
+  // A wall side to side at z = 0, and one back to front from the back wall to it.
+  const across = wall({ id: 'a', axis: 'x', length: 5 });
+  const stub = wall({ id: 's', position: { x: 1, y: 0, z: -1 }, length: 2 });
+  const free = wall({ id: 'f', position: { x: -1, y: 0, z: -1.2 }, length: 1.5 });
+  const scene = { ...emptyScene, walls: [across, stub, free] };
+
+  it("are found at a wall's centre line or flush with its far face", () => {
+    expect(joinedEnds(stub, across)).toEqual(['end']);
+    expect(
+      joinedEnds({ ...stub, length: 2.05, position: { ...stub.position, z: -0.975 } }, across),
+    ).toEqual(['end']);
+    expect(joinedEnds(free, across)).toEqual([]);
+    expect(joinedEnds(across, across)).toEqual([]);
+  });
+
+  it('follow a wall moved across itself, their other end staying put', () => {
+    const moved = updateWall(scene, 'a', { position: { x: 0, y: 0, z: 0.6 } });
+    const followed = moved.walls.find((w) => w.id === 's')!;
+    expect(wallEnds(followed)[0]).toBeCloseTo(-2, 12);
+    expect(wallEnds(followed)[1]).toBeCloseTo(0.6, 12);
+    expect(moved.walls.find((w) => w.id === 'f')).toBe(free);
+  });
+
+  it("don't follow when they move with it, nor when it moves along itself", () => {
+    const together = updateWall(scene, 'a', { position: { x: 0, y: 0, z: 0.6 } }, ['a', 's']);
+    expect(together.walls.find((w) => w.id === 's')).toBe(stub);
+    const along = updateWall(scene, 'a', { length: 3 });
+    expect(along.walls.find((w) => w.id === 's')).toBe(stub);
+  });
+
+  it('follow a wall dragged across the floor, in one undo step', () => {
+    const sim = new Simulator({ catalog, scene });
+    const down = (z: number) => ({ origin: { x: 0, y: 5, z }, direction: { x: 0, y: -1, z: 0 } });
+    const drag = new ItemDrag(sim, { kind: 'wall', id: 'a' }, ['a'], down(0));
+    drag.moveTo(down(0.4));
+    drag.moveTo(down(0.8));
+    expect(wallEnds(sim.scene.walls[1]!)[1]).toBeCloseTo(0.8, 9);
+    sim.undo();
+    expect(sim.scene.walls[1]).toEqual(stub);
+  });
+});
+
+describe('wallSides', () => {
+  it('are the spaces from each face to the next wall across', () => {
+    const middle = wall({ position: { x: 0.5, y: 0, z: 0 } });
+    const beside = wall({ id: 'b', position: { x: 1.5, y: 0, z: 0 }, thickness: 0.2 });
+    const { before, after } = wallSides(middle, [middle, beside], room);
+    expect(before).toEqual({ face: 0.45, stop: -2.5 });
+    expect(after.face).toBeCloseTo(0.55, 12);
+    expect(after.stop).toBeCloseTo(1.4, 12);
   });
 });
 
 describe('walls as scene items', () => {
   it('are added, changed, copied and removed through the simulator, each one undo step', () => {
     const sim = new Simulator({ catalog });
-    const id = sim.addWall('z', { x: -1, z: 0 });
+    const id = sim.addWall('z', { at: { x: -1, z: 0 } });
     sim.updateWall(id, { thickness: 0.2 });
     expect(sim.scene.walls[0]).toMatchObject({ thickness: 0.2, position: { x: -1 } });
     const [copy] = sim.duplicate([id]);

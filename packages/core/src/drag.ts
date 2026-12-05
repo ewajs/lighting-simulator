@@ -94,7 +94,8 @@ export class ItemDrag {
       ({ position: target, guides } = snapPosition(target, axes, others, snap));
     }
     const options = { mergeKey: this.#mergeKey };
-    rules.move(this.#grabbedId, target, options);
+    const together = [...this.#start.keys()];
+    rules.move(this.#grabbedId, target, options, together);
 
     // Others follow where the grabbed one actually went, after its constraints.
     const moved = this.#position(this.#grabbedId)!;
@@ -102,7 +103,7 @@ export class ItemDrag {
     const dz = moved.z - from.z;
     for (const [id, start] of this.#start) {
       if (id === this.#grabbedId || !this.#position(id)) continue;
-      rules.move(id, { x: start.x + dx, y: start.y, z: start.z + dz }, options);
+      rules.move(id, { x: start.x + dx, y: start.y, z: start.z + dz }, options, together);
     }
     return guides;
   }

@@ -7,7 +7,7 @@ import {
 import { localized, msg } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { Crosshair, Magnet, Move, Scan } from 'lucide';
+import { Crosshair, Magnet, Move, PencilRuler, Scan } from 'lucide';
 import type { FieldChange } from './field-change';
 import { formatFixed } from './format';
 import { icon } from './icons';
@@ -24,7 +24,7 @@ const EXPOSURE_RANGE = { min: -3, max: 3, step: 0.1 };
  * they float over the viewport; as a `panel` they stack in normal flow, e.g.
  * inside a phone sheet. Pure UI: reports choices as events for the host to apply.
  *
- * @fires lxs-tool-change - `detail: { tool }`: move or aim handle
+ * @fires lxs-tool-change - `detail: { tool }`: move or aim handle, or drawing walls
  * @fires lxs-snapping-change - `detail: { snapping }`
  * @fires lxs-render-mode-change - `detail: { mode }`
  * @fires lxs-view-request - `detail: { view }`
@@ -223,6 +223,7 @@ export class LxsViewportControls extends LitElement {
         Crosshair,
         'E',
       ],
+      ['draw', msg('Draw walls'), PencilRuler, 'D'],
     ];
     return html`
       <div class="glass tools">

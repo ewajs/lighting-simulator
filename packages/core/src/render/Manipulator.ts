@@ -6,12 +6,15 @@
 import * as THREE from 'three/webgpu';
 import { AimPointDrag, beamHit, isAimable } from '../aim';
 import { ItemDrag } from '../drag';
+import { horizontalHit } from '../placement';
+import { WallDraw } from '../wall-draw';
 import { FURNITURE_TYPES } from '../furniture-kinds';
 import { itemRules } from '../item-rules';
 import {
   furnitureDimensions,
   windowDimensions,
   wallDimensions,
+  wallLengthDimension,
   groupDimensions,
   luminaireDimensions,
   type Dimension,
@@ -34,6 +37,9 @@ import { SnapGuides } from './SnapGuides';
 /** How close on screen counts as lined up with another luminaire, in CSS px. */
 const ALIGN_TOLERANCE_PX = 8;
 
+/** How far outside the room a press still starts a wall, in m: it's brought inside. */
+const DRAW_MARGIN_M = 0.5;
+
 /** A drag in progress: follows the pointer and reports what it lined up with. */
 interface Drag {
   moveTo(ray: Ray, snap: SnapOptions | null): readonly Guide[] | void;
@@ -42,9 +48,10 @@ interface Drag {
 /**
  * Which handle the viewport shows on the highlighted items. `move`: arrows to
  * move luminaires or furniture, plus a rotation ring on the floor around a
- * single piece. `aim`: the aim point and rotation ring for one aimable luminaire.
+ * single piece. `aim`: the aim point and rotation ring for one aimable
+ * luminaire. `draw`: no handles; a drag over the floor draws a wall (ADR 0084).
  */
-export type HandleMode = 'move' | 'aim' | 'none';
+export type HandleMode = 'move' | 'aim' | 'draw' | 'none';
 
 /** A press on a luminaire or piece of furniture started moving it. */
 export interface MoveStartEvent {
@@ -170,9 +177,23 @@ export class Manipulator {
     this.#rotateHandle.update(this.#options.camera, heightPx);
   }
 
-  /** The handle part, fixture or piece under a screen point. Handles are drawn on top, so they win. */
+  /**
+   * The handle part, fixture or piece under a screen point. Handles are drawn
+   * on top, so they win. While drawing walls, the floor inside the room and
+   * nothing else.
+   */
   targetAt(clientX: number, clientY: number): PressTarget | null {
     const raycaster = this.#options.raycasterAt(clientX, clientY);
+    if (this.#mode === 'draw') {
+      const { room } = this.#options.simulator.scene;
+      const hit = horizontalHit(raycaster.ray, 0);
+      // A little outside counts: seen from above, the tops of the walls hide the floor's edge.
+      const near =
+        hit &&
+        Math.abs(hit.x) <= room.width / 2 + DRAW_MARGIN_M &&
+        Math.abs(hit.z) <= room.depth / 2 + DRAW_MARGIN_M;
+      return near ? { kind: 'draw' } : null;
+    }
     const axis = this.#moveHandle.axisAt(raycaster);
     if (axis) return { kind: 'move-axis', axis };
     const part = this.#aimHandle.partAt(raycaster);
@@ -212,7 +233,16 @@ export class Manipulator {
     const grabbed = this.#rayAt(press);
     const [highlighted] = this.#highlighted;
     let drag: Drag;
-    if (target.kind === 'move-axis') {
+    let wallDraw: WallDraw | undefined;
+    if (target.kind === 'draw') {
+      // The new wall is reported as moved, so the host selects it.
+      wallDraw = new WallDraw(simulator, grabbed, (id) =>
+        this.#moveStartListeners.forEach((listener) =>
+          listener({ target: { kind: 'wall', id }, event: move }),
+        ),
+      );
+      drag = wallDraw;
+    } else if (target.kind === 'move-axis') {
       drag = new AxisDrag(simulator, this.#highlighted, target.axis, grabbed);
     } else if (target.kind === 'aim' && highlighted) {
       drag =
@@ -241,13 +271,22 @@ export class Manipulator {
     // Where the drag is measured: what was grabbed, or the handle's centre.
     const grabbedItem = isItem(target) ? target : undefined;
     return (event) => {
-      const anchor = this.#anchor(grabbedItem);
+      const start = wallDraw?.start;
+      const anchor = start ? { x: start.x, y: 0, z: start.z } : this.#anchor(grabbedItem);
       const snap =
         this.snapping && !event.altKey && anchor ? { toleranceM: this.#toleranceAt(anchor) } : null;
       const guides = drag.moveTo(this.#rayAt(event), snap) ?? [];
       this.#guides.show(guides, this.#anchor(grabbedItem)?.y ?? 0, simulator.scene.room);
-      this.#showDimensions(this.#measure(target));
+      this.#showDimensions(wallDraw ? this.#measureDrawn(wallDraw.id) : this.#measure(target));
     };
+  }
+
+  /** While a wall is drawn: its length, and the spaces either side of it. */
+  #measureDrawn(id: string | undefined): Dimension[] {
+    const { scene } = this.#options.simulator;
+    const wall = id && scene.walls.find((w) => w.id === id);
+    if (!wall) return [];
+    return [wallLengthDimension(wall), ...wallDimensions(wall, scene.walls, scene.room)];
   }
 
   /**
@@ -256,7 +295,7 @@ export class Manipulator {
    * distance each way (ADRs 0042, 0049). Aiming measures nothing.
    */
   #measure(target: PressTarget): Dimension[] {
-    if (target.kind === 'aim') return [];
+    if (target.kind === 'aim' || target.kind === 'draw') return [];
     const { scene, catalog } = this.#options.simulator;
     const ids = isItem(target) ? [target.id] : this.#highlighted;
     // A pendant's height is measured only while an arrow slides it up or down.
@@ -340,5 +379,7 @@ function describeTarget(target: PressTarget): string {
       return target.part === 'point' ? 'Aiming at a point' : 'Turning pan';
     case 'rotate':
       return 'Turning a piece';
+    case 'draw':
+      return 'Drawing a wall';
   }
 }

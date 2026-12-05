@@ -23,7 +23,7 @@ function sampleScene(): Scene {
   sim.addFurniture('sofa', { at: { x: -1, z: 1 }, rotationDeg: 90, finish: { main: 'slate' } });
   sim.addWindow('window', { surface: 'wall-x+', glazing: 'tinted', covering: 'sheer' });
   sim.addWindow('skylight');
-  sim.addWall('z', { x: 1.5, z: 0 });
+  sim.addWall('z', { at: { x: 1.5, z: 0 } });
   return sim.scene;
 }
 

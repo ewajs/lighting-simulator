@@ -246,7 +246,7 @@ Key interaction rules:
 - Keyboard: `⌘/Ctrl+Z` undo, `⇧⌘Z` / `Ctrl+Y` redo, `⌘/Ctrl+D` duplicate,
   `⌘/Ctrl+A` select all (of the kind selected), `⌘/Ctrl+S` save, `⌘/Ctrl+O` open, `Del` delete, `H` on/off, `F` frame selection,
   `Esc` deselect, `1/2` render modes (`3` for illuminance in M5), `0/7/8/9` perspective / top / front
-  / side, `W/E` move/aim handles.
+  / side, `W/E` move/aim handles, `D` draw walls (ADR 0084).
 - Touch: tap = click, long press = Shift-click (add to or remove from the
   selection), one finger on a luminaire or piece drags it.
 - Help: a getting-started carousel from the **?** button, optionally shown on
