@@ -11,6 +11,7 @@ import { itemRules } from '../item-rules';
 import {
   furnitureDimensions,
   windowDimensions,
+  wallDimensions,
   groupDimensions,
   luminaireDimensions,
   type Dimension,
@@ -61,8 +62,12 @@ export interface ManipulatorOptions {
   raycasterAt(clientX: number, clientY: number): THREE.Raycaster;
   /** The fixture or piece of furniture under a screen point, if any. */
   itemAt(clientX: number, clientY: number): PickTarget | null;
-  /** How high above the floor the furniture under a screen point is, where the pointer meets it; 0 if none. Drags of furniture slide at that height. */
-  furnitureHeightAt(clientX: number, clientY: number): number;
+  /**
+   * How high above the floor the furniture or wall under a screen point is,
+   * where the pointer meets it; 0 if none. Drags of furniture and walls slide
+   * at that height.
+   */
+  grabHeightAt(clientX: number, clientY: number): number;
   /** The viewport's height in CSS px, for handles that keep their size on screen. */
   viewportHeightPx(): number;
 }
@@ -133,7 +138,7 @@ export class Manipulator {
     const moving = this.#mode === 'move' && selected[0];
     if (moving) {
       const axes = groupAxes(itemRules(simulator, moving.kind), this.#highlighted);
-      this.#moveHandle.show(groupCenter(selected.map(itemCentre)), axes);
+      this.#moveHandle.show(groupCenter(selected.map((item) => itemCentre(item, room))), axes);
     } else {
       this.#moveHandle.show(null, []);
     }
@@ -216,16 +221,12 @@ export class Manipulator {
           : new TurnDrag(simulator, { kind: 'luminaire', id: highlighted }, grabbed);
     } else if (target.kind === 'rotate' && highlighted) {
       drag = new TurnDrag(simulator, { kind: 'furniture', id: highlighted }, grabbed);
-    } else if (
-      target.kind === 'luminaire' ||
-      target.kind === 'furniture' ||
-      target.kind === 'window'
-    ) {
+    } else if (isItem(target)) {
       const { id } = target;
       // Undo or delete may have removed it since the press.
       if (!findItem(simulator.scene, id)) return undefined;
       const group = this.#highlighted.includes(id) ? this.#highlighted : [id];
-      const grabHeight = this.#options.furnitureHeightAt(press.clientX, press.clientY);
+      const grabHeight = this.#options.grabHeightAt(press.clientX, press.clientY);
       drag = new ItemDrag(simulator, target, group, grabbed, grabHeight);
       this.#moveStartListeners.forEach((listener) => listener({ target, event: move }));
     } else {
@@ -238,10 +239,7 @@ export class Manipulator {
       snapping: this.snapping,
     });
     // Where the drag is measured: what was grabbed, or the handle's centre.
-    const grabbedItem =
-      target.kind === 'luminaire' || target.kind === 'furniture' || target.kind === 'window'
-        ? target
-        : undefined;
+    const grabbedItem = isItem(target) ? target : undefined;
     return (event) => {
       const anchor = this.#anchor(grabbedItem);
       const snap =
@@ -260,16 +258,14 @@ export class Manipulator {
   #measure(target: PressTarget): Dimension[] {
     if (target.kind === 'aim') return [];
     const { scene, catalog } = this.#options.simulator;
-    const ids =
-      target.kind === 'luminaire' || target.kind === 'furniture' || target.kind === 'window'
-        ? [target.id]
-        : this.#highlighted;
+    const ids = isItem(target) ? [target.id] : this.#highlighted;
     // A pendant's height is measured only while an arrow slides it up or down.
     const withHeight = target.kind === 'move-axis' && target.axis === 'y';
     const dimensions = ids.flatMap((id) => {
       const found = findItem(scene, id);
       if (found?.kind === 'furniture') return furnitureDimensions(found.item, scene.room);
       if (found?.kind === 'window') return windowDimensions(found.item, scene.room);
+      if (found?.kind === 'wall') return wallDimensions(found.item, scene.walls, scene.room);
       if (found?.kind !== 'luminaire') return [];
       const mount = found && catalog.get(found.item.productId)?.mount;
       return mount
@@ -288,7 +284,10 @@ export class Manipulator {
   #anchor(grabbed: PickTarget | undefined): Vec3 | undefined {
     if (grabbed) return findItem(this.#options.simulator.scene, grabbed.id)?.item.position;
     const selected = this.#selected();
-    return selected.length > 0 ? groupCenter(selected.map(itemCentre)) : undefined;
+    const { room } = this.#options.simulator.scene;
+    return selected.length > 0
+      ? groupCenter(selected.map((item) => itemCentre(item, room)))
+      : undefined;
   }
 
   /** The highlighted items still in the scene. */
@@ -317,12 +316,23 @@ export class Manipulator {
   }
 }
 
+/** Whether a press landed on a scene item rather than a handle. */
+function isItem(target: PressTarget): target is PickTarget {
+  return (
+    target.kind === 'luminaire' ||
+    target.kind === 'furniture' ||
+    target.kind === 'window' ||
+    target.kind === 'wall'
+  );
+}
+
 /** What a drag grabbed, for the log. */
 function describeTarget(target: PressTarget): string {
   switch (target.kind) {
     case 'luminaire':
     case 'furniture':
     case 'window':
+    case 'wall':
       return `Moving ${target.kind} ${target.id}`;
     case 'move-axis':
       return `Sliding along ${target.axis}`;

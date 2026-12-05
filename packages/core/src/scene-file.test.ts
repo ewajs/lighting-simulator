@@ -14,7 +14,7 @@ import { catalog } from './test-fixtures';
 import type { Scene } from './types';
 import { DEFAULT_DAYLIGHT } from './daylight';
 
-/** A scene with a bit of everything: a textured floor, two luminaires and a piece of furniture. */
+/** A scene with a bit of everything: a textured floor, luminaires, furniture, windows and a wall. */
 function sampleScene(): Scene {
   const sim = new Simulator({ catalog });
   sim.setSurface('floor', { texture: 'oak-planks', reflectance: 0.3 });
@@ -23,6 +23,7 @@ function sampleScene(): Scene {
   sim.addFurniture('sofa', { at: { x: -1, z: 1 }, rotationDeg: 90, finish: { main: 'slate' } });
   sim.addWindow('window', { surface: 'wall-x+', glazing: 'tinted', covering: 'sheer' });
   sim.addWindow('skylight');
+  sim.addWall('z', { x: 1.5, z: 0 });
   return sim.scene;
 }
 
@@ -45,8 +46,9 @@ describe('serializeScene and parseScene', () => {
   it('round-trip a scene', () => {
     const scene = sampleScene();
     const text = serializeScene(scene);
-    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 2 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 3 });
     expect(parseScene(text).windows).toHaveLength(2);
+    expect(parseScene(text).walls).toHaveLength(1);
     expect(parseScene(text)).toEqual(scene);
     expect(SCENE_FILE_EXTENSION).toBe('.luxstudio.json');
   });
@@ -67,9 +69,9 @@ describe('serializeScene and parseScene', () => {
   it('tells other files apart from damaged scene files', () => {
     expect(failure('not json').problem).toBe('not-a-scene');
     expect(failure('{"name": "package.json"}').problem).toBe('not-a-scene');
-    const newer = failure(fileWith(sampleScene(), 3));
+    const newer = failure(fileWith(sampleScene(), 4));
     expect(newer.problem).toBe('newer-version');
-    expect(newer.message).toMatch(/version 3.*up to 2/);
+    expect(newer.message).toMatch(/version 4.*up to 3/);
     expect(failure(fileWith(sampleScene(), 0.5)).problem).toBe('invalid');
   });
 
@@ -96,6 +98,7 @@ describe('serializeScene and parseScene', () => {
         ...scene,
         furniture: [{ ...sofa, kind: 'throne' }],
         windows: [],
+        walls: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/throne/);
@@ -104,6 +107,7 @@ describe('serializeScene and parseScene', () => {
         ...scene,
         furniture: [{ ...sofa, id: lamp!.id }],
         windows: [],
+        walls: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/share the id/);
@@ -116,6 +120,28 @@ describe('serializeScene and parseScene', () => {
     expect(read.windows).toEqual([]);
     expect(read.daylight).toEqual(DEFAULT_DAYLIGHT);
     expect(read.luminaires).toHaveLength(2);
+  });
+
+  it('reads a version 2 file, from before interior walls, as a scene without walls', () => {
+    const before: Record<string, unknown> = { ...sampleScene() };
+    delete before.walls;
+    const read = parseScene(fileWith(before, 2));
+    expect(read.walls).toEqual([]);
+    expect(read.windows).toHaveLength(2);
+  });
+
+  it('refuses a wall with an unknown axis or no length', () => {
+    const scene = sampleScene();
+    const [wall] = scene.walls;
+    expect(failure(fileWith({ ...scene, walls: [{ ...wall, axis: 'y' }] })).message).toMatch(
+      /axis "y"/,
+    );
+    expect(failure(fileWith({ ...scene, walls: [{ ...wall, length: 0 }] })).message).toMatch(
+      /length/,
+    );
+    expect(
+      failure(fileWith({ ...scene, walls: [{ ...wall, id: scene.windows[0]!.id }] })).message,
+    ).toMatch(/share the id/);
   });
 
   it('keeps the daylight, and refuses an impossible one', () => {
@@ -144,6 +170,7 @@ describe('serializeScene and parseScene', () => {
       ...(scene as object),
       furniture: [],
       windows: [],
+      walls: [],
       daylight: DEFAULT_DAYLIGHT,
     });
     const scene = parseScene(fileWith({ room, luminaires }, 1), [addFurniture]);
@@ -186,6 +213,7 @@ describe('Simulator.setScene', () => {
         luminaires: [],
         furniture: [],
         windows: [],
+        walls: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toThrow(/room.width/);

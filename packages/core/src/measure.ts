@@ -1,11 +1,12 @@
-// Distances from moving luminaires, furniture and windows to the walls and
-// floor, shown while dragging. Pure functions over plain data. See ADRs 0042,
-// 0049 and 0078.
+// Distances from moving luminaires, furniture, windows and walls to the walls
+// and floor, shown while dragging. Pure functions over plain data. See ADRs
+// 0042, 0049, 0078 and 0083.
 
 import { furnitureBounds } from './furniture';
 import { distance } from './math';
 import { wallNormalAxis } from './placement';
-import type { Furniture, MountType, Room, RoomWindow, Vec3 } from './types';
+import type { Furniture, MountType, Room, RoomWindow, Vec3, Wall } from './types';
+import { acrossAxis, roomExtent } from './walls';
 
 /** Shorter than this, a dimension isn't worth drawing, in m. */
 const MIN_LENGTH_M = 0.001;
@@ -97,6 +98,29 @@ export function windowDimensions(window: RoomWindow, room: Room): Dimension[] {
     dimensions.push(dimension(sill, { ...sill, y: 0 }));
   }
   return dimensions.filter(({ lengthM }) => lengthM >= MIN_LENGTH_M);
+}
+
+/**
+ * Dimensions from an interior wall's two faces, at its middle, to what's next
+ * across it on each side: the nearest parallel wall there, or the room's own
+ * wall. The sizes of the spaces either side of it (ADR 0083).
+ */
+export function wallDimensions(wall: Wall, walls: readonly Wall[], room: Room): Dimension[] {
+  const { axis, position } = wall;
+  const across = acrossAxis(axis);
+  const towards = (sign: 1 | -1) => {
+    const face = position[across] + (sign * wall.thickness) / 2;
+    let stop = (sign * roomExtent(room, across)) / 2;
+    for (const other of walls) {
+      if (other.id === wall.id || other.axis !== axis) continue;
+      // Only a wall beside this one's middle bounds the space there.
+      if (Math.abs(other.position[axis] - position[axis]) > other.length / 2) continue;
+      const otherFace = other.position[across] - (sign * other.thickness) / 2;
+      if (sign * (otherFace - face) >= 0 && sign * (stop - otherFace) > 0) stop = otherFace;
+    }
+    return dimension({ ...position, [across]: face }, { ...position, [across]: stop });
+  };
+  return [towards(-1), towards(1)].filter(({ lengthM }) => lengthM >= MIN_LENGTH_M);
 }
 
 /**

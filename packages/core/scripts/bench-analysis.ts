@@ -1,7 +1,8 @@
 // How long an illuminance calculation takes for a furnished room and a busy one, to measure
 // before optimising (CLAUDE.md) and to size the live calculation's budget
 // (M5.4): from scratch, and with the room cached, as when only the light
-// changes (ADR 0065); and by day, through windows (ADR 0080). `npm run bench -w packages/core` bundles this file with Vite
+// changes (ADR 0065); by day, through windows (ADR 0080); and a floor of a
+// house divided by interior walls (ADR 0083). `npm run bench -w packages/core` bundles this file with Vite
 // and runs it in Node, so it times the code as the app ships it: under
 // Vitest, every import goes through a getter that distorts the timing.
 import { analyseIlluminance } from '../src/analysis/analyse';
@@ -12,7 +13,7 @@ import { DEFAULT_ANALYSIS_SETTINGS } from '../src/analysis/settings';
 import { FURNITURE_TYPES } from '../src/furniture-kinds';
 import type { AnalysisInputs } from '../src/analysis/settings';
 import { catalog, photometry, room } from '../src/test-fixtures';
-import type { Furniture, Luminaire, RoomWindow, Scene } from '../src/types';
+import type { Furniture, Luminaire, RoomWindow, Scene, Wall } from '../src/types';
 
 /** Runs before timing, so the JIT has compiled the hot paths. */
 const WARM_UP_RUNS = 3;
@@ -57,6 +58,7 @@ const scene: Scene = {
   room,
   luminaires,
   windows: [],
+  walls: [],
   daylight: DEFAULT_DAYLIGHT,
   furniture: [
     piece('t', 'dining-table', 0, 0),
@@ -79,6 +81,7 @@ const busy: Scene = {
   room: { ...room, width: 6, depth: 5 },
   luminaires,
   windows: [],
+  walls: [],
   daylight: DEFAULT_DAYLIGHT,
   furniture: [
     usual('tv', 'tv-unit', -2.77, 0.8, 90),
@@ -164,3 +167,39 @@ const byDay: Scene = {
 bench('6 luminaires × 12 cells, 3 pieces of furniture, 5 × 4 m room', scene);
 bench('the same by day: 3 windows, clear sky and sun', byDay);
 bench('6 luminaires × 12 cells, 9 pieces of furniture and 4 chairs, 6 × 5 m room', busy);
+
+// A floor of a house (ADR 0083): 10 × 8 m divided into five rooms by four
+// interior walls, without doors, a luminaire in the middle of each room.
+const wall = (id: string, axis: Wall['axis'], x: number, z: number, length: number): Wall => ({
+  id,
+  axis,
+  position: { x, y: 0, z },
+  length,
+  thickness: 0.1,
+});
+const recessedAt = (x: number, z: number): Luminaire => ({
+  ...luminaires[0]!,
+  id: `f${x}${z}`,
+  position: { x, y: 2.7, z },
+});
+const floor: Scene = {
+  room: { ...room, width: 10, depth: 8 },
+  luminaires: [
+    recessedAt(-3, -2),
+    recessedAt(-3, 2),
+    recessedAt(0.5, -2),
+    recessedAt(3.5, -2),
+    recessedAt(2, 2.5),
+  ],
+  furniture: [],
+  windows: [],
+  walls: [
+    wall('w1', 'z', -1, 0, 8),
+    wall('w2', 'x', -3, 0, 4),
+    wall('w3', 'z', 2, -2, 4),
+    wall('w4', 'x', 2, 1, 6),
+  ],
+  daylight: DEFAULT_DAYLIGHT,
+};
+bench('5 luminaires × 12 cells, 10 × 8 m floor, 4 interior walls', floor);
+bench('the same floor without its walls', { ...floor, walls: [] });

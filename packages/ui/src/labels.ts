@@ -6,6 +6,7 @@ import type {
   GlazingKind,
   MountType,
   Scene,
+  WallAxis,
   WindowCovering,
   WindowPreset,
 } from '@luxstudio/core';
@@ -123,6 +124,17 @@ export const coveringLabel = (covering: WindowCovering): string =>
     sheer: msg('Sheer curtain'),
     blind: msg('Blind'),
   })[covering];
+
+/** Translated name of the way an interior wall runs, as seen from the default camera. */
+export const wallAxisLabel = (axis: WallAxis): string =>
+  axis === 'x' ? msg('Side to side') : msg('Back to front');
+
+/** A numbered name for each interior wall, in the scene's order: Wall 1, Wall 2… */
+export function wallNames(scene: Scene): ReadonlyMap<string, string> {
+  return new Map(
+    scene.walls.map(({ id }, k) => [id, `${msg('Wall', { id: 'interior-wall' })} ${k + 1}`]),
+  );
+}
 
 /** A display name per window, numbered like furniture: "Window 2", or "Skylight 1" in the ceiling. */
 export function windowNames(scene: Scene): ReadonlyMap<string, string> {

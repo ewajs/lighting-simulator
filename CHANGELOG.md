@@ -8,6 +8,17 @@ milestones and their PRs, to give the history a shape.
 
 ## [Unreleased]
 
+### Added
+- Interior walls (B1, on the `house` branch): straight partitions from the
+  floor to the ceiling, side to side or back to front, added from the
+  catalog's new Building section (walls and windows) by click or drop,
+  picked and dragged over the floor with the space either side measured,
+  edited in their own inspector (direction, length, thickness, place) and
+  listed in the Scene panel. They're finished as the room's walls, cast
+  shadows, and in the calculation block direct light and daylight and keep
+  bounced light on their side. Scene files are now version 3; version 2
+  files open without walls (ADR 0083).
+
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 
 ### Added

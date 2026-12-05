@@ -21,6 +21,7 @@ const EMPTY_SCENE: Scene = {
   luminaires: [],
   furniture: [],
   windows: [],
+  walls: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 
@@ -137,6 +138,9 @@ export class LxsNewScene extends LitElement {
         stroke: var(--lxs-line-strong);
         stroke-width: 2px;
         vector-effect: non-scaling-stroke;
+      }
+      .wall {
+        fill: var(--lxs-line-strong);
       }
       .piece {
         fill: var(--lxs-surface-3);

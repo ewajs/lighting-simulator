@@ -8,13 +8,14 @@ import { EMPTY_DISPLAY_CATALOG, type DisplayCatalog } from './display-catalog';
 import './lxs-furniture-inspector';
 import './lxs-luminaire-inspector';
 import './lxs-room-inspector';
+import './lxs-wall-inspector';
 import './lxs-window-inspector';
 import { selectionKind } from './selection';
 import { sharedStyles } from './styles';
 
 /**
  * The right panel: the room when nothing is selected, otherwise the selected
- * luminaires, furniture or windows. In `sheet` mode (narrow screens, where it floats over the
+ * luminaires, furniture, windows or walls. In `sheet` mode (narrow screens, where it floats over the
  * viewport) the header toggles it between just the header and the full panel.
  *
  * @fires lxs-sheet-toggle - the header was tapped in sheet mode
@@ -83,7 +84,9 @@ export class LxsInspector extends LitElement {
           ? msg('Furniture')
           : kind === 'window'
             ? msg('Window')
-            : msg('Room');
+            : kind === 'wall'
+              ? msg('Wall', { id: 'interior-wall' })
+              : msg('Room');
     return html`
       ${
         this.sheet
@@ -130,6 +133,12 @@ export class LxsInspector extends LitElement {
           .scene=${this.scene}
           .selection=${this.selection}
         ></lxs-window-inspector>`;
+      case 'wall':
+        return html`<lxs-wall-inspector
+          .simulator=${this.simulator}
+          .scene=${this.scene}
+          .selection=${this.selection}
+        ></lxs-wall-inspector>`;
       default:
         return html`<lxs-room-inspector
           .simulator=${this.simulator}

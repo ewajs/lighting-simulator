@@ -3,6 +3,7 @@ import {
   type Diagnostics,
   type FloorPoint,
   type FurnitureKind,
+  type WallAxis,
   type WindowPreset,
   type HandleMode,
   type Measurement,
@@ -22,6 +23,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { formatFixed } from './format';
 import { PRODUCT_DRAG_TYPE } from './lxs-catalog-panel';
 import { FURNITURE_DRAG_TYPE } from './lxs-furniture-list';
+import { WALL_DRAG_TYPE } from './lxs-wall-list';
 import { WINDOW_DRAG_TYPE } from './lxs-window-list';
 import './lxs-probe';
 
@@ -48,6 +50,7 @@ const LOADER_DELAY_MS = 250;
  * @fires lxs-drop-product - a catalog card was dropped: `detail: { productId, at }`.
  * @fires lxs-drop-furniture - a furniture card was dropped: `detail: { kind, at }`.
  * @fires lxs-drop-window - a window card was dropped: `detail: { preset, at }`.
+ * @fires lxs-drop-wall - a wall card was dropped: `detail: { axis, at }`.
  * @fires lxs-drop-file - a file was dropped, e.g. a scene file: `detail: { file }`.
  * @fires lxs-probe - in the illuminance mode, the pointer over a calculated
  *   surface: `detail: ProbeDetail`, or `null` when it leaves (ADR 0067).
@@ -438,7 +441,13 @@ export class LxsViewport extends LitElement {
   #onDragOver = (event: DragEvent): void => {
     const transfer = event.dataTransfer;
     const types = transfer?.types ?? [];
-    const accepted = [PRODUCT_DRAG_TYPE, FURNITURE_DRAG_TYPE, WINDOW_DRAG_TYPE, 'Files'];
+    const accepted = [
+      PRODUCT_DRAG_TYPE,
+      FURNITURE_DRAG_TYPE,
+      WINDOW_DRAG_TYPE,
+      WALL_DRAG_TYPE,
+      'Files',
+    ];
     if (!transfer || !accepted.some((type) => types.includes(type))) return;
     event.preventDefault(); // Allows the drop.
     transfer.dropEffect = 'copy';
@@ -454,6 +463,8 @@ export class LxsViewport extends LitElement {
     if (kind) return this.#onDropFurniture(event, kind);
     const preset = event.dataTransfer?.getData(WINDOW_DRAG_TYPE) as WindowPreset | undefined;
     if (preset) return this.#onDropWindow(event, preset);
+    const axis = event.dataTransfer?.getData(WALL_DRAG_TYPE) as WallAxis | undefined;
+    if (axis === 'x' || axis === 'z') return this.#onDropWall(event, axis);
     const productId = event.dataTransfer?.getData(PRODUCT_DRAG_TYPE);
     const at = productId && this.#viewport?.dropPoint(productId, event.clientX, event.clientY);
     if (!productId || !at) return;
@@ -480,6 +491,14 @@ export class LxsViewport extends LitElement {
     if (!at) return;
     event.preventDefault();
     this.#emit<DropWindowDetail>('lxs-drop-window', { preset, at });
+  }
+
+  /** A wall goes through where it's dropped, across the whole room. */
+  #onDropWall(event: DragEvent, axis: WallAxis): void {
+    const at = this.#viewport?.furnitureDropPoint(event.clientX, event.clientY);
+    if (!at) return;
+    event.preventDefault();
+    this.#emit<DropWallDetail>('lxs-drop-wall', { axis, at });
   }
 
   #emit<T>(type: string, detail: T): void {
@@ -516,6 +535,12 @@ export interface DropWindowDetail {
   readonly at: FloorPoint;
 }
 
+/** Detail of `lxs-drop-wall`: which way the wall runs, and the floor point it goes through. */
+export interface DropWallDetail {
+  readonly axis: WallAxis;
+  readonly at: FloorPoint;
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     'lxs-viewport': LxsViewport;
@@ -527,6 +552,7 @@ declare global {
     'lxs-drop-product': CustomEvent<DropProductDetail>;
     'lxs-drop-furniture': CustomEvent<DropFurnitureDetail>;
     'lxs-drop-window': CustomEvent<DropWindowDetail>;
+    'lxs-drop-wall': CustomEvent<DropWallDetail>;
     'lxs-drop-file': CustomEvent<DropFileDetail>;
   }
 }

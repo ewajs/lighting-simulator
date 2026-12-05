@@ -16,6 +16,7 @@ const scene: Scene = {
   luminaires: ['a', 'b', 'c'].map(luminaire),
   furniture: ['f', 'g'].map(piece),
   windows: [],
+  walls: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 

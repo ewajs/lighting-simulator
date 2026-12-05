@@ -8,7 +8,7 @@ import { roomGrids, type CalcGrid } from './calc-grid';
 import { DEFAULT_CALCULATION_OPTIONS, type CalculationOptions } from './options';
 import { bounceGeometryKey, type AnalysisCache } from './cache';
 import { directIlluminance } from './direct';
-import { coveredByFurniture, furnitureBlockers } from './occlusion';
+import { coveredByFurniture, furnitureBlockers, wallBlockers } from './occlusion';
 import { indirectFromViews, pointViews } from './radiosity';
 import { sceneLight, type SceneLight } from './scene-light';
 import { boxVisibility } from './visibility';
@@ -84,8 +84,8 @@ export function analyseSceneLight(
   const grids = roomGrids(scene.room, settings.workPlaneHeightM, settings.borderM);
   const { patches, blockers } = light.indirect;
   const key = bounceGeometryKey(scene.room, blockers, options.patchSizeM);
-  // Whatever the options count, a point inside a piece is covered by it.
-  const furniture = furnitureBlockers(scene.furniture);
+  // Whatever the options count, a point inside a piece or a wall is covered by it.
+  const solids = [...wallBlockers(scene.walls, scene.room), ...furnitureBlockers(scene.furniture)];
   const surfaces = grids.map((grid): SurfaceResult => {
     const directLx = grid.points.map((point) =>
       directIlluminance(point, grid.normal, light.direct.sources, light.direct.blockers),
@@ -100,7 +100,7 @@ export function analyseSceneLight(
     const illuminanceLx = directLx.map((direct, k) => direct + daylightLx[k]! + indirectLx[k]!);
     const covered = grid.points.map(
       (point) =>
-        coveredByFurniture(point, grid.normal, furniture) ||
+        coveredByFurniture(point, grid.normal, solids) ||
         inWindow(point, grid.normal, light.daylight.windows),
     );
     const measured = illuminanceLx.filter((_, k) => !covered[k]);

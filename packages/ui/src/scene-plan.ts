@@ -1,8 +1,8 @@
-// A scene's floor plan as a small SVG, seen from above: the room, the
-// furniture's footprints and the luminaires as dots. New shows it for
+// A scene's floor plan as a small SVG, seen from above: the room, its
+// interior walls, the furniture's footprints and the luminaires as dots. New shows it for
 // templates that come without a picture (ADR 0052).
 
-import type { Scene } from '@luxstudio/core';
+import { wallBounds, type Scene } from '@luxstudio/core';
 import { svg } from 'lit';
 
 /** Space around the room, as a share of its larger side. */
@@ -12,9 +12,9 @@ const LUMINAIRE_RADIUS_M = 0.09;
 
 /**
  * The plan, in metres: x to the right, z down (the back wall at the top, as
- * in the Plan view). Style it with the `room`, `piece` and `light` classes.
+ * in the Plan view). Style it with the `room`, `wall`, `piece` and `light` classes.
  */
-export function scenePlan({ room, luminaires, furniture }: Scene) {
+export function scenePlan({ room, luminaires, furniture, walls }: Scene) {
   const { width, depth } = room;
   const margin = Math.max(width, depth) * MARGIN_SHARE;
   const viewBox = [
@@ -25,6 +25,10 @@ export function scenePlan({ room, luminaires, furniture }: Scene) {
   ];
   return svg`<svg viewBox=${viewBox.join(' ')} role="img" aria-hidden="true">
     <rect class="room" x=${-width / 2} y=${-depth / 2} width=${width} height=${depth} />
+    ${walls.map((wall) => {
+      const { min, max } = wallBounds(wall, room);
+      return svg`<rect class="wall" x=${min.x} y=${min.z} width=${max.x - min.x} height=${max.z - min.z} />`;
+    })}
     ${furniture.map(
       ({ position, size, rotationDeg }) =>
         // SVG turns clockwise with z down; a piece's rotation turns its front from +z towards +x.

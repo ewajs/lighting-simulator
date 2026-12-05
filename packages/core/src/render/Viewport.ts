@@ -21,6 +21,7 @@ import { itemIdOf } from './overlay';
 import type { IlluminanceAnalysis } from '../analysis/analyse';
 import { IlluminanceMeshes, type SurfacePoint } from './IlluminanceMeshes';
 import { RoomMeshes, type RenderMode } from './RoomMeshes';
+import { WallMeshes } from './WallMeshes';
 import { WindowMeshes } from './WindowMeshes';
 import { DaylightLights } from './DaylightLights';
 import {
@@ -135,6 +136,7 @@ export class Viewport {
   readonly #models: FixtureModels;
   readonly #furniture = new FurnitureMeshes();
   readonly #windows = new WindowMeshes();
+  readonly #walls = new WallMeshes();
   readonly #daylight = new DaylightLights();
   /** The daylight's lights, kept while the room, its windows and the daylight stay. */
   #daylightLighting: { readonly from: Scene; readonly lighting: DaylightLighting } | undefined;
@@ -197,7 +199,7 @@ export class Viewport {
       camera: this.#camera,
       raycasterAt: (x, y) => this.#raycasterAt(x, y),
       itemAt: (x, y) => this.#itemAt(x, y),
-      furnitureHeightAt: (x, y) => this.#furnitureHit(x, y)?.point.y ?? 0,
+      grabHeightAt: (x, y) => this.#solidHit(x, y)?.point.y ?? 0,
       viewportHeightPx: () => this.#container.clientHeight,
     });
     const manipulator = this.#manipulator.group;
@@ -208,6 +210,7 @@ export class Viewport {
       this.#luminaires.group,
       this.#furniture.group,
       this.#windows.group,
+      this.#walls.group,
       this.#daylight.group,
       manipulator,
       this.#bounce,
@@ -400,7 +403,7 @@ export class Viewport {
     // A piece's middle, not its footprint on the floor.
     const positions = ids.flatMap((id) => {
       const found = findItem(this.#simulator.scene, id);
-      return found ? [itemCentre(found)] : [];
+      return found ? [itemCentre(found, this.#simulator.scene.room)] : [];
     });
     if (positions.length === 0) return;
     const center = new THREE.Vector3();
@@ -447,6 +450,7 @@ export class Viewport {
     this.#luminaires.sync(this.#simulator.scene, ids, this.#renderMode);
     this.#furniture.sync(this.#simulator.scene, ids, this.#shading);
     this.#windows.sync(this.#simulator.scene, ids, this.#shading);
+    this.#syncWalls();
     this.#manipulator.setHighlighted(ids);
   }
 
@@ -519,6 +523,7 @@ export class Viewport {
     this.#luminaires.dispose();
     this.#furniture.dispose();
     this.#windows.dispose();
+    this.#walls.dispose();
     this.#daylight.dispose();
     this.#models.dispose();
     this.#textures.dispose();
@@ -539,6 +544,7 @@ export class Viewport {
     this.#luminaires.setOutlinesVisible(false);
     this.#furniture.setOutlinesVisible(false);
     this.#windows.setOutlinesVisible(false);
+    this.#walls.setOutlinesVisible(false);
     this.#manipulator.group.visible = false;
     this.#renderer.render(this.#scene, this.#camera);
     for (const { options, resolve, reject } of captures) {
@@ -563,6 +569,7 @@ export class Viewport {
     this.#luminaires.setOutlinesVisible(true);
     this.#furniture.setOutlinesVisible(true);
     this.#windows.setOutlinesVisible(true);
+    this.#walls.setOutlinesVisible(true);
     this.#manipulator.group.visible = true;
   }
 
@@ -572,6 +579,7 @@ export class Viewport {
     this.#luminaires.sync(scene, this.#highlighted, this.#renderMode);
     this.#furniture.sync(scene, this.#highlighted, this.#shading);
     this.#windows.sync(scene, this.#highlighted, this.#shading);
+    this.#syncWalls();
     this.#applyLighting(scene);
     // Whatever moved, the sun's shadows follow.
     this.#daylight.requestShadows();
@@ -594,7 +602,15 @@ export class Viewport {
       return shown[name];
     });
     this.#shownTextures = shown;
+    // Interior walls are finished as the room's walls: a texture that arrives shows on them too.
+    this.#syncWalls();
     this.#reportLoading();
+  }
+
+  /** Brings the interior walls up to date, with the room walls' texture as last drawn. */
+  #syncWalls(): void {
+    const texture = this.#shading === 'clay' ? undefined : this.#shownTextures.walls;
+    this.#walls.sync(this.#simulator.scene, this.#highlighted, this.#shading, texture);
   }
 
   /**
@@ -734,31 +750,36 @@ export class Viewport {
   }
 
   /**
-   * The luminaire, piece or window under a screen point. Luminaires come
+   * The luminaire, piece, window or wall under a screen point. Luminaires come
    * first, even a little off them or behind a piece: they're small, often over
    * furniture (a pendant over a table), and what the tool is about. Otherwise
-   * the nearer of a piece and a window. Items can also be picked from the
-   * scene list.
+   * the nearest of a piece, a window and a wall. Items can also be picked from
+   * the scene list.
    */
   #itemAt(clientX: number, clientY: number): PickTarget | null {
     const luminaireId = this.#luminaireAt(clientX, clientY);
     if (luminaireId) return { kind: 'luminaire', id: luminaireId };
-    const piece = this.#furnitureHit(clientX, clientY);
+    const raycaster = this.#raycasterAt(clientX, clientY);
     // Only windows drawn: one in a wall seen from outside is hidden with it.
     const shown = this.#windows.group.children.filter((root) => root.visible);
-    const window = this.#raycasterAt(clientX, clientY).intersectObjects(shown, true)[0];
-    if (window && (!piece || window.distance < piece.distance)) {
-      const id = itemIdOf(window.object);
-      return id ? { kind: 'window', id } : null;
+    const hits = [
+      { kind: 'furniture', hit: raycaster.intersectObject(this.#furniture.group, true)[0] },
+      { kind: 'window', hit: raycaster.intersectObjects(shown, true)[0] },
+      { kind: 'wall', hit: raycaster.intersectObject(this.#walls.group, true)[0] },
+    ] as const;
+    let nearest: PickTarget | null = null;
+    let distance = Infinity;
+    for (const { kind, hit } of hits) {
+      const id = hit && itemIdOf(hit.object);
+      if (id && hit.distance < distance) [nearest, distance] = [{ kind, id }, hit.distance];
     }
-    const furnitureId = piece && itemIdOf(piece.object);
-    return furnitureId ? { kind: 'furniture', id: furnitureId } : null;
+    return nearest;
   }
 
-  /** Where the ray through a screen point first meets furniture, if it does. */
-  #furnitureHit(clientX: number, clientY: number): THREE.Intersection | undefined {
+  /** Where the ray through a screen point first meets furniture or a wall, if it does. */
+  #solidHit(clientX: number, clientY: number): THREE.Intersection | undefined {
     const raycaster = this.#raycasterAt(clientX, clientY);
-    return raycaster.intersectObject(this.#furniture.group, true)[0];
+    return raycaster.intersectObjects([this.#furniture.group, this.#walls.group], true)[0];
   }
 
   /**

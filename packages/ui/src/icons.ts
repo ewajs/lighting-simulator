@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import type { IconNode } from 'lucide';
 import {
+  BrickWall,
   Columns2,
   Grid2x2,
   LampCeiling,
@@ -76,6 +77,9 @@ const WINDOW_ICONS: Record<WindowPreset, IconNode> = {
   'tall-window': Columns2,
   skylight: PanelTop,
 };
+
+/** Icon for an interior wall (ADR 0083). */
+export const wallIcon = (): TemplateResult => icon(BrickWall);
 
 /** Icon for a window preset. A window in the scene shows `windowIcon(iconPresetFor(surface))`. */
 export const windowIcon = (preset: WindowPreset): TemplateResult => icon(WINDOW_ICONS[preset]);

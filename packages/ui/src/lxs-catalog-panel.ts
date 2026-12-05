@@ -17,6 +17,7 @@ import { mountLabel } from './labels';
 import { icon, mountIcon } from './icons';
 import './lxs-furniture-list';
 import './lxs-ies-import';
+import './lxs-wall-list';
 import './lxs-window-list';
 import { segmentedStyles, sharedStyles } from './styles';
 
@@ -24,16 +25,18 @@ import { segmentedStyles, sharedStyles } from './styles';
 export const PRODUCT_DRAG_TYPE = 'application/x-lxs-product';
 
 /** The catalog's sections, switched at its top. */
-type CatalogSection = 'luminaires' | 'furniture' | 'windows';
+type CatalogSection = 'luminaires' | 'furniture' | 'building';
 
 /**
  * Browse, search and filter the host's catalog, or switch to the built-in
- * furniture (ADR 0047) or windows (ADR 0078). Clicking a product (or pressing Enter on it) asks to
+ * furniture (ADR 0047), or the building: interior walls (ADR 0083) and
+ * windows (ADR 0078). Clicking a product (or pressing Enter on it) asks to
  * add it; cards can also be dragged into the viewport. With `iesImport`, a
  * footer lets the user load their own IES file.
  *
  * @fires lxs-add-product - `detail: { productId }`
  * @fires lxs-add-furniture - from the furniture list, `detail: { kind }`
+ * @fires lxs-add-wall - from the wall list, `detail: { axis }`
  * @fires lxs-add-window - from the window list, `detail: { preset }`
  * @fires lxs-import-ies - from the IES import footer, `detail: ImportIesDetail`
  */
@@ -62,10 +65,13 @@ export class LxsCatalogPanel extends LitElement {
         padding: 0 var(--lxs-sp-1);
       }
       lxs-furniture-list,
-      lxs-window-list {
+      .building {
         flex: 1;
         min-height: 0;
         padding-top: var(--lxs-sp-2);
+      }
+      .building {
+        overflow-y: auto;
       }
       .tools {
         display: grid;
@@ -227,7 +233,7 @@ export class LxsCatalogPanel extends LitElement {
         <div class="segmented" role="radiogroup" aria-label=${msg('Catalog section')}>
           ${this.#sectionButton('luminaires', msg('Luminaires'))}
           ${this.#sectionButton('furniture', msg('Furniture'))}
-          ${this.#sectionButton('windows', msg('Windows'))}
+          ${this.#sectionButton('building', msg('Building'))}
         </div>
       </div>
       ${this.#section()}
@@ -240,8 +246,9 @@ export class LxsCatalogPanel extends LitElement {
         return msg(str`${this.display.items.length} products`);
       case 'furniture':
         return msg(str`${FURNITURE_KINDS.length} pieces`);
-      case 'windows':
-        return msg(str`${Object.keys(WINDOW_TYPES).length} kinds`);
+      case 'building':
+        // Walls come in two ways, side to side and back to front.
+        return msg(str`${Object.keys(WINDOW_TYPES).length + 2} kinds`);
     }
   }
 
@@ -251,8 +258,11 @@ export class LxsCatalogPanel extends LitElement {
         return this.#luminaires();
       case 'furniture':
         return html`<lxs-furniture-list></lxs-furniture-list>`;
-      case 'windows':
-        return html`<lxs-window-list></lxs-window-list>`;
+      case 'building':
+        return html`<div class="building">
+          <lxs-wall-list></lxs-wall-list>
+          <lxs-window-list></lxs-window-list>
+        </div>`;
     }
   }
 
