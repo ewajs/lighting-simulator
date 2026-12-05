@@ -24,6 +24,11 @@ milestones and their PRs, to give the history a shape.
   goes. Walls joined to a wall follow it as it moves, and walls against the
   room's walls follow them as the room is resized. The wall inspector shows
   the space either side, and typing one moves the wall (ADR 0084).
+- Doorways (B3): openings in interior walls, from the floor up with a lintel
+  above, added, placed, sized and removed in the wall inspector's Doors
+  section. Light passes through them, and only there; they stay put in the
+  room as joined walls move around them. Scene files are now version 4;
+  version 3 walls open without doors (ADR 0085).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

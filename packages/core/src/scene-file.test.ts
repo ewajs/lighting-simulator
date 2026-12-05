@@ -46,7 +46,7 @@ describe('serializeScene and parseScene', () => {
   it('round-trip a scene', () => {
     const scene = sampleScene();
     const text = serializeScene(scene);
-    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 3 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 4 });
     expect(parseScene(text).windows).toHaveLength(2);
     expect(parseScene(text).walls).toHaveLength(1);
     expect(parseScene(text)).toEqual(scene);
@@ -69,9 +69,9 @@ describe('serializeScene and parseScene', () => {
   it('tells other files apart from damaged scene files', () => {
     expect(failure('not json').problem).toBe('not-a-scene');
     expect(failure('{"name": "package.json"}').problem).toBe('not-a-scene');
-    const newer = failure(fileWith(sampleScene(), 4));
+    const newer = failure(fileWith(sampleScene(), 5));
     expect(newer.problem).toBe('newer-version');
-    expect(newer.message).toMatch(/version 4.*up to 3/);
+    expect(newer.message).toMatch(/version 5.*up to 4/);
     expect(failure(fileWith(sampleScene(), 0.5)).problem).toBe('invalid');
   });
 
@@ -128,6 +128,26 @@ describe('serializeScene and parseScene', () => {
     const read = parseScene(fileWith(before, 2));
     expect(read.walls).toEqual([]);
     expect(read.windows).toHaveLength(2);
+  });
+
+  it('reads a version 3 file, from before doorways, as walls without doors', () => {
+    const scene = sampleScene();
+    const walls = scene.walls.map((wall) => {
+      const before: Record<string, unknown> = { ...wall };
+      delete before.doors;
+      return before;
+    });
+    expect(parseScene(fileWith({ ...scene, walls }, 3)).walls[0]!.doors).toEqual([]);
+  });
+
+  it("keeps a wall's doors, and refuses one without a width", () => {
+    const scene = sampleScene();
+    const [wall] = scene.walls;
+    const door = { offset: 0.5, width: 0.8, height: 2 };
+    const withDoor = { ...scene, walls: [{ ...wall!, doors: [door] }] };
+    expect(parseScene(serializeScene(withDoor)).walls[0]!.doors).toEqual([door]);
+    const broken = { ...scene, walls: [{ ...wall!, doors: [{ ...door, width: 0 }] }] };
+    expect(failure(fileWith(broken)).message).toMatch(/doors\[0\]\.width/);
   });
 
   it('refuses a wall with an unknown axis or no length', () => {

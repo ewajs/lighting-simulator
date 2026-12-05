@@ -2,7 +2,7 @@
 // interior walls, the furniture's footprints and the luminaires as dots. New shows it for
 // templates that come without a picture (ADR 0052).
 
-import { wallBounds, type Scene } from '@luxstudio/core';
+import { wallBoxes, type Scene } from '@luxstudio/core';
 import { svg } from 'lit';
 
 /** Space around the room, as a share of its larger side. */
@@ -25,10 +25,14 @@ export function scenePlan({ room, luminaires, furniture, walls }: Scene) {
   ];
   return svg`<svg viewBox=${viewBox.join(' ')} role="img" aria-hidden="true">
     <rect class="room" x=${-width / 2} y=${-depth / 2} width=${width} height=${depth} />
-    ${walls.map((wall) => {
-      const { min, max } = wallBounds(wall, room);
-      return svg`<rect class="wall" x=${min.x} y=${min.z} width=${max.x - min.x} height=${max.z - min.z} />`;
-    })}
+    ${walls
+      .flatMap((wall) => wallBoxes(wall, room))
+      // On the plan, only what stands on the floor: lintels leave the doorways open.
+      .filter(({ min }) => min.y === 0)
+      .map(
+        ({ min, max }) =>
+          svg`<rect class="wall" x=${min.x} y=${min.z} width=${max.x - min.x} height=${max.z - min.z} />`,
+      )}
     ${furniture.map(
       ({ position, size, rotationDeg }) =>
         // SVG turns clockwise with z down; a piece's rotation turns its front from +z towards +x.

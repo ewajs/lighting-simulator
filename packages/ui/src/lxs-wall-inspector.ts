@@ -1,10 +1,16 @@
 import {
   acrossAxis,
+  DOOR_HEIGHT_M,
+  DOOR_WIDTH_M,
   MAX_WALL_THICKNESS_M,
+  MIN_DOOR_HEIGHT_M,
+  MIN_DOOR_WIDTH_M,
   MIN_WALL_LENGTH_M,
   MIN_WALL_THICKNESS_M,
   roomExtent,
+  wallBoxes,
   wallSides,
+  type Door,
   type Scene,
   type Simulator,
   type Wall,
@@ -12,9 +18,9 @@ import {
   type WallPatch,
 } from '@luxstudio/core';
 import { localized, msg, str } from '@lit/localize';
-import { html, LitElement } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { Copy, Layers, Trash } from 'lucide';
+import { Copy, Layers, Plus, Trash } from 'lucide';
 import type { FieldChange } from './field-change';
 import { icon, wallIcon } from './icons';
 import { wallAxisLabel, wallNames } from './labels';
@@ -31,8 +37,8 @@ const AXES: readonly WallAxis[] = ['x', 'z'];
 
 /**
  * Edits the selected interior walls (ADR 0083): which way one runs, its
- * length, thickness and place, and the spaces either side of it (ADR 0084);
- * duplicate and delete for several. Edits go
+ * length, thickness and place, the spaces either side of it (ADR 0084) and
+ * its doorways (ADR 0085); duplicate and delete for several. Edits go
  * straight to the Simulator, which keeps each wall inside the room; after
  * duplicating, it asks the host to select the copies.
  *
@@ -41,7 +47,24 @@ const AXES: readonly WallAxis[] = ['x', 'z'];
 @customElement('lxs-wall-inspector')
 @localized()
 export class LxsWallInspector extends LitElement {
-  static override styles = [sharedStyles, inspectorStyles, chipStyles];
+  static override styles = [
+    sharedStyles,
+    inspectorStyles,
+    chipStyles,
+    css`
+      .door-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .door + .door {
+        margin-top: var(--lxs-sp-2);
+      }
+      .add-door {
+        justify-self: start;
+      }
+    `,
+  ];
 
   @property({ attribute: false }) simulator: Simulator | undefined;
   @property({ attribute: false }) scene: Scene | undefined;
@@ -131,8 +154,82 @@ export class LxsWallInspector extends LitElement {
         </div>
         <div class="grid-3">${at(across)} ${at(wall.axis)}</div>
       </section>
-      ${this.#spaces(wall)}
+      ${this.#spaces(wall)} ${this.#doors(wall)}
     `;
+  }
+
+  /**
+   * The wall's doorways (ADR 0085): each placed by the distance from the
+   * wall's start (its left or back end) to the door's near side, as a plan
+   * measures it, with its width and height.
+   */
+  #doors(wall: Wall) {
+    const { room } = this.scene!;
+    const setDoors = (doors: readonly Door[], mergeKey?: string) =>
+      this.simulator?.updateWall(wall.id, { doors }, { mergeKey });
+    const change = (k: number, patch: Partial<Door>, mergeKey: string) =>
+      setDoors(
+        wall.doors.map((door, j) => (j === k ? { ...door, ...patch } : door)),
+        mergeKey,
+      );
+    const field = (
+      label: string,
+      value: number,
+      [min, max]: readonly [number, number],
+      set: (v: number, mergeKey: string) => void,
+    ) =>
+      html`<lxs-number-field
+        label=${label}
+        unit="m"
+        .value=${value}
+        .step=${LENGTH_STEP}
+        .min=${min}
+        .max=${max}
+        @lxs-change=${({ detail }: CustomEvent<FieldChange>) => set(detail.value, detail.mergeKey)}
+      ></lxs-number-field>`;
+    const half = wall.length / 2;
+    return html`<section>
+      <h3>${msg('Doors')}</h3>
+      ${wall.doors.map((door, k) => {
+        const name = msg(str`Door ${k + 1}`);
+        return html`<div class="door part">
+          <div class="door-head">
+            <span class="part-label">${name}</span>
+            <button
+              class="icon-btn danger"
+              type="button"
+              aria-label=${msg(str`Remove ${name}`)}
+              title=${msg(str`Remove ${name}`)}
+              @click=${() => setDoors(wall.doors.filter((_, j) => j !== k))}
+            >
+              ${icon(Trash)}
+            </button>
+          </div>
+          <div class="grid-3">
+            ${field(
+              msg('From the start'),
+              door.offset + half - door.width / 2,
+              [0, wall.length],
+              (v, key) => change(k, { offset: v - half + door.width / 2 }, key),
+            )}
+            ${field(msg('Width'), door.width, [MIN_DOOR_WIDTH_M, wall.length], (v, key) =>
+              // Wider towards the end, as a plan measures it from the start.
+              change(k, { width: v, offset: door.offset + (v - door.width) / 2 }, key),
+            )}
+            ${field(msg('Height'), door.height, [MIN_DOOR_HEIGHT_M, room.height], (v, key) =>
+              change(k, { height: v }, key),
+            )}
+          </div>
+        </div>`;
+      })}
+      <button
+        class="btn add-door"
+        type="button"
+        @click=${() => setDoors([...wall.doors, newDoor(wall, room)])}
+      >
+        ${icon(Plus)} ${msg('Add door')}
+      </button>
+    </section>`;
   }
 
   /**
@@ -218,4 +315,20 @@ declare global {
   interface HTMLElementTagNameMap {
     'lxs-wall-inspector': LxsWallInspector;
   }
+}
+
+/**
+ * A usual door in the middle of the wall's longest solid stretch: where it
+ * doesn't run into another door.
+ */
+function newDoor(wall: Wall, room: Scene['room']): Door {
+  const along = wall.axis;
+  const stretches = wallBoxes(wall, room).filter(({ min }) => min.y === 0);
+  const longest = stretches.reduce(
+    (best, box) =>
+      box.max[along] - box.min[along] > best.max[along] - best.min[along] ? box : best,
+    stretches[0]!,
+  );
+  const middle = longest ? (longest.min[along] + longest.max[along]) / 2 : wall.position[along];
+  return { offset: middle - wall.position[along], width: DOOR_WIDTH_M, height: DOOR_HEIGHT_M };
 }

@@ -40,6 +40,16 @@ const UPGRADES: readonly SceneUpgrade[] = [
   (scene) => (isRecord(scene) ? { ...scene, windows: [], daylight: DEFAULT_DAYLIGHT } : scene),
   // 2 → 3: scenes gained interior walls (ADR 0083): a version 2 scene has none.
   (scene) => (isRecord(scene) ? { ...scene, walls: [] } : scene),
+  // 3 → 4: walls gained doorways (ADR 0085): a version 3 wall has none.
+  (scene) =>
+    isRecord(scene) && Array.isArray(scene.walls)
+      ? {
+          ...scene,
+          walls: (scene.walls as unknown[]).map((wall) =>
+            isRecord(wall) ? { ...wall, doors: [] } : wall,
+          ),
+        }
+      : scene,
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -192,6 +202,15 @@ function readWall(value: unknown, index: number): Wall {
     position: vec3(wall.position, `${name}.position`),
     length: number(wall.length, `${name}.length`),
     thickness: number(wall.thickness, `${name}.thickness`),
+    doors: list(wall.doors, `${name}.doors`).map((value, k) => {
+      const path = `${name}.doors[${k}]`;
+      const door = record(value, path);
+      return {
+        offset: number(door.offset, `${path}.offset`),
+        width: number(door.width, `${path}.width`),
+        height: number(door.height, `${path}.height`),
+      };
+    }),
   };
 }
 

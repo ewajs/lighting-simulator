@@ -38,6 +38,7 @@ const divider: Wall = {
   position: { x: 0.6, y: 0, z: 0 },
   length: room.depth,
   thickness: 0.1,
+  doors: [],
 };
 
 const scene = (walls: Wall[]): Scene => ({
@@ -116,5 +117,28 @@ describe('a wall across the room', () => {
     const before = open.directLx.reduce((a, b) => a + b, 0);
     const after = walled.directLx.reduce((a, b) => a + b, 0);
     expect(after).toBeLessThan(before);
+  });
+
+  it('lets light through a doorway, and only through it, to the far side', () => {
+    // A door 1 m wide in the wall at x = 0.6, centred on z = 0.
+    const withDoor: Wall = { ...divider, doors: [{ offset: 0, width: 1, height: 2.2 }] };
+    const floor = analyseIlluminance(scene([withDoor]), inputs).surfaces[1]!;
+    let throughDoor = 0;
+    floor.grid.points.forEach((point, k) => {
+      if (point.x < 0.7) return;
+      // The line from the luminaire at (−1.5, 2.7, 0) crosses the wall's line, x = 0.6,
+      // at z = 2.1 · z / (x + 1.5) and at a height 2.7 · (x − 0.6) / (x + 1.5): it gets
+      // through where that's inside the doorway, with a margin for the jambs' thickness.
+      const zAtWall = (2.1 * point.z) / (point.x + 1.5);
+      const heightAtWall = (2.7 * (point.x - 0.6)) / (point.x + 1.5);
+      const clear = Math.abs(zAtWall) < 0.4 && heightAtWall < 2.1;
+      const blocked = Math.abs(zAtWall) > 0.6 || heightAtWall > 2.3;
+      if (clear) {
+        expect(floor.directLx[k]).toBeGreaterThan(0);
+        throughDoor++;
+      }
+      if (blocked) expect(floor.directLx[k]).toBe(0);
+    });
+    expect(throughDoor).toBeGreaterThan(0);
   });
 });

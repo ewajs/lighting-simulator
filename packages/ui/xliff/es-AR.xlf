@@ -1276,6 +1276,26 @@
   <source>Space either side</source>
   <target>Espacio a cada lado</target>
 </trans-unit>
+<trans-unit id="s7a3f330d0f6c0e0e">
+  <source>Doors</source>
+  <target>Puertas</target>
+</trans-unit>
+<trans-unit id="s261191313523a74f">
+  <source>Door <x id="0" equiv-text="${k + 1}"/></source>
+  <target>Puerta <x id="0" equiv-text="${k + 1}"/></target>
+</trans-unit>
+<trans-unit id="s2fa05f91c1baa29b">
+  <source>Remove <x id="0" equiv-text="${name}"/></source>
+  <target>Quitar <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="sb593de0834f4172e">
+  <source>From the start</source>
+  <target>Desde el inicio</target>
+</trans-unit>
+<trans-unit id="s2d096db6db8f7544">
+  <source>Add door</source>
+  <target>Agregar puerta</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
