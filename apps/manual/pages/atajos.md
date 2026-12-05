@@ -14,7 +14,7 @@ En Windows y Linux, **Ctrl** en lugar de **⌘**.
 | **Esc** | No elegir ninguna |
 | **H** | Encender o apagar lo seleccionado |
 | **F** | Encuadrar lo seleccionado |
-| **W** / **E** | Herramienta Mover / Orientar |
+| **W** / **E** / **D** | Herramienta Mover / Orientar / Dibujar paredes |
 | **Alt** (⌥) mientras arrastrás | Mover sin imán |
 | **1** / **2** / **3** | Realista / Arcilla / Iluminancia |
 | **0** / **7** / **8** / **9** | Vista 3D / Planta / Frente / Lateral |

@@ -5,7 +5,8 @@ que elijas, nublado o despejado con sol, y la muestra en la vista 3D.
 
 ## Agregar ventanas
 
-Arriba del **Catálogo**, elegí **Ventanas**. Hay tres:
+Arriba del **Catálogo**, elegí **Obra**: abajo de las paredes hay tres
+ventanas:
 
 - **Ventana:** 1,2 × 1,2 m, con el antepecho (el borde de abajo) a 0,9 m.
 - **Ventanal:** 1,8 × 2,1 m, casi hasta el piso.
