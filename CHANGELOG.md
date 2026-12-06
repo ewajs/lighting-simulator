@@ -38,6 +38,11 @@ milestones and their PRs, to give the history a shape.
   out a floor, draw and size walls, add doors and paint each side. The
   windows page and the shortcuts follow the catalog's new Building section
   and the Draw walls tool (B5).
+- Doors in the room's own walls (B6): any wall opening can reach the floor,
+  and is then a door. The catalog adds a door, a glass door and a garage
+  door. Besides glass, an opening can be left open (nothing in it), or
+  filled with a solid leaf, which the calculation takes as wall. Scene
+  files are now version 6 (ADR 0087).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

@@ -13,7 +13,7 @@
 import { integrateSky, skyFor } from '../analysis/sky';
 import { dot, scale } from '../math';
 import type { Room, Scene, SkyKind, Vec3 } from '../types';
-import { COVERINGS, GLAZINGS, windowRect } from '../windows';
+import { COVERINGS, GLAZINGS, letsLightThrough, windowRect } from '../windows';
 import { indirectIlluminance } from './lighting';
 
 /** A window's glow: a spot at `position` facing `normal`, of `candela` at its axis. */
@@ -58,10 +58,12 @@ export function daylightLighting(scene: Scene): DaylightLighting {
   const { daylight } = scene;
   const skyKelvin = daylight.sky === 'clear' ? CLEAR_SKY_KELVIN : OVERCAST_KELVIN;
   const sky = skyFor(daylight);
-  if (!sky || scene.windows.length === 0) return { sky: daylight.sky, skyKelvin, ...NONE };
+  // An opaque door lets nothing in (ADR 0087).
+  const open = scene.windows.filter(letsLightThrough);
+  if (!sky || open.length === 0) return { sky: daylight.sky, skyKelvin, ...NONE };
   let fluxLm = 0;
   let clearTransmittance = 0;
-  const windows = scene.windows.map((window): WindowGlow => {
+  const windows = open.map((window): WindowGlow => {
     const rect = windowRect(window, scene.room);
     const glazing = GLAZINGS[window.glazing];
     const covering = COVERINGS[window.covering];

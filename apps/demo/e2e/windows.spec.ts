@@ -12,11 +12,14 @@ async function openDemo(page: Page): Promise<void> {
 }
 
 /** Opens the catalog's windows and clicks the card whose name starts with `name`. */
-async function addWindow(page: Page, name: 'Ventana' | 'Ventanal' | 'Tragaluz'): Promise<void> {
+async function addWindow(
+  page: Page,
+  name: 'Ventana' | 'Ventanal' | 'Tragaluz' | 'Puerta',
+): Promise<void> {
   await page.getByRole('radio', { name: 'Obra' }).click();
   await page
     .locator('lxs-window-list')
-    .getByRole('button', { name: new RegExp(`^${name} `) })
+    .getByRole('button', { name: new RegExp(`^${name} \\d`) })
     .click();
 }
 
@@ -38,7 +41,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await addWindow(page, 'Ventana');
-    await expect(page.getByText('5 tipos')).toBeVisible();
+    await expect(page.getByText('8 tipos')).toBeVisible();
     await expect(inspectorHeading(page)).toHaveText('Ventana');
     await expect(page.getByText('Ventana 1', { exact: true })).toBeVisible();
     await expect(subtitle(page)).toHaveText('Pared del fondo');
@@ -142,5 +145,33 @@ test(
     await expect(page.locator('lxs-viewport')).toHaveScreenshot('sun-through-window.png');
     await page.getByRole('radio', { name: 'Noche' }).click();
     await expect(page.locator('lxs-viewport')).toHaveScreenshot('window-at-night.png');
+  },
+);
+
+test(
+  'a door goes in a wall from the floor; solid, it hides what is behind it (ADR 0087)',
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    await addWindow(page, 'Puerta');
+    await expect(inspectorHeading(page)).toHaveText('Puerta');
+    await expect(page.getByText('Puerta 1', { exact: true })).toBeVisible();
+    expect(await field(page, 'Antepecho')).toBe(0);
+    await checked(page, 'Hoja ciega');
+    // A solid leaf has nothing to cover.
+    await expect(page.getByRole('radiogroup', { name: 'Cortina' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('door-added.png');
+
+    // Opened, it's an opening: covered or not, and named a door still.
+    await page.getByRole('tab', { name: 'Escena' }).click();
+    await page
+      .getByRole('listbox', { name: 'Ventanas' })
+      .getByRole('option', { name: /Puerta 1/ })
+      .click();
+    await page.getByRole('radio', { name: 'Ninguno (abierta)' }).click();
+    await expect(page.getByRole('radiogroup', { name: 'Cortina' })).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+z');
+    await checked(page, 'Hoja ciega');
   },
 );

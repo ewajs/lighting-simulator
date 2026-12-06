@@ -8,6 +8,8 @@ import {
   addWindow,
   constrainWindow,
   copyWindow,
+  isDoor,
+  letsLightThrough,
   MIN_WINDOW_SIDE_M,
   updateWindow,
   WINDOW_MARGIN_M,
@@ -70,6 +72,31 @@ describe('windowAt', () => {
   });
 });
 
+describe('doors (ADR 0087)', () => {
+  it('adds a door from the floor, opaque, and a glazed one', () => {
+    const [door] = addWindow(emptyScene, 'door', 'd').windows;
+    expect(door).toMatchObject({ glazing: 'opaque', width: 0.9, height: 2.05 });
+    expect(door!.position.y).toBeCloseTo(2.05 / 2, 12);
+    expect(isDoor(door!)).toBe(true);
+    const [glass] = addWindow(emptyScene, 'glass-door', 'g').windows;
+    expect(glass!.glazing).toBe('clear');
+    expect(isDoor(glass!)).toBe(true);
+  });
+
+  it('lets a window down to the floor, which makes it a door, but no lower', () => {
+    const low = constrainWindow(window({ position: { x: 0, y: -5, z: -2 } }), room);
+    expect(low.position.y).toBeCloseTo(0.6, 12);
+    expect(isDoor(low)).toBe(true);
+    expect(isDoor(window())).toBe(false);
+    expect(isDoor(window({ surface: 'ceiling', position: { x: 0, y: 0, z: 0 } }))).toBe(false);
+  });
+
+  it('lets light through everything but an opaque leaf', () => {
+    expect(letsLightThrough(window({ glazing: 'none' }))).toBe(true);
+    expect(letsLightThrough(window({ glazing: 'opaque' }))).toBe(false);
+  });
+});
+
 describe('constrainWindow', () => {
   it('keeps the whole window a margin inside its wall', () => {
     const moved = constrainWindow(window({ position: { x: 9, y: 9, z: 0 } }), room);
@@ -82,7 +109,8 @@ describe('constrainWindow', () => {
   it('shrinks a window bigger than its wall, and stops at the smallest side', () => {
     const big = constrainWindow(window({ width: 9, height: 9 }), room);
     expect(big.width).toBeCloseTo(5 - 2 * WINDOW_MARGIN_M, 12);
-    expect(big.height).toBeCloseTo(2.7 - 2 * WINDOW_MARGIN_M, 12);
+    // A wall's height has a margin only at the top: a window can reach the floor.
+    expect(big.height).toBeCloseTo(2.7 - WINDOW_MARGIN_M, 12);
     expect(constrainWindow(window({ width: 0.01 }), room).width).toBe(MIN_WINDOW_SIDE_M);
   });
 

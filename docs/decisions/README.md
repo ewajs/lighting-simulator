@@ -90,3 +90,4 @@ Each file records one decision: context, options, decision and consequences. To 
 | 0084 | [Drawing walls, and walls that stay joined](0084-drawing-walls-and-joined-walls.md) | Accepted |
 | 0085 | [Doorways: openings in interior walls](0085-doorways.md) | Accepted |
 | 0086 | [A finish per wall, and per face of an interior wall](0086-a-finish-per-wall.md) | Accepted |
+| 0087 | [Doors in the room's own walls: openings from the floor, open or solid](0087-doors-in-the-rooms-walls.md) | Accepted |

@@ -19,7 +19,7 @@
 
 import { add, dot, scale, subtract } from '../math';
 import type { Room, RoomWindow, Scene, Vec3 } from '../types';
-import { COVERINGS, GLAZINGS, windowRect, type WindowRect } from '../windows';
+import { COVERINGS, GLAZINGS, letsLightThrough, windowRect, type WindowRect } from '../windows';
 import { pointToPolygon } from './form-factor';
 import {
   boundsMeetBlockers,
@@ -58,7 +58,7 @@ export interface DaylightSources {
   readonly sky: Sky | undefined;
   /** What the daylight depends on, as a string: equal keys, equal daylight everywhere (cache.ts). */
   readonly key: string;
-  /** Every window, even with no daylight: the light inside still leaves through them. */
+  /** Every window light passes through, even with no daylight: the light inside still leaves through them. */
   readonly windows: readonly WindowSource[];
 }
 
@@ -75,7 +75,10 @@ export function daylightSources(
   cellM: number,
   sky: Sky | undefined,
 ): DaylightSources {
-  const windows = scene.windows.map((window) => windowSource(window, scene.room, sky, cellM));
+  // An opaque leaf is wall to the light (ADR 0087): no source, and the wall around it whole.
+  const windows = scene.windows
+    .filter(letsLightThrough)
+    .map((window) => windowSource(window, scene.room, sky, cellM));
   const key = JSON.stringify([sky ? scene.daylight : 'none', scene.windows, cellM]);
   return { sky, key, windows };
 }

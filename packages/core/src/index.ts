@@ -163,6 +163,8 @@ export {
   copyWindow,
   COVERINGS,
   GLAZINGS,
+  isDoor,
+  letsLightThrough,
   MIN_WINDOW_SIDE_M,
   updateWindow,
   WINDOW_MARGIN_M,

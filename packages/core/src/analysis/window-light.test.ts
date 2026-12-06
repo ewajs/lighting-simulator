@@ -87,6 +87,36 @@ describe('daylight through a skylight', () => {
   });
 });
 
+describe('open and opaque openings (ADR 0087)', () => {
+  it('lets the whole of the sky through an open one: as clear glass, without its 0.8', () => {
+    const sky = uniform(5000);
+    const at = { x: 0, y: 0, z: 0 };
+    const glass = daylightIlluminance(
+      at,
+      UP,
+      daylightSources(withWindows(skylight()), 0.1, sky),
+      [],
+    );
+    const open = daylightIlluminance(
+      at,
+      UP,
+      daylightSources(withWindows(skylight({ glazing: 'none' })), 0.1, sky),
+      [],
+    );
+    expect(open / glass).toBeCloseTo(1 / 0.8, 12);
+  });
+
+  it('takes an opaque one for wall: no daylight in, and no light out', () => {
+    const sources = daylightSources(
+      withWindows(skylight({ glazing: 'opaque' })),
+      0.1,
+      uniform(5000),
+    );
+    expect(sources.windows).toEqual([]);
+    expect(daylightIlluminance({ x: 0, y: 0, z: 0 }, UP, sources, [])).toBe(0);
+  });
+});
+
 describe('the openings in the room', () => {
   const sources = daylightSources(withWindows(skylight()), 0.1, undefined);
   const DOWN: Vec3 = { x: 0, y: -1, z: 0 };

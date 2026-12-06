@@ -1,14 +1,15 @@
 import { msg } from '@lit/localize';
-import type {
-  CalcSurfaceName,
-  FinishName,
-  FurnitureKind,
-  GlazingKind,
-  MountType,
-  Scene,
-  WallAxis,
-  WindowCovering,
-  WindowPreset,
+import {
+  isDoor,
+  type CalcSurfaceName,
+  type FinishName,
+  type FurnitureKind,
+  type GlazingKind,
+  type MountType,
+  type Scene,
+  type WallAxis,
+  type WindowCovering,
+  type WindowPreset,
 } from '@luxstudio/core';
 
 /** Translated name of a mount type. A function so it's evaluated at render time. */
@@ -107,6 +108,9 @@ export const windowPresetLabel = (preset: WindowPreset): string =>
     window: msg('Window'),
     'tall-window': msg('Tall window'),
     skylight: msg('Skylight'),
+    door: msg('Door'),
+    'glass-door': msg('Glass door'),
+    'garage-door': msg('Garage door'),
   })[preset];
 
 /** Translated name of a kind of glass. */
@@ -115,6 +119,8 @@ export const glazingLabel = (glazing: GlazingKind): string =>
     clear: msg('Clear'),
     tinted: msg('Tinted'),
     frosted: msg('Frosted'),
+    none: msg('None (open)', { id: 'glazing-none' }),
+    opaque: msg('Solid leaf'),
   })[glazing];
 
 /** Translated name of a window covering. */
@@ -136,14 +142,21 @@ export function wallNames(scene: Scene): ReadonlyMap<string, string> {
   );
 }
 
-/** A display name per window, numbered like furniture: "Window 2", or "Skylight 1" in the ceiling. */
+/**
+ * A display name per window, numbered like furniture: "Window 2", "Skylight
+ * 1" in the ceiling, or "Door 1" from the floor (ADR 0087).
+ */
 export function windowNames(scene: Scene): ReadonlyMap<string, string> {
-  let [windows, skylights] = [0, 0];
+  let [windows, skylights, doors] = [0, 0, 0];
   const names = new Map<string, string>();
-  for (const { id, surface } of scene.windows) {
+  for (const window of scene.windows) {
     names.set(
-      id,
-      surface === 'ceiling' ? `${msg('Skylight')} ${++skylights}` : `${msg('Window')} ${++windows}`,
+      window.id,
+      window.surface === 'ceiling'
+        ? `${msg('Skylight')} ${++skylights}`
+        : isDoor(window)
+          ? `${msg('Door')} ${++doors}`
+          : `${msg('Window')} ${++windows}`,
     );
   }
   return names;

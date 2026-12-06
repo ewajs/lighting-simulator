@@ -190,7 +190,7 @@ export class LxsScenePanel extends LitElement {
         ${scene.windows.map((window) =>
           this.#row(
             window.id,
-            windowIcon(iconPresetFor(window.surface)),
+            windowIcon(iconPresetFor(window)),
             names.get(window.id),
             window.surface === 'ceiling' ? '' : surfaceLabel(window.surface),
             '',

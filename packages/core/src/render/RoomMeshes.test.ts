@@ -32,4 +32,17 @@ describe('RoomMeshes', () => {
     areas.forEach((value, i) => expect(value).toBeCloseTo(expected[i]!, 5));
     meshes.dispose();
   });
+
+  it('cuts a door as a notch in its wall’s bottom edge, overlapping doors as one (ADR 0087)', () => {
+    // A 0.9 × 2.05 m door and a 2.5 × 2.2 m garage door, apart, then a second door over the first.
+    let scene = addWindow(emptyScene, 'door', 'd', { position: { x: -1.5, y: 0, z: 0 } });
+    scene = addWindow(scene, 'garage-door', 'g', { position: { x: 1, y: 0, z: 0 } });
+    scene = addWindow(scene, 'door', 'e', { position: { x: -1.2, y: 0, z: 0 } });
+    const meshes = new RoomMeshes();
+    meshes.update(room, scene.windows, 'realistic', () => undefined);
+    const back = area(meshes.group.children[2] as THREE.Mesh);
+    // The two small doors span x from −1.95 to −0.75: 1.2 m, 2.05 m high.
+    expect(back).toBeCloseTo(5 * 2.7 - 1.2 * 2.05 - 2.5 * 2.2, 5);
+    meshes.dispose();
+  });
 });

@@ -11,7 +11,7 @@ import {
   type WindowSurface,
 } from '@luxstudio/core';
 import { localized, msg, str } from '@lit/localize';
-import { html, LitElement } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { Copy, Layers, Trash } from 'lucide';
 import type { FieldChange } from './field-change';
@@ -95,7 +95,7 @@ export class LxsWindowInspector extends LitElement {
 
     return html`
       <div class="entity">
-        <span class="thumb">${windowIcon(iconPresetFor(window.surface))}</span>
+        <span class="thumb">${windowIcon(iconPresetFor(window))}</span>
         <div>
           <div class="title">${windowNames(this.scene!).get(window.id)}</div>
           <div class="sub">${surfaceLabel(window.surface)}</div>
@@ -139,14 +139,19 @@ export class LxsWindowInspector extends LitElement {
           glazingLabel,
           (glazing) => this.simulator?.updateWindow(window.id, { glazing }),
         )}
-        ${this.#chips(
-          'covering',
-          msg('Covering'),
-          Object.keys(COVERINGS) as (keyof typeof COVERINGS)[],
-          window.covering,
-          coveringLabel,
-          (covering) => this.simulator?.updateWindow(window.id, { covering }),
-        )}
+        ${
+          // A solid leaf has nothing to cover (ADR 0087).
+          window.glazing === 'opaque'
+            ? nothing
+            : this.#chips(
+                'covering',
+                msg('Covering'),
+                Object.keys(COVERINGS) as (keyof typeof COVERINGS)[],
+                window.covering,
+                coveringLabel,
+                (covering) => this.simulator?.updateWindow(window.id, { covering }),
+              )
+        }
       </section>
     `;
   }

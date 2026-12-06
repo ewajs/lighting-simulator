@@ -53,6 +53,9 @@ const UPGRADES: readonly SceneUpgrade[] = [
   // 4 → 5: walls could be finished one by one (ADR 0086); a version 4 scene
   // has every wall finished alike, which is what no finishes of their own say.
   (scene) => scene,
+  // 5 → 6: windows could be open or opaque, and reach the floor as doors
+  // (ADR 0087); nothing in a version 5 scene changes.
+  (scene) => scene,
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
