@@ -11,12 +11,19 @@ Sin nada seleccionado, **Propiedades** muestra el ambiente.
   devuelve cerca del 80 %, el hormigón un 40 % y un piso oscuro un 10 %.
   Los botones (Pintura blanca, Gris cálido, Hormigón, Roble, Carbón) ponen
   valores típicos.
-- **Material:** en vez de un color, una superficie puede llevar un
-  material, como piso de roble, baldosas o ladrillo visto. Cada uno se ofrece
-  solo donde tiene sentido: el roble para el piso, el ladrillo para las
-  paredes. Al elegirlo, la reflectancia toma su valor típico, y el control
-  sigue sirviendo para aclararlo u oscurecerlo. Para volver a un color, tocá
-  uno de los colores.
+- **Material:** **Pintura**, o una foto de un material real: piso de roble,
+  baldosas cerámicas, baldosones, azulejos, mármol, ladrillo visto,
+  machimbre… Cada uno se ofrece solo donde tiene sentido: el roble para el
+  piso, el ladrillo para las paredes. Al elegirlo, la reflectancia toma su
+  valor típico.
+- **Color:** cualquier material toma el color que elijas, con el selector o
+  con los botones (Pintura blanca, Gris cálido, Hormigón, Roble, Carbón). Una
+  foto conserva su dibujo, sus juntas y su veta, y su promedio pasa a ser
+  ese color: unas baldosas beige se vuelven de terracota. **Colores
+  originales** le devuelve los de la foto.
+- **Reflectancia ρ:** al elegir un color, sigue al color, como el valor de
+  reflectancia (LRV) que dan los fabricantes de pintura. El control sirve
+  para poner un valor medido.
 
 El brillo de un material sigue a su reflectancia, no a lo clara que salió la
 foto. Así lo que ves coincide con cuánta luz devuelve la superficie.

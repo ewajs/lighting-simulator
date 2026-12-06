@@ -121,6 +121,11 @@ mismo modo.
 
 ## La luz
 
+En la imagen, las esquinas, los escalones y donde los muebles tocan el piso
+se oscurecen un poco, como en la realidad (oclusión ambiental), y lo que
+mira hacia arriba recibe más luz rebotada que lo que mira hacia abajo: por
+eso se distinguen los escalones.
+
 Las paredes cortan la luz: lo que está del otro lado queda en sombra, y la
 luz que rebota no cruza de una habitación a otra. Por una puerta sí pasa.
 El color de cada pared cambia cuánta luz devuelve, en el cálculo y en la

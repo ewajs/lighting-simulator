@@ -80,6 +80,8 @@ milestones and their PRs, to give the history a shape.
   with three CC0 models from Poly Haven in the demo, and Load a model… for
   one's own .glb file, measured on loading and kept in the browser. A model
   piece is fitted to its size and blocks light as its box (ADR 0094).
+- The manual covers recolouring materials, the new pieces, own colours, 3D
+  models, and the picture's ambient occlusion (C5).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

@@ -7,7 +7,8 @@ under a pendant, a picture under a spot. It gives no light.
 
 At the top of the **Catalog**, switch from **Luminaires** to **Furniture**.
 The pieces are grouped by room: living room, dining, office, bedroom,
-kitchen, and display and decor.
+kitchen (counter, wall cabinet, fridge, cooker), bathroom (toilet, vanity,
+bathtub), display and decor (with a rug), and garage (a car).
 
 ![The furniture catalog](/screenshots/en/furniture-catalog.png)
 
@@ -54,6 +55,18 @@ piece while luminaires are picked starts a new selection.
   Parts keep their thickness: a longer table doesn't get thicker legs.
 - **Position** and **rotation** (in 15° steps with the arrow keys).
 - **Finish:** each piece has one or two parts you can change, such as a
-  sofa's upholstery and legs, in colours that go together.
+  sofa's upholstery and legs, in colours that go together, or **Own
+  colour**, any you like, such as a red armchair.
+
+## 3D models
+
+At the end of **Furniture** are the **3D models**: more detailed pieces,
+from .glb files. They're added as the others are and start at their real
+size; the light calculation counts them as their box.
+
+**Load a model…** adds a .glb file of your own, e.g. from
+[Poly Haven](https://polyhaven.com/models) or made in Blender, in metres.
+It's kept in this browser, so it's there next time. In another browser,
+that piece shows as a box.
 
 **⌘D** duplicates the piece beside it, and **Delete** removes it.

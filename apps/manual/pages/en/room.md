@@ -10,11 +10,18 @@ With nothing selected, **Properties** shows the room.
   **reflectance ρ**, the share of light it sends back. A white wall returns
   about 80 %, concrete 40 % and a dark floor 10 %. The buttons (White paint,
   Warm grey, Concrete, Oak, Charcoal) set typical values.
-- **Material:** instead of a colour, a surface can take a material, such as
-  oak planks, tiles or red brick. Each is offered only where it makes sense:
-  oak for the floor, brick for the walls. Picking one sets the reflectance to
-  its typical value, and the slider still makes it lighter or darker. To go
-  back to a colour, pick one of the colours.
+- **Material:** **Paint**, or a photo of a real material: oak planks,
+  ceramic tiles, paving tiles, wall tiles, marble, red brick, wood
+  panelling… Each is offered only where it makes sense: oak for the floor,
+  brick for the walls. Picking one sets the reflectance to its typical value.
+- **Colour:** any material takes the colour you choose, with the picker or
+  the buttons (White paint, Warm grey, Concrete, Oak, Charcoal). A photo
+  keeps its pattern, its joints and its grain, and its average becomes that
+  colour: beige tiles turn terracotta. **Original colours** gives it the
+  photo's back.
+- **Reflectance ρ:** picking a colour, it follows the colour, as the light
+  reflectance value (LRV) paint makers give. The slider takes a measured
+  value.
 
 A material's brightness follows its reflectance, not how bright the photo
 was. So what you see matches how much light the surface sends back.
