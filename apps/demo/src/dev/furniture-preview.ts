@@ -4,8 +4,9 @@
 
 import * as THREE from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { FINISHES } from '../../../../packages/core/src/furniture-kinds';
+import { finishOf } from '../../../../packages/core/src/furniture-kinds';
 import { BEDROOM } from './pieces-bedroom';
+import { HOUSE, KITCHEN } from './pieces-house';
 import { REFERENCE } from './pieces-reference';
 import { SEATING } from './pieces-seating';
 import { STORAGE } from './pieces-storage';
@@ -19,6 +20,8 @@ const GROUPS: Record<string, Record<string, PreviewPiece>> = {
   tables: TABLES,
   storage: STORAGE,
   bedroom: BEDROOM,
+  kitchen: KITCHEN,
+  house: HOUSE,
 };
 const ALL: Record<string, PreviewPiece> = Object.fromEntries(
   Object.values(GROUPS).flatMap((pieces) => Object.entries(pieces)),
@@ -67,7 +70,7 @@ scene.add(sun);
 const selected = only ? { [only]: ALL[only]! } : group;
 const built = new THREE.Group();
 for (const { build, size, main, accent, at, turnDeg = 0, onWall } of Object.values(selected)) {
-  const piece = build(size, { main: FINISHES[main], accent: FINISHES[accent] });
+  const piece = build(size, { main: finishOf(main), accent: finishOf(accent) });
   if (onWall) {
     // On the back wall, facing the room; alone, at eye height in front of the camera.
     piece.position.set(only ? 0 : at[0], only ? size.height / 2 + 0.9 : at[1], wall.position.z);

@@ -113,7 +113,20 @@ export type FurnitureKind =
   | 'bed'
   | 'kitchen-island'
   | 'display-plinth'
-  | 'artwork';
+  | 'artwork'
+  | 'kitchen-counter'
+  | 'wall-cabinet'
+  | 'fridge'
+  | 'cooker'
+  | 'sideboard'
+  | 'display-cabinet'
+  | 'wardrobe'
+  | 'round-table'
+  | 'toilet'
+  | 'vanity'
+  | 'bathtub'
+  | 'rug'
+  | 'car';
 
 /** The furniture palette's finishes; `FINISHES` has their colours and reflectances. */
 export type FinishName =
@@ -128,7 +141,14 @@ export type FinishName =
   | 'terracotta'
   | 'leaf'
   | 'leafLight'
-  | 'soil';
+  | 'soil'
+  | 'steel';
+
+/** An sRGB hex colour, e.g. `#b8694c`: a finish of one's own colour (ADR 0093). */
+export type HexColor = `#${string}`;
+
+/** A part's finish: one of the palette's, or a colour of one's own (ADR 0093). */
+export type FinishValue = FinishName | HexColor;
 
 /** A piece's outer size: width along its x, depth along its z (front to back), height up. */
 export interface FurnitureSize {
@@ -139,8 +159,8 @@ export interface FurnitureSize {
 
 /** A piece's two finishes. What each covers depends on the piece, e.g. a sofa's upholstery and legs. */
 export interface FurnitureFinish {
-  readonly main: FinishName;
-  readonly accent: FinishName;
+  readonly main: FinishValue;
+  readonly accent: FinishValue;
 }
 
 /** A placed piece of furniture. It shapes the room and catches light, but gives none. */

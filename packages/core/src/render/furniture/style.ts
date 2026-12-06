@@ -213,6 +213,20 @@ export function turned(
   return solid(new THREE.LatheGeometry(points, LATHE_SEGMENTS), mat);
 }
 
+/** Height of a slim bar pull, in m. */
+const PULL_HEIGHT = 0.012;
+/** How far a pull stands proud of its front, in m. */
+const PULL_DEPTH = 0.016;
+
+/** A slim horizontal pull whose back touches the front surface at z = `frontZ`. */
+export function pull(
+  length: number,
+  mat: THREE.Material,
+  [x, y, frontZ]: readonly [number, number, number],
+): THREE.Mesh {
+  return panel(length, PULL_HEIGHT, PULL_DEPTH, mat, [x, y, frontZ + PULL_DEPTH / 2]);
+}
+
 /** Frees every geometry and material under a piece. */
 export function disposePiece(root: THREE.Object3D): void {
   const materials = new Set<THREE.Material>();

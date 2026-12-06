@@ -3,7 +3,7 @@
 // (ADR 0083) and each step of a stair (ADR 0090). Light is blocked where the line from a source to a point passes
 // through one; bounced light also sees the boxes (ADR 0063).
 
-import { FINISHES } from '../furniture-kinds';
+import { finishOf } from '../furniture-kinds';
 import type { Furniture, FurnitureKind, Room, Stair, Vec3, Wall } from '../types';
 import { stairBoxes, stairFinish } from '../stairs';
 import { DEG } from '../math';
@@ -36,6 +36,19 @@ export const FURNITURE_BLOCKING: Readonly<Record<FurnitureKind, 'solid' | 'top' 
   'kitchen-island': 'solid',
   'display-plinth': 'solid',
   artwork: 'none',
+  'kitchen-counter': 'solid',
+  'wall-cabinet': 'solid',
+  fridge: 'solid',
+  cooker: 'solid',
+  sideboard: 'solid',
+  'display-cabinet': 'solid',
+  wardrobe: 'solid',
+  'round-table': 'top',
+  toilet: 'solid',
+  vanity: 'solid',
+  bathtub: 'solid',
+  rug: 'none',
+  car: 'solid',
 };
 
 /** A box that blocks light, turned about the vertical, in m. */
@@ -73,7 +86,7 @@ export function furnitureBlockers(furniture: readonly Furniture[]): Blocker[] {
       },
       half: { x: width / 2, y: (height - bottom) / 2, z: depth / 2 },
       yawRad: piece.rotationDeg * DEG,
-      reflectance: FINISHES[piece.finish.main].reflectance,
+      reflectance: finishOf(piece.finish.main).reflectance,
     });
   }
   return blockers;

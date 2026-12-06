@@ -1,12 +1,15 @@
 import {
   FINISHES,
+  finishOf,
   FURNITURE_TYPES,
+  isHexColor,
   MAX_SIZE_SHARE,
   MIN_SIZE_SHARE,
   type FinishName,
   type Furniture,
   type FurnitureFinish,
   type FurnitureSize,
+  type HexColor,
   type Scene,
   type Simulator,
 } from '@luxstudio/core';
@@ -14,7 +17,7 @@ import { localized, msg, str } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { Copy, Layers, Trash } from 'lucide';
-import type { FieldChange } from './field-change';
+import { newMergeKey, type FieldChange } from './field-change';
 import { furnitureIcon } from './furniture-icons';
 import { icon } from './icons';
 import { finishLabel, finishPartLabels, furnitureLabel, furnitureNames } from './labels';
@@ -42,6 +45,18 @@ export class LxsFurnitureInspector extends LitElement {
     inspectorStyles,
     chipStyles,
     css`
+      .own {
+        position: relative;
+        overflow: hidden;
+      }
+      .own input {
+        width: 14px;
+        height: 14px;
+        padding: 0;
+        border: 1px solid var(--lxs-line-strong);
+        border-radius: 50%;
+        cursor: pointer;
+      }
       .dot {
         width: 10px;
         height: 10px;
@@ -54,6 +69,8 @@ export class LxsFurnitureInspector extends LitElement {
   @property({ attribute: false }) simulator: Simulator | undefined;
   @property({ attribute: false }) scene: Scene | undefined;
   @property({ attribute: false }) selection: readonly string[] = [];
+  /** One merge key per colour-picker session, kept across re-renders. */
+  #colourKey: string | undefined;
 
   override render() {
     const selected = this.scene?.furniture.filter((f) => this.selection.includes(f.id)) ?? [];
@@ -169,8 +186,35 @@ export class LxsFurnitureInspector extends LitElement {
               >${finishLabel(finish)}
             </button>`,
         )}
+        ${this.#ownColour(piece, part, label)}
       </div>
     </div>`;
+  }
+
+  /**
+   * A colour of one's own for a part (ADR 0093), beside the palette: a chip
+   * holding a colour picker, checked while the part has one.
+   */
+  #ownColour(piece: Furniture, part: keyof FurnitureFinish, label: string) {
+    const value = piece.finish[part];
+    const own = isHexColor(value);
+    return html`<label class="chip own" role="radio" aria-checked=${own}>
+      <input
+        type="color"
+        .value=${finishOf(value).color}
+        aria-label=${msg(str`${label} colour`)}
+        @input=${(event: Event) => {
+          this.#colourKey ??= newMergeKey();
+          const color = (event.target as HTMLInputElement).value as HexColor;
+          this.simulator?.updateFurniture(
+            piece.id,
+            { finish: { [part]: color } },
+            { mergeKey: this.#colourKey },
+          );
+        }}
+        @change=${() => (this.#colourKey = undefined)}
+      />${msg('Own colour')}
+    </label>`;
   }
 
   #many(selected: readonly Furniture[]) {

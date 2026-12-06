@@ -11,23 +11,10 @@ import {
   material,
   panel,
   PANEL_THICKNESS,
+  pull,
   taperedLeg,
   TOP_THICKNESS,
 } from './style';
-
-/** Height of a slim bar pull, in m. */
-const PULL_HEIGHT = 0.012;
-/** How far a pull stands proud of its front, in m. */
-const PULL_DEPTH = 0.016;
-
-/** A slim horizontal pull whose back touches the front surface at z = `frontZ`. */
-function pull(
-  length: number,
-  mat: THREE.Material,
-  [x, y, frontZ]: readonly [number, number, number],
-): THREE.Mesh {
-  return panel(length, PULL_HEIGHT, PULL_DEPTH, mat, [x, y, frontZ + PULL_DEPTH / 2]);
-}
 
 // --- Coffee table -----------------------------------------------------------
 
