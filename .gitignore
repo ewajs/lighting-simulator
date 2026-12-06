@@ -24,3 +24,7 @@ accuracy/python/.mypy_cache/
 accuracy/python/.pytest_cache/
 accuracy/python/.ruff_cache/
 __pycache__/
+
+# Your own scenes and the scripts that build them: never committed, as the
+# repo is public (e.g. a house's floor plan).
+local/
