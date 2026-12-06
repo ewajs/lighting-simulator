@@ -62,10 +62,47 @@ room, the walls that reach its edges follow them.
   is placed by the distance **from the start** of the wall (its left or back
   end) to the door's side, with its width and height. A door as tall as the
   room is an open gap.
+- **Windows:** **Add window** puts a 1.2 × 1 m one over a 1 m sill, e.g.
+  from the kitchen onto the patio. It's placed as a door is, with its sill,
+  height and glass (clear, tinted, frosted or none). In the calculation the
+  light passes whole: the glass is the picture's only.
 - **Finish:** each face of the wall can have its own colour or material;
   otherwise it's like the room's walls.
 
 **⌘D** copies the wall a metre further on, and **Delete** removes it.
+
+## Doors in the room's walls
+
+The room's four walls are the floor's outside walls. In **Building**, besides
+the windows, there are **Door**, **Glass door** and **Garage door**: openings
+that reach the floor. Any window brought down to the floor becomes a door.
+In **Glass**, **Solid leaf** is a closed door (to the light, it's wall) and
+**None (open)** leaves it open: daylight comes in and the room's light
+leaves.
+
+## Zones and patios
+
+A **zone** is a named part of the floor plan: the kitchen, the living room,
+the patio. In **Building**, drag **Zone** or **Patio** onto the floor: it
+fills the space between the walls around that point. In its properties:
+
+- **Name**, **Size** and **Position**. If walls move, **Fit between the
+  walls** fits it again around its centre.
+- **Ceiling:** **Under the ceiling**, or **Open to the sky**, as a patio: it
+  has no roof, the sky and the sun come in, and the lamps' light leaves.
+- **Finish:** its **Floor** (e.g. tiles in the kitchen) and its **Outer
+  walls**, the room's walls along it (e.g. brick round the patio).
+
+Zones are selected in **Scene**: a click on the floor still clears the
+selection.
+
+## Stairs
+
+**Straight stair**, in **Building**, adds a solid stair up to the ceiling.
+In its properties you choose which way it rises, its width, run and height;
+the steps work themselves out, about 17 cm each, and it shows how many and
+their size. Drag it over the floor to move it; it casts shadows in the
+picture and the calculation.
 
 ## Painting the walls
 
@@ -87,3 +124,5 @@ In the picture, only the eight brightest lights cast shadows: on a floor
 with many, some may show through walls. The **Analysis** has no such limit.
 
 With walls, the calculation takes longer: a few seconds on an 80 m² floor.
+On a whole house, bounced light can take minutes; with **Bounced light** off
+in **Analysis**, the calculation is almost instant.

@@ -60,6 +60,9 @@ milestones and their PRs, to give the history a shape.
   sized in their own inspector, which shows the steps the height and run
   make. Their steps cast shadows in the picture and in the calculation, and
   can be finished like a floor. Scene files are now version 9 (ADR 0090).
+- The manual's Walls and floor plans page covers doors in the room's walls,
+  interior windows, zones and patios, and stairs, and says how long a whole
+  house takes to calculate (B10). `local/` is gitignored, for your own scenes.
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

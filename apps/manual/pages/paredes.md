@@ -64,10 +64,49 @@ siguen.
   largo. Cada una se ubica por la distancia **desde el inicio** de la pared
   (su punta izquierda o del fondo) hasta el costado de la puerta, con su
   ancho y su altura. Una puerta tan alta como el ambiente es un vano.
+- **Ventanas:** **Agregar ventana** pone una de 1,2 × 1 m sobre un antepecho
+  de 1 m, por ejemplo de la cocina al patio. Se ubica igual que una puerta,
+  con su antepecho, su altura y su vidrio (transparente, polarizado,
+  esmerilado o ninguno). En el cálculo la luz pasa entera: el vidrio es solo
+  de la imagen.
 - **Terminación:** cada cara de la pared puede tener su propio color o
   material; si no, es como las paredes del ambiente.
 
 **⌘D** duplica la pared un metro más allá, y **Supr** la borra.
+
+## Puertas en las paredes del ambiente
+
+Las cuatro paredes del ambiente son las de afuera de la planta. En **Obra**,
+además de las ventanas, hay **Puerta**, **Puerta vidriada** y **Portón de
+garage**: aberturas que llegan al piso. Cualquier ventana que bajes hasta el
+piso pasa a ser una puerta. En **Vidrio**, **Hoja ciega** es una puerta
+cerrada (para la luz, es pared) y **Ninguno (abierta)** la deja abierta: entra
+la luz del día y sale la del ambiente.
+
+## Zonas y patios
+
+Una **zona** es una parte de la planta con nombre: la cocina, el living, el
+patio. En **Obra**, arrastrá **Zona** o **Patio** sobre el piso: ocupa el
+espacio entre las paredes que rodean ese punto. En sus propiedades:
+
+- **Nombre**, **Tamaño** y **Posición**. Si movés paredes, **Ajustar entre
+  las paredes** la vuelve a ajustar alrededor de su centro.
+- **Cielorraso:** **Bajo techo**, o **Abierta al cielo**, como un patio: no
+  tiene techo, entra el cielo y el sol, y se va la luz de las lámparas.
+- **Terminación:** su **Piso** (por ejemplo, cerámica en la cocina) y las
+  **Paredes del borde**, las del ambiente que la limitan (por ejemplo,
+  ladrillo en el patio).
+
+Las zonas se eligen en **Escena**: un clic en el piso sigue quitando la
+selección.
+
+## Escaleras
+
+**Escalera recta**, en **Obra**, agrega una escalera maciza que sube hasta el
+techo. En sus propiedades elegís hacia dónde sube, el ancho, el largo y la
+altura; los escalones se calculan solos, de unos 17 cm, y se ve cuántos son y
+su medida. Se mueve arrastrándola sobre el piso, y hace sombra en la imagen y
+en el cálculo.
 
 ## Pintar las paredes
 
@@ -91,4 +130,6 @@ En la imagen, solo las ocho luces más fuertes hacen sombra: en una planta
 con muchas, algunas pueden verse a través de las paredes. El **Análisis**
 no tiene ese límite.
 
-Con paredes, el cálculo tarda más: unos segundos en una planta de 80 m².
+Con paredes, el cálculo tarda más: unos segundos en una planta de 80 m². En
+una casa entera, la luz que rebota puede tardar minutos; con **Luz que
+rebota** apagada en **Análisis**, el cálculo es casi inmediato.
