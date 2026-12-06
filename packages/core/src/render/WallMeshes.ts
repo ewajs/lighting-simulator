@@ -1,11 +1,12 @@
 import * as THREE from 'three/webgpu';
-import { wallBoxes } from '../doors';
+import { wallBoxes } from '../openings';
 import { wallFaceSurface } from '../finishes';
 import { brightnessScale } from '../texture-asset';
 import type { Room, Scene, Surface, Wall, WallFace } from '../types';
 import { wallBounds } from '../walls';
 import { selectionOutline, tagItem } from './overlay';
 import { CLAY_COLOR, type RenderMode } from './RoomMeshes';
+import { GLASS_LOOK, pane } from './WindowMeshes';
 import type { PreparedTexture } from './SurfaceTextures';
 
 /** Gap between a highlighted wall and its outline, in m. */
@@ -27,7 +28,7 @@ interface Item {
   readonly root: THREE.Group;
   /** Each part's material, shared by the wall's boxes. */
   readonly materials: Readonly<Record<Part, THREE.MeshStandardMaterial>>;
-  /** What the geometry was built for: the wall's size and doors, the room's height and the textures' repeats. */
+  /** What the geometry was built for: the wall's size, doors and windows, the room's height and the textures' repeats. */
   readonly shape: string;
   /** The whole wall's extent around its root, doorways included: what the outline follows. */
   readonly bounds: THREE.Box3;
@@ -36,7 +37,8 @@ interface Item {
 
 /**
  * The interior walls (ADR 0083): each the boxes it's made of, from the floor
- * to the ceiling around its doorways (ADR 0085). Each long face is finished
+ * to the ceiling around its doorways (ADR 0085) and windows, with their
+ * glass (ADR 0088). Each long face is finished
  * as it's set, the ends and top as the room's walls (ADR 0086), colour or
  * texture. Unlike the room's own walls, they're solid from every side, so
  * they cast shadows and hide what's behind them. A wall is rebuilt when its
@@ -67,10 +69,12 @@ export class WallMeshes {
         ]),
       ) as Record<Part, PreparedTexture | undefined>;
       const shape = JSON.stringify([
+        mode === 'clay',
         wall.axis,
         wall.length,
         wall.thickness,
         wall.doors,
+        wall.windows,
         scene.room.height,
         PARTS.map((part) => [textures[part]?.widthM, textures[part]?.heightM]),
       ]);
@@ -79,7 +83,7 @@ export class WallMeshes {
         this.#remove(wall.id);
         item = undefined;
       }
-      item ??= this.#build(wall, scene.room, shape, textures);
+      item ??= this.#build(wall, scene.room, shape, textures, mode);
       for (const part of PARTS) finish(item.materials[part], surfaces[part], mode, textures[part]);
       item.root.position.set(wall.position.x, 0, wall.position.z);
       this.#outline(item, highlighted.includes(wall.id));
@@ -101,6 +105,7 @@ export class WallMeshes {
     room: Room,
     shape: string,
     textures: Record<Part, PreparedTexture | undefined>,
+    mode: RenderMode,
   ): Item {
     const root = new THREE.Group();
     const materials = {
@@ -127,6 +132,25 @@ export class WallMeshes {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       root.add(mesh);
+    }
+    for (const window of wall.windows) {
+      if (window.glazing === 'none') continue;
+      // The glass in the middle of the wall's thickness; a look only, the calculation takes it as open.
+      const look = GLASS_LOOK[window.glazing];
+      const glass = pane(
+        window.width,
+        window.height,
+        0,
+        mode === 'clay' ? '#ffffff' : look.color,
+        look.opacity,
+      );
+      const y = window.sill + window.height / 2;
+      if (wall.axis === 'x') glass.position.set(window.offset, y, 0);
+      else {
+        glass.position.set(0, y, window.offset);
+        glass.rotation.y = Math.PI / 2;
+      }
+      root.add(glass);
     }
     tagItem(root, wall.id);
     const { min, max } = wallBounds(wall, room);
@@ -164,7 +188,10 @@ export class WallMeshes {
     this.#removeOutline(item);
     this.group.remove(item.root);
     for (const child of item.root.children) {
-      if (child instanceof THREE.Mesh) (child.geometry as THREE.BufferGeometry).dispose();
+      if (!(child instanceof THREE.Mesh)) continue;
+      (child.geometry as THREE.BufferGeometry).dispose();
+      // A window's glass has its own material; the wall's are shared and disposed below.
+      if (!Array.isArray(child.material)) (child.material as THREE.Material).dispose();
     }
     for (const material of Object.values(item.materials)) material.dispose();
     this.#items.delete(id);

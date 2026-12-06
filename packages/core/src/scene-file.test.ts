@@ -155,6 +155,22 @@ describe('serializeScene and parseScene', () => {
     expect(failure(fileWith(broken)).message).toMatch(/doors\[0\]\.width/);
   });
 
+  it("reads a version 6 file's walls without windows; keeps windows, and refuses a solid one", () => {
+    const scene = sampleScene();
+    const walls = scene.walls.map((wall) => {
+      const before: Record<string, unknown> = { ...wall };
+      delete before.windows;
+      return before;
+    });
+    expect(parseScene(fileWith({ ...scene, walls }, 6)).walls[0]!.windows).toEqual([]);
+    const [wall] = scene.walls;
+    const window = { offset: 0, width: 1.2, sill: 1, height: 1, glazing: 'frosted' as const };
+    const withWindow = { ...scene, walls: [{ ...wall!, windows: [window] }] };
+    expect(parseScene(serializeScene(withWindow)).walls[0]!.windows).toEqual([window]);
+    const solid = { ...scene, walls: [{ ...wall!, windows: [{ ...window, glazing: 'opaque' }] }] };
+    expect(failure(fileWith(solid)).message).toMatch(/windows\[0\] has an unknown glazing/);
+  });
+
   it("keeps walls' own finishes, and refuses one for a wall that doesn't exist", () => {
     const scene = sampleScene();
     const accent = { color: '#2f4a6b', reflectance: 0.2 };

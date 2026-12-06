@@ -1340,6 +1340,18 @@
   <source><x id="0" equiv-text="${size}"/> · from the floor</source>
   <target><x id="0" equiv-text="${size}"/> · desde el piso</target>
 </trans-unit>
+<trans-unit id="sc676a67da72cdbdb">
+  <source>Window <x id="0" equiv-text="${k + 1}"/></source>
+  <target>Ventana <x id="0" equiv-text="${k + 1}"/></target>
+</trans-unit>
+<trans-unit id="s833f11eb6a42e9e6">
+  <source>Glass of <x id="0" equiv-text="${name}"/></source>
+  <target>Vidrio de <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="sb00f60669da48580">
+  <source>Add window</source>
+  <target>Agregar ventana</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

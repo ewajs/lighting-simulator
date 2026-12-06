@@ -37,7 +37,7 @@ const OUTSIDE_COLORS: Readonly<Record<Outside, string>> = {
  * glass shows nearly all of it, tinted is darker, frosted is milky. A look,
  * not the light: the daylight through it is calculated (ADR 0078).
  */
-const GLASS_LOOK: Readonly<
+export const GLASS_LOOK: Readonly<
   Record<
     Exclude<GlazingKind, 'none' | 'opaque'>,
     { readonly color: string; readonly opacity: number }
@@ -205,7 +205,7 @@ export class WindowMeshes {
 }
 
 /** A thin translucent pane `offset` into the room, seen from both sides. */
-function pane(
+export function pane(
   width: number,
   height: number,
   offset: number,

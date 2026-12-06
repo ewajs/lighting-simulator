@@ -43,6 +43,11 @@ milestones and their PRs, to give the history a shape.
   door. Besides glass, an opening can be left open (nothing in it), or
   filled with a solid leaf, which the calculation takes as wall. Scene
   files are now version 6 (ADR 0087).
+- Windows in interior walls (B7): over a sill, with clear, tinted, frosted
+  or no glass, added, placed, sized and removed in the wall inspector beside
+  the doors. Light passes through them (the glass is the picture's only).
+  Scene files are now version 7; version 6 walls open without windows
+  (ADR 0088).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

@@ -39,6 +39,7 @@ const divider: Wall = {
   length: room.depth,
   thickness: 0.1,
   doors: [],
+  windows: [],
 };
 
 const scene = (walls: Wall[]): Scene => ({
@@ -140,5 +141,30 @@ describe('a wall across the room', () => {
       if (blocked) expect(floor.directLx[k]).toBe(0);
     });
     expect(throughDoor).toBeGreaterThan(0);
+  });
+
+  it('lets light through a window over its sill, and not below it (ADR 0088)', () => {
+    // A window 1 m wide, from 1 to 2 m up, in the wall at x = 0.6, centred on z = 0.
+    const window = { offset: 0, width: 1, sill: 1, height: 1, glazing: 'clear' as const };
+    const withWindow: Wall = { ...divider, windows: [window] };
+    const floor = analyseIlluminance(scene([withWindow]), inputs).surfaces[1]!;
+    let [through, under] = [0, 0];
+    floor.grid.points.forEach((point, k) => {
+      if (point.x < 0.7) return;
+      // As through the doorway: where the line to the luminaire crosses the wall's line.
+      const zAtWall = (2.1 * point.z) / (point.x + 1.5);
+      const heightAtWall = (2.7 * (point.x - 0.6)) / (point.x + 1.5);
+      const clear = Math.abs(zAtWall) < 0.4 && heightAtWall > 1.1 && heightAtWall < 1.9;
+      const blocked = Math.abs(zAtWall) > 0.6 || heightAtWall < 0.9 || heightAtWall > 2.1;
+      if (clear) {
+        expect(floor.directLx[k]).toBeGreaterThan(0);
+        through++;
+      }
+      if (blocked) expect(floor.directLx[k]).toBe(0);
+      // Lines that would pass a doorway there, but meet the wall below the sill.
+      if (blocked && Math.abs(zAtWall) < 0.4) under++;
+    });
+    expect(through).toBeGreaterThan(0);
+    expect(under).toBeGreaterThan(0);
   });
 });

@@ -207,10 +207,27 @@ export interface Door {
 }
 
 /**
+ * A window in an interior wall (ADR 0088): an opening over a sill, through
+ * the wall's thickness, with wall below and above it. Through it, one space
+ * sees the next, e.g. a kitchen the patio.
+ */
+export interface WallWindow {
+  /** Its centre along the wall, from the wall's centre, in m: negative towards −x or −z. */
+  readonly offset: number;
+  readonly width: number;
+  /** From the floor to its bottom edge, in m. */
+  readonly sill: number;
+  /** From its bottom edge to its top, in m. */
+  readonly height: number;
+  /** Its glass, or none. Only the picture shows it: the calculation takes it as open. */
+  readonly glazing: Exclude<GlazingKind, 'opaque'>;
+}
+
+/**
  * An interior wall (ADR 0083): a straight partition from the floor to the
  * ceiling, running along x or z, that divides the room into spaces. It is a
  * box: `length` along its axis, `thickness` across it, the room's height up,
- * with its doorways cut out of it.
+ * with its doorways and windows cut out of it.
  */
 export interface Wall {
   readonly id: string;
@@ -223,6 +240,8 @@ export interface Wall {
   readonly thickness: number;
   /** Its doorways (ADR 0085), in no particular order. */
   readonly doors: readonly Door[];
+  /** Its windows (ADR 0088), in no particular order. */
+  readonly windows: readonly WallWindow[];
   /**
    * Faces finished unlike the room's walls (ADR 0086). A face not named
    * here, and the ends and top, take the room's `surfaces.walls`.

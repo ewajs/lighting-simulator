@@ -177,6 +177,7 @@ const wall = (id: string, axis: Wall['axis'], x: number, z: number, length: numb
   length,
   thickness: 0.1,
   doors: [],
+  windows: [],
 });
 const recessedAt = (x: number, z: number): Luminaire => ({
   ...luminaires[0]!,

@@ -125,6 +125,7 @@ export type {
   Door,
   Wall,
   WallAxis,
+  WallWindow,
   WallFace,
   WindowCovering,
   WindowSurface,
@@ -148,13 +149,20 @@ export {
 export type { AddWallOptions, WallPatch, WallSide } from './walls';
 export {
   constrainDoors,
+  constrainWallWindows,
   DOOR_HEIGHT_M,
   DOOR_WIDTH_M,
+  freeOffset,
   MIN_DOOR_HEIGHT_M,
   MIN_DOOR_WIDTH_M,
+  MIN_WALL_WINDOW_SIDE_M,
+  WALL_WINDOW_GLAZINGS,
+  WALL_WINDOW_HEIGHT_M,
+  WALL_WINDOW_SILL_M,
+  WALL_WINDOW_WIDTH_M,
   wallBoxes,
-} from './doors';
-export type { Box } from './doors';
+} from './openings';
+export type { Box } from './openings';
 export { ROOM_WALLS, roomWallSurface, WALL_FACES, wallFaceSurface } from './finishes';
 export {
   addWindow,

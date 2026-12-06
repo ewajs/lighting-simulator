@@ -14,6 +14,7 @@ const wall: Wall = {
   length: 5,
   thickness: 0.1,
   doors: [],
+  windows: [],
 };
 
 describe('finishing the room’s own walls', () => {

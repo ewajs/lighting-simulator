@@ -206,7 +206,7 @@ test(
     await openDemo(page);
     await addWall(page, 'de lado a lado');
     await page.getByRole('button', { name: 'Agregar puerta' }).click();
-    const door = page.locator('lxs-wall-inspector .door');
+    const door = page.locator('lxs-wall-openings .door');
     await expect(door).toHaveCount(1);
     const doorField = async (label: string) =>
       Number((await door.getByRole('textbox', { name: label }).inputValue()).replace(',', '.'));
@@ -228,6 +228,50 @@ test(
     await expect(door).toHaveCount(0);
     await page.keyboard.press('ControlOrMeta+z');
     await expect(door).toHaveCount(1);
+  },
+);
+
+test(
+  'a window is added to a wall over a sill, its glass chosen, and seen through (ADR 0088)',
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    await addWall(page, 'de lado a lado');
+    await page.getByRole('button', { name: 'Agregar ventana' }).click();
+    const window = page.locator('lxs-wall-openings .window');
+    await expect(window).toHaveCount(1);
+    const windowField = async (label: string) =>
+      Number((await window.getByRole('textbox', { name: label }).inputValue()).replace(',', '.'));
+    // In the middle of the 5 m wall, 1.2 m wide over a 1 m sill.
+    expect(await windowField('Desde el inicio')).toBe(1.9);
+    expect(await windowField('Antepecho')).toBe(1);
+    expect(await windowField('Altura')).toBe(1);
+    const glass = page.getByRole('radiogroup', { name: 'Vidrio de Ventana 1' });
+    await expect(glass.getByRole('radio', { name: 'Transparente' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    // Its face painted dark, so the opening shows against it.
+    await page.evaluate(() => {
+      const sim = document.querySelector('lxs-app')!.simulator!;
+      sim.setWallFaceFinish(sim.scene.walls[0]!.id, 'after', {
+        color: '#334455',
+        reflectance: 0.1,
+      });
+    });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('wall-with-window.png');
+    await page.getByRole('tab', { name: 'Escena' }).click();
+    await page.getByRole('option', { name: /Pared 1/ }).click();
+    await glass.getByRole('radio', { name: 'Esmerilado' }).click();
+    await expect(glass.getByRole('radio', { name: 'Esmerilado' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await page.keyboard.press('ControlOrMeta+z');
+    await page.keyboard.press('ControlOrMeta+z');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(window).toHaveCount(0);
   },
 );
 
