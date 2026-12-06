@@ -37,6 +37,7 @@ const scene = (changes: Partial<Scene> = {}): Scene => ({
   furniture: [table(0)],
   windows: [],
   walls: [],
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
   ...changes,
 });

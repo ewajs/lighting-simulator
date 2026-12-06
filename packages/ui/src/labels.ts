@@ -161,3 +161,13 @@ export function windowNames(scene: Scene): ReadonlyMap<string, string> {
   }
   return names;
 }
+
+/**
+ * A display name per zone (ADR 0089): its own, or "Zone 2" for one without,
+ * numbered among the zones.
+ */
+export function zoneNames(scene: Scene): ReadonlyMap<string, string> {
+  return new Map(
+    scene.zones.map(({ id, name }, k) => [id, name.trim() || `${msg('Zone')} ${k + 1}`]),
+  );
+}

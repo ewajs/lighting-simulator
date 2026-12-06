@@ -207,7 +207,15 @@ export function referenceLight(
   const blockers = blackFurniture ? boxes.map((box) => ({ ...box, reflectance: 0 })) : boxes;
   const direct = {
     ...directLight(
-      { room, luminaires, furniture: [], windows: [], walls: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires,
+        furniture: [],
+        windows: [],
+        walls: [],
+        zones: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       { catalog, photometry: (id) => photometry.get(id), modelFile: () => undefined },
       AS_INSTALLED,
       options,
@@ -221,6 +229,7 @@ export function referenceLight(
     furniture: [],
     windows: (reference.room.windows ?? []).map((window, k) => ({ ...window, id: `w${k}` })),
     walls: [],
+    zones: [],
     daylight: reference.room.daylight ?? DEFAULT_DAYLIGHT,
   };
   const sky = reference.room.daylight && options.daylight ? skyFor(scene.daylight) : undefined;

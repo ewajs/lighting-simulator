@@ -19,6 +19,7 @@ import './lxs-furniture-list';
 import './lxs-ies-import';
 import './lxs-wall-list';
 import './lxs-window-list';
+import './lxs-zone-list';
 import { segmentedStyles, sharedStyles } from './styles';
 
 /** dataTransfer type carrying a productId while a product card is dragged. */
@@ -248,7 +249,7 @@ export class LxsCatalogPanel extends LitElement {
         return msg(str`${FURNITURE_KINDS.length} pieces`);
       case 'building':
         // Walls come in two ways, side to side and back to front.
-        return msg(str`${Object.keys(WINDOW_TYPES).length + 2} kinds`);
+        return msg(str`${Object.keys(WINDOW_TYPES).length + 4} kinds`);
     }
   }
 
@@ -262,6 +263,7 @@ export class LxsCatalogPanel extends LitElement {
         return html`<div class="building">
           <lxs-wall-list></lxs-wall-list>
           <lxs-window-list></lxs-window-list>
+          <lxs-zone-list></lxs-zone-list>
         </div>`;
     }
   }

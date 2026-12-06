@@ -68,7 +68,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await addWall(page, 'de lado a lado');
-    await expect(page.getByText('8 tipos')).toBeVisible();
+    await expect(page.getByText('10 tipos')).toBeVisible();
     await expect(inspectorHeading(page)).toHaveText('Pared');
     await expect(page.getByText('Pared 1', { exact: true })).toBeVisible();
     await expect(subtitle(page)).toHaveText('De lado a lado');

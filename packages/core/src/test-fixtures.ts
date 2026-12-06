@@ -37,6 +37,7 @@ export const emptyScene: Scene = {
   furniture: [],
   windows: [],
   walls: [],
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 

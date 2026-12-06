@@ -7,17 +7,20 @@
 import type { Room } from '../types';
 import type { CalcGrid } from './calc-grid';
 import type { Blocker } from './occlusion';
+import { NO_CUTS, type PatchCuts } from './patches';
 import type { FormFactors } from './radiosity';
 
 /**
  * What the shared parts depend on: the room's size, the furniture's boxes
- * (when they take part in bounced light) and the patch size. Not the
- * reflectances, which only the solve uses, nor the luminaires.
+ * (when they take part in bounced light), the patch size, and where zones cut
+ * the patches (ADR 0089). Not the reflectances, which only the solve uses,
+ * nor the luminaires.
  */
 export function bounceGeometryKey(
   room: Pick<Room, 'width' | 'depth' | 'height'>,
   blockers: readonly Blocker[],
   patchSizeM: number,
+  zoneCuts: PatchCuts = NO_CUTS,
 ): string {
   return JSON.stringify([
     room.width,
@@ -25,6 +28,7 @@ export function bounceGeometryKey(
     room.height,
     patchSizeM,
     blockers.map(({ centre, half, yawRad }) => [centre, half, yawRad]),
+    zoneCuts,
   ]);
 }
 

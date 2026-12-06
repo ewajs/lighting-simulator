@@ -46,7 +46,7 @@ export type { AnalysisSnapshot } from './analysis/snapshot';
 export { checkCalculationOptions, DEFAULT_CALCULATION_OPTIONS } from './analysis/options';
 export type { CalculationOptions } from './analysis/options';
 export type { IndirectLight } from './analysis/radiosity';
-export type { Patch } from './analysis/patches';
+export type { Patch, PatchCuts } from './analysis/patches';
 export { directIlluminance } from './analysis/direct';
 export { maxGridSpacing } from './analysis/calc-grid';
 export type { CalcGrid, CalcSurfaceName, GridRect } from './analysis/calc-grid';
@@ -126,6 +126,7 @@ export type {
   Wall,
   WallAxis,
   WallWindow,
+  Zone,
   WallFace,
   WindowCovering,
   WindowSurface,
@@ -164,6 +165,19 @@ export {
 } from './openings';
 export type { Box } from './openings';
 export { ROOM_WALLS, roomWallSurface, WALL_FACES, wallFaceSurface } from './finishes';
+export {
+  addZone,
+  constrainZone,
+  copyZone,
+  fitZone,
+  inZone,
+  MIN_ZONE_SIDE_M,
+  updateZone,
+  zoneBounds,
+  zoneOpenings,
+  zoneRoomWalls,
+} from './zones';
+export type { ZonePatch, ZoneUpdate } from './zones';
 export {
   addWindow,
   assertWindow,

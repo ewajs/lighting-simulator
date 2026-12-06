@@ -41,7 +41,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await addWindow(page, 'Ventana');
-    await expect(page.getByText('8 tipos')).toBeVisible();
+    await expect(page.getByText('10 tipos')).toBeVisible();
     await expect(inspectorHeading(page)).toHaveText('Ventana');
     await expect(page.getByText('Ventana 1', { exact: true })).toBeVisible();
     await expect(subtitle(page)).toHaveText('Pared del fondo');

@@ -127,6 +127,7 @@ function lightAt(origin: Vec3, photometry: Photometry) {
       furniture: [],
       windows: [],
       walls: [],
+      zones: [],
       daylight: DEFAULT_DAYLIGHT,
     },
     { catalog, photometry: () => photometry, modelFile: () => undefined },

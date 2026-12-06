@@ -55,7 +55,7 @@ test('saving downloads the scene as a .luxstudio.json file', async ({ page }) =>
   const { name, text } = await save(page);
   expect(name).toMatch(/^escena-\d{4}-\d{2}-\d{2}-\d{4}\.luxstudio\.json$/);
   const file = JSON.parse(text) as SceneFile;
-  expect(file).toMatchObject({ format: 'lux-studio-scene', version: 7 });
+  expect(file).toMatchObject({ format: 'lux-studio-scene', version: 8 });
   expect(file.scene.luminaires).toHaveLength(5);
   expect(file.scene.furniture).toHaveLength(7);
   expect(file.scene.room.surfaces.floor.texture).toBe('oak-planks');

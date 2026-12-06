@@ -104,6 +104,7 @@ describe('serializeScene and parseScene', () => {
         furniture: [{ ...sofa, kind: 'throne' }],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/throne/);
@@ -113,6 +114,7 @@ describe('serializeScene and parseScene', () => {
         furniture: [{ ...sofa, id: lamp!.id }],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/share the id/);
@@ -171,6 +173,26 @@ describe('serializeScene and parseScene', () => {
     expect(failure(fileWith(solid)).message).toMatch(/windows\[0\] has an unknown glazing/);
   });
 
+  it('reads a version 7 file without zones; keeps zones, and refuses one without a name', () => {
+    const scene = sampleScene();
+    const before: Record<string, unknown> = { ...scene };
+    delete before.zones;
+    expect(parseScene(fileWith(before, 7)).zones).toEqual([]);
+    const zone = {
+      id: 'z',
+      name: 'Patio',
+      position: { x: 1, y: 0, z: 0 },
+      width: 2,
+      depth: 3,
+      open: true,
+      floor: { color: '#8a8a80', reflectance: 0.3 },
+    };
+    expect(parseScene(serializeScene({ ...scene, zones: [zone] })).zones).toEqual([zone]);
+    const unnamed: Record<string, unknown> = { ...zone };
+    delete unnamed.name;
+    expect(failure(fileWith({ ...scene, zones: [unnamed] })).message).toMatch(/zones\[0\]\.name/);
+  });
+
   it("keeps walls' own finishes, and refuses one for a wall that doesn't exist", () => {
     const scene = sampleScene();
     const accent = { color: '#2f4a6b', reflectance: 0.2 };
@@ -227,6 +249,7 @@ describe('serializeScene and parseScene', () => {
       furniture: [],
       windows: [],
       walls: [],
+      zones: [],
       daylight: DEFAULT_DAYLIGHT,
     });
     const scene = parseScene(fileWith({ room, luminaires }, 1), [addFurniture]);
@@ -270,6 +293,7 @@ describe('Simulator.setScene', () => {
         furniture: [],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toThrow(/room.width/);

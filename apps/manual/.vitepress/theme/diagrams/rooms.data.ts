@@ -78,6 +78,7 @@ export default defineLoader({
         furniture: [],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       inputs(photometry),
@@ -101,6 +102,7 @@ export default defineLoader({
       furniture: [],
       windows: [],
       walls: [],
+      zones: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     const maintained = analyseIlluminance(scene, inputs(photometry), DEFAULT_ANALYSIS_SETTINGS);
@@ -156,6 +158,7 @@ function roomMap(photometry: Photometry, at: XY[]): RoomMap {
     furniture: [],
     windows: [],
     walls: [],
+    zones: [],
     daylight: DEFAULT_DAYLIGHT,
   };
   const stats = analyseIlluminance(scene, inputs(photometry), AS_INSTALLED).surfaces[0]!.stats!;

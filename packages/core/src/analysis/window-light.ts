@@ -20,6 +20,7 @@
 import { add, dot, scale, subtract } from '../math';
 import type { Room, RoomWindow, Scene, Vec3 } from '../types';
 import { COVERINGS, GLAZINGS, letsLightThrough, windowRect, type WindowRect } from '../windows';
+import { zoneOpenings } from '../zones';
 import { pointToPolygon } from './form-factor';
 import {
   boundsMeetBlockers,
@@ -76,10 +77,10 @@ export function daylightSources(
   sky: Sky | undefined,
 ): DaylightSources {
   // An opaque leaf is wall to the light (ADR 0087): no source, and the wall around it whole.
-  const windows = scene.windows
-    .filter(letsLightThrough)
-    .map((window) => windowSource(window, scene.room, sky, cellM));
-  const key = JSON.stringify([sky ? scene.daylight : 'none', scene.windows, cellM]);
+  // A zone open to the sky is an opening in the ceiling (ADR 0089).
+  const openings = [...scene.windows, ...zoneOpenings(scene)].filter(letsLightThrough);
+  const windows = openings.map((window) => windowSource(window, scene.room, sky, cellM));
+  const key = JSON.stringify([sky ? scene.daylight : 'none', openings, cellM]);
   return { sky, key, windows };
 }
 

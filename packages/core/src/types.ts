@@ -249,22 +249,47 @@ export interface Wall {
   readonly finishes?: Readonly<Partial<Record<WallFace, Surface>>>;
 }
 
-/** The four kinds of things placed in a room. */
-export type ItemKind = 'luminaire' | 'furniture' | 'window' | 'wall';
+/**
+ * A zone of the floor plan (ADR 0089): a named rectangle, such as a kitchen
+ * or a patio, with its own floor and the room's walls along it finished on
+ * their own, and, for a patio, no ceiling over it: open to the sky.
+ */
+export interface Zone {
+  readonly id: string;
+  /** What it's called, e.g. "Kitchen"; empty for a numbered default. */
+  readonly name: string;
+  /** The centre of its rectangle, on the floor, so y = 0. */
+  readonly position: Vec3;
+  /** Along x, in m. */
+  readonly width: number;
+  /** Along z, in m. */
+  readonly depth: number;
+  /** No ceiling over it: open to the sky, as a patio is. */
+  readonly open: boolean;
+  /** Its floor, unlike the room's. Not set, the room's. */
+  readonly floor?: Surface;
+  /** The room's own walls along it, unlike the rest of them. Not set, as they are. */
+  readonly walls?: Surface;
+}
 
-/** A luminaire, a piece of furniture, a window or a wall, with its kind, e.g. as found by `findItem`. */
+/** The kinds of things placed in a room. */
+export type ItemKind = 'luminaire' | 'furniture' | 'window' | 'wall' | 'zone';
+
+/** A luminaire, a piece of furniture, a window, a wall or a zone, with its kind, e.g. as found by `findItem`. */
 export type SceneItem =
   | { readonly kind: 'luminaire'; readonly item: Luminaire }
   | { readonly kind: 'furniture'; readonly item: Furniture }
   | { readonly kind: 'window'; readonly item: RoomWindow }
-  | { readonly kind: 'wall'; readonly item: Wall };
+  | { readonly kind: 'wall'; readonly item: Wall }
+  | { readonly kind: 'zone'; readonly item: Zone };
 
-/** A luminaire, a piece of furniture, a window or a wall by id, e.g. as picked in the viewport. */
+/** A luminaire, a piece of furniture, a window, a wall or a zone by id, e.g. as picked in the viewport. */
 export type PickTarget =
   | { readonly kind: 'luminaire'; readonly id: string }
   | { readonly kind: 'furniture'; readonly id: string }
   | { readonly kind: 'window'; readonly id: string }
-  | { readonly kind: 'wall'; readonly id: string };
+  | { readonly kind: 'wall'; readonly id: string }
+  | { readonly kind: 'zone'; readonly id: string };
 
 /**
  * The sky outside: overcast, or clear with the sun. Night is a time, not a
@@ -301,6 +326,8 @@ export interface Scene {
   readonly windows: readonly RoomWindow[];
   /** Interior walls (ADR 0083). The room's own four walls aren't among them. */
   readonly walls: readonly Wall[];
+  /** Zones of the floor plan (ADR 0089), later ones over earlier ones where they overlap. */
+  readonly zones: readonly Zone[];
   readonly daylight: Daylight;
 }
 

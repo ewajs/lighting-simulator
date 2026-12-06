@@ -1076,7 +1076,7 @@
   <target>Ventanas</target>
 </trans-unit>
 <trans-unit id="s5f0cfca90a7b467e">
-  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length + 2}"/> kinds</source>
+  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length + 4}"/> kinds</source>
   <target><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length}"/> tipos</target>
 </trans-unit>
 <trans-unit id="s3da9d815a26aea7c">
@@ -1351,6 +1351,58 @@
 <trans-unit id="sb00f60669da48580">
   <source>Add window</source>
   <target>Agregar ventana</target>
+</trans-unit>
+<trans-unit id="s1667f96d19635ec7">
+  <source>Zone</source>
+  <target>Zona</target>
+</trans-unit>
+<trans-unit id="s969b5bbf7068ddc8">
+  <source>Open to the sky</source>
+  <target>Abierta al cielo</target>
+</trans-unit>
+<trans-unit id="s331eff295a5bd9dd">
+  <source>Under the ceiling</source>
+  <target>Bajo techo</target>
+</trans-unit>
+<trans-unit id="s559393cebe6008e2">
+  <source>Fit between the walls</source>
+  <target>Ajustar entre las paredes</target>
+</trans-unit>
+<trans-unit id="saa26ffb8441f8361">
+  <source>Outer walls</source>
+  <target>Paredes del borde</target>
+</trans-unit>
+<trans-unit id="s02c1fd1063412b3f">
+  <source>Which part</source>
+  <target>Qué parte</target>
+</trans-unit>
+<trans-unit id="s308ad572749c24b0">
+  <source>Like the rest of the room</source>
+  <target>Como el resto del ambiente</target>
+</trans-unit>
+<trans-unit id="sd1a02deddf40f753">
+  <source><x id="0" equiv-text="${selected.length}"/> zones selected</source>
+  <target><x id="0" equiv-text="${selected.length}"/> zonas seleccionadas</target>
+</trans-unit>
+<trans-unit id="s760b886223d9ebdc">
+  <source>Zones</source>
+  <target>Zonas</target>
+</trans-unit>
+<trans-unit id="se86f522a3ecfc75a">
+  <source>Click to add, or drag into the space it fills</source>
+  <target>Hacé clic para agregar o arrastrá al espacio que ocupa</target>
+</trans-unit>
+<trans-unit id="sfed56f0e30786152">
+  <source>Patio</source>
+  <target>Patio</target>
+</trans-unit>
+<trans-unit id="s00e8fd89f9f85f02">
+  <source>Open to the sky, between the walls</source>
+  <target>Sin techo, entre las paredes</target>
+</trans-unit>
+<trans-unit id="s1c048a7e0428f93b">
+  <source>Its own floor, between the walls</source>
+  <target>Con su propio piso, entre las paredes</target>
 </trans-unit>
 </body>
 </file>

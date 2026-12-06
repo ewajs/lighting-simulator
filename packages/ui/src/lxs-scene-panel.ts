@@ -5,8 +5,15 @@ import { customElement, property } from 'lit/decorators.js';
 import { EMPTY_DISPLAY_CATALOG, luminaireNames, type DisplayCatalog } from './display-catalog';
 import { formatNumber } from './format';
 import { furnitureIcon } from './furniture-icons';
-import { iconPresetFor, mountIcon, wallIcon, windowIcon } from './icons';
-import { furnitureNames, surfaceLabel, wallAxisLabel, wallNames, windowNames } from './labels';
+import { iconPresetFor, mountIcon, wallIcon, windowIcon, zoneIcon } from './icons';
+import {
+  furnitureNames,
+  surfaceLabel,
+  wallAxisLabel,
+  wallNames,
+  windowNames,
+  zoneNames,
+} from './labels';
 import { sharedStyles } from './styles';
 
 /**
@@ -19,7 +26,7 @@ export interface SelectDetail {
 }
 
 /**
- * Scene totals and the lists of luminaires, furniture, windows and walls. Rows report clicks;
+ * Scene totals and the lists of luminaires, furniture, windows, walls and zones. Rows report clicks;
  * the selection itself is owned by the host (ADR 0019).
  *
  * @fires lxs-select - `detail: SelectDetail`
@@ -120,6 +127,7 @@ export class LxsScenePanel extends LitElement {
     const pieces = scene?.furniture.length ?? 0;
     const windows = scene?.windows.length ?? 0;
     const walls = scene?.walls.length ?? 0;
+    const zones = scene?.zones.length ?? 0;
     return html`
       <div class="panel-header" part="header">
         <h2>${msg('Scene')}</h2>
@@ -128,11 +136,11 @@ export class LxsScenePanel extends LitElement {
       ${scene && this.products ? this.#stats(scene, this.products) : ''}
       <div class="list">
         ${
-          scene && count + pieces + windows + walls > 0
-            ? html`${count > 0 ? this.#luminaireRows(scene, pieces + windows + walls > 0) : ''}
+          scene && count + pieces + windows + walls + zones > 0
+            ? html`${count > 0 ? this.#luminaireRows(scene, pieces + windows + walls + zones > 0) : ''}
               ${pieces > 0 ? this.#furnitureRows(scene) : ''}
               ${windows > 0 ? this.#windowRows(scene) : ''}
-              ${walls > 0 ? this.#wallRows(scene) : ''}`
+              ${walls > 0 ? this.#wallRows(scene) : ''} ${zones > 0 ? this.#zoneRows(scene) : ''}`
             : this.#empty()
         }
       </div>
@@ -207,6 +215,18 @@ export class LxsScenePanel extends LitElement {
         ${scene.walls.map((wall) =>
           this.#row(wall.id, wallIcon(), names.get(wall.id), wallAxisLabel(wall.axis), ''),
         )}
+      </div>`;
+  }
+
+  /** The zones (ADR 0089), each with its size, or that it's open to the sky. */
+  #zoneRows(scene: Scene) {
+    const names = zoneNames(scene);
+    return html`<div class="group-label" aria-hidden="true">${msg('Zones')}</div>
+      <div role="listbox" aria-multiselectable="true" aria-label=${msg('Zones')}>
+        ${scene.zones.map((zone) => {
+          const size = `${formatNumber(zone.width, 2)} × ${formatNumber(zone.depth, 2)} m`;
+          return this.#row(zone.id, zoneIcon(zone.open), names.get(zone.id), size, '');
+        })}
       </div>`;
   }
 
