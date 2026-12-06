@@ -215,7 +215,7 @@
   <target>Cielorraso</target>
 </trans-unit>
 <trans-unit id="s6282ee4c5295cdb3">
-  <source><x id="0" equiv-text="${this.label}"/> colour</source>
+  <source><x id="0" equiv-text="${label}"/> colour</source>
   <target>Color de <x id="0" equiv-text="${label}"/></target>
 </trans-unit>
 <trans-unit id="s71ddb19f3752ec52">
@@ -1467,6 +1467,94 @@
 <trans-unit id="s142c230dab54c7b3">
   <source>Paint</source>
   <target>Pintura</target>
+</trans-unit>
+<trans-unit id="s1268f229214638ab">
+  <source>Kitchen counter</source>
+  <target>Mesada de cocina</target>
+</trans-unit>
+<trans-unit id="s528ef1ed3e64faad">
+  <source>Wall cabinet</source>
+  <target>Alacena</target>
+</trans-unit>
+<trans-unit id="s977d746617529e94">
+  <source>Fridge</source>
+  <target>Heladera</target>
+</trans-unit>
+<trans-unit id="s2f04557eb447ef22">
+  <source>Cooker</source>
+  <target>Cocina a gas</target>
+</trans-unit>
+<trans-unit id="s27b2ce6504cb5e96">
+  <source>Sideboard</source>
+  <target>Aparador</target>
+</trans-unit>
+<trans-unit id="s0dfc4453ae5d3ead">
+  <source>Display cabinet</source>
+  <target>Vitrina</target>
+</trans-unit>
+<trans-unit id="sf4205e28703caee5">
+  <source>Wardrobe</source>
+  <target>Placard</target>
+</trans-unit>
+<trans-unit id="s62a721ae5bb06f7b">
+  <source>Round table</source>
+  <target>Mesa redonda</target>
+</trans-unit>
+<trans-unit id="s5e6321f24006da68">
+  <source>Toilet</source>
+  <target>Inodoro</target>
+</trans-unit>
+<trans-unit id="s8a6c4e76d893cc92">
+  <source>Vanity</source>
+  <target>Vanitory</target>
+</trans-unit>
+<trans-unit id="s76393f640f3c172b">
+  <source>Bathtub</source>
+  <target>Bañera</target>
+</trans-unit>
+<trans-unit id="s9fbbc119fe7e5ac5">
+  <source>Rug</source>
+  <target>Alfombra</target>
+</trans-unit>
+<trans-unit id="s0bec2519aa9dac21">
+  <source>Car</source>
+  <target>Auto</target>
+</trans-unit>
+<trans-unit id="sec9de595380f3a40">
+  <source>Stainless steel</source>
+  <target>Acero inoxidable</target>
+</trans-unit>
+<trans-unit id="sf7dbe8a7c839a675">
+  <source>Body</source>
+  <target>Cuerpo</target>
+</trans-unit>
+<trans-unit id="s935bd00824c55c20">
+  <source>Handles</source>
+  <target>Manijas</target>
+</trans-unit>
+<trans-unit id="sc9655b6910854977">
+  <source>Ceramic</source>
+  <target>Loza</target>
+</trans-unit>
+<trans-unit id="s42a1ebe17efda727">
+  <source>Field</source>
+  <target>Centro</target>
+</trans-unit>
+<trans-unit id="s9370dc6afa716b57">
+  <source>Border</source>
+  <target>Borde</target>
+</trans-unit>
+<trans-unit id="s05dc9acbcbc76a95">
+  <source>Own colour</source>
+  <target>Otro color</target>
+</trans-unit>
+<trans-unit id="s1eb7b2f952027d03">
+  <source>Bathroom</source>
+  <target>Baño</target>
+</trans-unit>
+<trans-unit id="s808eeded53b0890c">
+  <source>Garage</source>
+  <target>Garage</target>
 </trans-unit>
 </body>
 </file>

@@ -26,7 +26,8 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 
 /** The inspector's number field with this label, as a number (es-AR uses a decimal comma). */
 async function field(page: Page, label: 'X' | 'Z' | 'Rotación'): Promise<number> {
-  const value = await page.getByRole('textbox', { name: label, exact: false }).inputValue();
+  // From the start of its name: a colour picker's name holds other letters.
+  const value = await page.getByRole('textbox', { name: new RegExp(`^${label}`) }).inputValue();
   return Number(value.replace(',', '.'));
 }
 
@@ -63,6 +64,28 @@ test(
       'aria-checked',
       'true',
     );
+
+    // A colour of one's own (ADR 0093), one undo step.
+    const colour = page.getByLabel('Color de Madera');
+    await colour.fill('#cc3333');
+    // Out of the picker, so the shortcuts below reach the app.
+    await colour.blur();
+    await expect(page.getByRole('radio', { name: 'Otro color' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(page.getByRole('radio', { name: 'Roble' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('table-own-colour.png');
+    await page.keyboard.press('ControlOrMeta+z');
+    await page.mouse.click(TABLE.x, TABLE.y);
+    await expect(page.getByRole('radio', { name: 'Roble' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   },
 );
 
@@ -89,7 +112,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await page.getByRole('radio', { name: 'Mobiliario' }).click();
-    await expect(page.getByText('14 muebles')).toBeVisible();
+    await expect(page.getByText('27 muebles')).toBeVisible();
     await expect(page.locator('lxs-catalog-panel')).toHaveScreenshot('furniture-catalog.png');
 
     const list = page.locator('lxs-furniture-list');

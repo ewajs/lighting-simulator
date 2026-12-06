@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { FINISHES } from '../furniture-kinds';
+import { finishOf } from '../furniture-kinds';
 import { DEG } from '../math';
 import type { Furniture, Scene } from '../types';
 import { PIECE_BUILDERS } from './furniture/builders';
@@ -67,7 +67,7 @@ export class FurnitureMeshes {
   }
 
   #build(piece: Furniture, mode: RenderMode): Item {
-    const finishes = { main: FINISHES[piece.finish.main], accent: FINISHES[piece.finish.accent] };
+    const finishes = { main: finishOf(piece.finish.main), accent: finishOf(piece.finish.accent) };
     const root = PIECE_BUILDERS[piece.kind](piece.size, finishes);
     if (mode === 'clay') this.#toClay(root);
     tagItem(root, piece.id);

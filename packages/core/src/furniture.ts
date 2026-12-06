@@ -2,7 +2,7 @@
 // pieces, and keeping them where they can stand. Pure functions over
 // plain data, like luminaires.ts.
 
-import { FINISHES, FURNITURE_TYPES } from './furniture-kinds';
+import { FINISHES, FURNITURE_TYPES, isHexColor } from './furniture-kinds';
 import { clamp, DEG, rotateY, wrapDeg } from './math';
 import { GRID_STEP } from './snap';
 import type {
@@ -65,7 +65,7 @@ export function addFurniture(
 ): Scene {
   const type = FURNITURE_TYPES[kind];
   if (!type) throw new RangeError(`Unknown furniture kind "${kind}"`);
-  const y = type.onWall ? WALL_PIECE_CENTRE_HEIGHT : 0;
+  const y = type.onWall ? (type.centreHeight ?? WALL_PIECE_CENTRE_HEIGHT) : 0;
   const placed = ({ x, z }: FloorPoint) =>
     constrainFurniture(
       { id, kind, position: { x, y, z }, rotationDeg: 0, size: type.size, finish: type.finish },
@@ -198,8 +198,9 @@ export function assertFurniture(piece: Furniture): void {
     assertPositive(`${name} size.${side}`, piece.size[side]);
   }
   for (const part of ['main', 'accent'] as const) {
-    if (!Object.hasOwn(FINISHES, piece.finish[part])) {
-      throw new RangeError(`${name} finish.${part} "${piece.finish[part]}" is not in FINISHES`);
+    const value = piece.finish[part];
+    if (!Object.hasOwn(FINISHES, value) && !isHexColor(value)) {
+      throw new RangeError(`${name} finish.${part} "${value}" is not in FINISHES nor a hex colour`);
     }
   }
 }

@@ -14,12 +14,20 @@ export const FURNITURE_DRAG_TYPE = 'application/x-lxs-furniture';
 
 /** The pieces by room, in the order the list shows them. */
 const GROUPS: readonly { label: () => string; kinds: readonly FurnitureKind[] }[] = [
-  { label: () => msg('Living room'), kinds: ['sofa', 'armchair', 'coffee-table', 'tv-unit'] },
-  { label: () => msg('Dining'), kinds: ['dining-table', 'chair'] },
+  {
+    label: () => msg('Living room'),
+    kinds: ['sofa', 'armchair', 'coffee-table', 'tv-unit', 'sideboard', 'display-cabinet'],
+  },
+  { label: () => msg('Dining'), kinds: ['dining-table', 'round-table', 'chair'] },
   { label: () => msg('Office'), kinds: ['desk', 'office-chair', 'bookcase'] },
-  { label: () => msg('Bedroom'), kinds: ['bed'] },
-  { label: () => msg('Kitchen'), kinds: ['kitchen-island'] },
-  { label: () => msg('Display and decor'), kinds: ['display-plinth', 'plant', 'artwork'] },
+  { label: () => msg('Bedroom'), kinds: ['bed', 'wardrobe'] },
+  {
+    label: () => msg('Kitchen'),
+    kinds: ['kitchen-counter', 'wall-cabinet', 'fridge', 'cooker', 'kitchen-island'],
+  },
+  { label: () => msg('Bathroom'), kinds: ['toilet', 'vanity', 'bathtub'] },
+  { label: () => msg('Display and decor'), kinds: ['display-plinth', 'plant', 'artwork', 'rug'] },
+  { label: () => msg('Garage'), kinds: ['car'] },
 ];
 
 /**

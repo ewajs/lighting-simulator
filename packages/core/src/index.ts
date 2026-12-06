@@ -88,12 +88,20 @@ export {
 } from './scene-file';
 export type { SceneFile, SceneFileProblem, SceneUpgrade } from './scene-file';
 export { MAX_SIZE_SHARE, MIN_SIZE_SHARE } from './furniture';
-export { FINISHES, FURNITURE_KINDS, FURNITURE_TYPES } from './furniture-kinds';
+export {
+  FINISHES,
+  finishOf,
+  FURNITURE_KINDS,
+  FURNITURE_TYPES,
+  isHexColor,
+} from './furniture-kinds';
 export type { Finish, FurnitureType } from './furniture-kinds';
 export type {
   Aim,
   Catalog,
   FinishName,
+  FinishValue,
+  HexColor,
   FloorPoint,
   Furniture,
   FurnitureFinish,

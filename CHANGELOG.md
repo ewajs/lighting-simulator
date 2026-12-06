@@ -71,6 +71,11 @@ milestones and their PRs, to give the history a shape.
   the texture off, and picking a colour sets the reflectance to its LRV.
   Six more sample textures: ceramic and paving tiles, small wall tiles,
   marble, dark wood and wood panelling (ADR 0092).
+- More furniture (C3): kitchen counter, wall cabinet, fridge, cooker,
+  sideboard, display cabinet, wardrobe, round table, toilet, vanity,
+  bathtub, rug and a car, in Bathroom and Garage groups; any part can take a
+  colour of its own beside the palette, and stainless steel joins it
+  (ADR 0093).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

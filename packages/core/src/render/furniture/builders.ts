@@ -13,6 +13,10 @@ import { plant } from './plant';
 import { sofa } from './sofa';
 import { coffeeTable, desk, kitchenIsland } from './tables';
 import { tvUnit } from './tv-unit';
+import { bathtub, toilet, vanity } from './bathroom';
+import { car, roundTable, rug } from './extras';
+import { cooker, fridge, kitchenCounter, wallCabinet } from './kitchen';
+import { displayCabinet, sideboard, wardrobe } from './storage';
 
 /** The builder for each kind of piece. */
 export const PIECE_BUILDERS: Readonly<Record<FurnitureKind, PieceBuilder>> = {
@@ -30,4 +34,17 @@ export const PIECE_BUILDERS: Readonly<Record<FurnitureKind, PieceBuilder>> = {
   'kitchen-island': kitchenIsland,
   'display-plinth': displayPlinth,
   artwork,
+  'kitchen-counter': kitchenCounter,
+  'wall-cabinet': wallCabinet,
+  fridge,
+  cooker,
+  sideboard,
+  'display-cabinet': displayCabinet,
+  wardrobe,
+  'round-table': roundTable,
+  toilet,
+  vanity,
+  bathtub,
+  rug,
+  car,
 };

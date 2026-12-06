@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addFurniture, constrainFurniture, copyFurniture, updateFurniture } from './furniture';
-import { FURNITURE_KINDS, FURNITURE_TYPES } from './furniture-kinds';
+import { finishOf, FURNITURE_KINDS, FURNITURE_TYPES } from './furniture-kinds';
+import { colorReflectance } from './texture-asset';
 import { resizeRoom } from './room';
 import { catalog, emptyScene, room } from './test-fixtures';
-import type { Furniture, FurnitureKind, Scene } from './types';
+import type { FinishName, Furniture, FurnitureKind, Scene } from './types';
 
 /** A scene with one piece of `kind`, and that piece. */
 function withPiece(kind: FurnitureKind, at?: { x: number; z: number }): [Scene, Furniture] {
@@ -64,8 +65,26 @@ describe('addFurniture', () => {
   });
 
   it('knows every kind', () => {
-    expect(FURNITURE_KINDS).toHaveLength(14);
+    expect(FURNITURE_KINDS).toHaveLength(27);
     for (const kind of FURNITURE_KINDS) expect(() => withPiece(kind)).not.toThrow();
+  });
+});
+
+describe('own colours (ADR 0093)', () => {
+  it('takes a hex colour for a part, reflecting as its luminance, and refuses other names', () => {
+    const [scene] = withPiece('sofa');
+    const red = updateFurniture(scene, 'a', { finish: { main: '#cc3333' } });
+    expect(red.furniture[0]!.finish).toEqual({ main: '#cc3333', accent: 'oak' });
+    expect(finishOf('#cc3333')).toMatchObject({ color: '#cc3333', metalness: 0 });
+    expect(finishOf('#cc3333').reflectance).toBeCloseTo(colorReflectance('#cc3333'), 12);
+    expect(() => updateFurniture(scene, 'a', { finish: { main: 'mauve' as FinishName } })).toThrow(
+      /not in FINISHES nor a hex colour/,
+    );
+  });
+
+  it('puts a wall cabinet higher than a picture', () => {
+    const [scene] = withPiece('wall-cabinet');
+    expect(position(scene).y).toBeCloseTo(1.85, 12);
   });
 });
 

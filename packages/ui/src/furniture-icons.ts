@@ -76,6 +76,65 @@ const FURNITURE_ICONS: Record<FurnitureKind, IconNode> = {
     ['circle', { cx: 9, cy: 10, r: 2 }],
     ['path', { d: 'M3 16l5-4 4 3 3-2 6 4' }],
   ],
+  'kitchen-counter': [
+    ['rect', { x: 2, y: 8, width: 20, height: 2, rx: 1 }],
+    ['rect', { x: 3, y: 10, width: 18, height: 10 }],
+    ['path', { d: 'M9 10v10M15 10v10M7 13h1M13 13h1M19 13h1' }],
+  ],
+  'wall-cabinet': [
+    ['rect', { x: 3, y: 4, width: 18, height: 10, rx: 1 }],
+    ['path', { d: 'M12 4v10M9 12h1M14 12h1M3 20h18' }],
+  ],
+  fridge: [
+    ['rect', { x: 6, y: 2, width: 12, height: 20, rx: 2 }],
+    ['path', { d: 'M6 9h12M9 5v2M9 12v4' }],
+  ],
+  cooker: [
+    ['rect', { x: 4, y: 4, width: 16, height: 17, rx: 1 }],
+    ['circle', { cx: 9, cy: 7, r: 1 }],
+    ['circle', { cx: 15, cy: 7, r: 1 }],
+    ['rect', { x: 7, y: 12, width: 10, height: 6, rx: 1 }],
+  ],
+  sideboard: [
+    ['rect', { x: 2, y: 8, width: 20, height: 9, rx: 1 }],
+    ['path', { d: 'M12 8v9M10 12h1M13 12h1M4 17v3M20 17v3' }],
+  ],
+  'display-cabinet': [
+    ['rect', { x: 5, y: 2, width: 14, height: 20, rx: 1 }],
+    ['path', { d: 'M12 2v17M5 19h14M7 8h3M14 8h3M7 13h3M14 13h3' }],
+  ],
+  wardrobe: [
+    ['rect', { x: 4, y: 2, width: 16, height: 20, rx: 1 }],
+    ['path', { d: 'M12 2v20M10 10v4M14 10v4' }],
+  ],
+  'round-table': [
+    ['ellipse', { cx: 12, cy: 8, rx: 9, ry: 3 }],
+    ['path', { d: 'M12 11v9M8 20h8' }],
+  ],
+  toilet: [
+    ['rect', { x: 5, y: 2, width: 9, height: 7, rx: 1 }],
+    ['path', { d: 'M4 12h14a1 1 0 0 1-1 3l-2 2v3H9v-3l-3-2a3 3 0 0 1-2-3z' }],
+    ['path', { d: 'M8 9v3' }],
+  ],
+  vanity: [
+    ['rect', { x: 3, y: 9, width: 18, height: 2, rx: 1 }],
+    ['rect', { x: 4, y: 11, width: 16, height: 9 }],
+    ['path', { d: 'M12 11v9M12 9V5h3' }],
+  ],
+  bathtub: [
+    ['path', { d: 'M2 12h20v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z' }],
+    ['path', { d: 'M6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2' }],
+  ],
+  rug: [
+    ['rect', { x: 3, y: 6, width: 18, height: 12, rx: 1 }],
+    ['rect', { x: 6, y: 9, width: 12, height: 6 }],
+  ],
+  car: [
+    ['path', { d: 'M3 16v-3l2-5h14l2 5v3z' }],
+    ['path', { d: 'M5 13h14' }],
+    ['circle', { cx: 7, cy: 17, r: 2 }],
+    ['circle', { cx: 17, cy: 17, r: 2 }],
+  ],
 };
 
 /** The line icon for a kind of furniture. */

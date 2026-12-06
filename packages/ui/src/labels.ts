@@ -40,6 +40,19 @@ export const furnitureLabel = (kind: FurnitureKind): string =>
     'kitchen-island': msg('Kitchen island'),
     'display-plinth': msg('Display plinth'),
     artwork: msg('Artwork'),
+    'kitchen-counter': msg('Kitchen counter'),
+    'wall-cabinet': msg('Wall cabinet'),
+    fridge: msg('Fridge'),
+    cooker: msg('Cooker'),
+    sideboard: msg('Sideboard'),
+    'display-cabinet': msg('Display cabinet'),
+    wardrobe: msg('Wardrobe'),
+    'round-table': msg('Round table'),
+    toilet: msg('Toilet'),
+    vanity: msg('Vanity'),
+    bathtub: msg('Bathtub'),
+    rug: msg('Rug'),
+    car: msg('Car'),
   })[kind];
 
 /** Translated name of a furniture finish. */
@@ -57,6 +70,7 @@ export const finishLabel = (finish: FinishName): string =>
     leaf: msg('Green'),
     leafLight: msg('Light green'),
     soil: msg('Soil'),
+    steel: msg('Stainless steel'),
   })[finish];
 
 /** What a piece's main and accent finishes cover, e.g. a sofa's upholstery and legs. */
@@ -76,6 +90,19 @@ export const finishPartLabels = (kind: FurnitureKind): { main: string; accent: s
     'kitchen-island': { main: msg('Cabinet'), accent: msg('Worktop') },
     'display-plinth': { main: msg('Plinth'), accent: msg('Sculpture') },
     artwork: { main: msg('Frame'), accent: msg('Canvas') },
+    'kitchen-counter': { main: msg('Cabinet'), accent: msg('Worktop') },
+    'wall-cabinet': { main: msg('Cabinet'), accent: '' },
+    fridge: { main: msg('Body'), accent: msg('Handles') },
+    cooker: { main: msg('Body'), accent: '' },
+    sideboard: { main: msg('Cabinet'), accent: msg('Legs') },
+    'display-cabinet': { main: msg('Cabinet'), accent: msg('Shelves') },
+    wardrobe: { main: msg('Doors'), accent: msg('Handles') },
+    'round-table': { main: msg('Top'), accent: msg('Base') },
+    toilet: { main: msg('Ceramic'), accent: msg('Seat') },
+    vanity: { main: msg('Cabinet'), accent: msg('Top') },
+    bathtub: { main: msg('Ceramic'), accent: '' },
+    rug: { main: msg('Field'), accent: msg('Border') },
+    car: { main: msg('Paint'), accent: '' },
   })[kind];
 
 /** A display name per piece of furniture: its kind and a number, e.g. "Chair 2". */
