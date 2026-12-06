@@ -7,6 +7,7 @@ import { zoneOpenings } from '../zones';
 import type { FloorPoint, PickTarget, Scene, Surface } from '../types';
 import {
   indirectIlluminance,
+  FILL_SPLIT,
   MIN_FILL_LUX,
   toneMappingExposure,
   viewPose,
@@ -25,6 +26,7 @@ import { RoomMeshes, type RenderMode } from './RoomMeshes';
 import { WallMeshes } from './WallMeshes';
 import { WindowMeshes } from './WindowMeshes';
 import { ZoneMeshes } from './ZoneMeshes';
+import { AmbientOcclusion } from './AmbientOcclusion';
 import { StairMeshes } from './StairMeshes';
 import { DaylightLights } from './DaylightLights';
 import {
@@ -145,8 +147,10 @@ export class Viewport {
   /** The daylight's lights, kept while the room, its windows and the daylight stay. */
   #daylightLighting: { readonly from: Scene; readonly lighting: DaylightLighting } | undefined;
   readonly #textures: SurfaceTextures;
-  // Uniform stand-in for inter-reflections (SPEC §6).
+  // Stand-in for inter-reflections (SPEC §6), more from above than below (ADR 0091).
   readonly #bounce = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);
+  /** Draws each frame with ambient occlusion (ADR 0091), once the renderer has started. */
+  #occlusion: AmbientOcclusion | undefined;
   readonly #pickListeners = new Set<(pick: PickEvent) => void>();
   readonly #measureListeners = new Set<(measurements: readonly Measurement[]) => void>();
   /** What was last reported to measure listeners, to report only changes. */
@@ -231,6 +235,7 @@ export class Viewport {
     renderer.setClearColor(0x000000, 0); // Transparent: the host's background shows through.
     renderer.shadowMap.enabled = true;
     await renderer.init();
+    this.#occlusion = new AmbientOcclusion(renderer, this.#scene, this.#camera);
 
     const canvas = renderer.domElement;
     canvas.style.display = 'block';
@@ -264,9 +269,18 @@ export class Viewport {
       this.#manipulator.updateSizes();
       this.#reportMeasurements();
       if (this.#captures.length > 0) this.#renderCaptures();
-      else renderer.render(this.#scene, this.#camera);
+      else this.#draw();
     });
     this.#started = true;
+  }
+
+  /**
+   * Draws one frame, with ambient occlusion (ADR 0091); without it in the
+   * illuminance view, whose colours are readings.
+   */
+  #draw(): void {
+    if (this.#occlusion && this.#renderMode !== 'illuminance') this.#occlusion.render();
+    else this.#renderer.render(this.#scene, this.#camera);
   }
 
   /** Frame rate, lights, shadows and draw calls right now. Meaningful after init(). */
@@ -347,7 +361,10 @@ export class Viewport {
     this.#renderer.toneMappingExposure = illuminance
       ? 1
       : toneMappingExposure(this.#exposureEv) * daylightExposureScale(daylight.fluxLm, scene.room);
-    this.#bounce.groundColor.set(illuminance ? STUDIO_GROUND : 0xffffff);
+    // More from above than below, so faces turned differently read apart (ADR 0091).
+    this.#bounce.color.setScalar(illuminance ? 1 : 1 + FILL_SPLIT);
+    if (illuminance) this.#bounce.groundColor.set(STUDIO_GROUND);
+    else this.#bounce.groundColor.setScalar(1 - FILL_SPLIT);
     const flux = this.#luminaires.totalFlux() + daylight.fluxLm;
     this.#bounce.intensity = illuminance
       ? STUDIO_INTENSITY
@@ -538,6 +555,7 @@ export class Viewport {
     this.#daylight.dispose();
     this.#models.dispose();
     this.#textures.dispose();
+    this.#occlusion?.dispose();
     this.#manipulator.dispose();
     this.#renderer.domElement.remove();
     void this.#renderer.dispose();
@@ -559,7 +577,7 @@ export class Viewport {
     this.#zones.setOutlinesVisible(false);
     this.#stairs.setOutlinesVisible(false);
     this.#manipulator.group.visible = false;
-    this.#renderer.render(this.#scene, this.#camera);
+    this.#draw();
     for (const { options, resolve, reject } of captures) {
       const copy = document.createElement('canvas');
       copy.width = source.width;
