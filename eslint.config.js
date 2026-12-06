@@ -17,6 +17,8 @@ export default defineConfig(
       '**/.vitepress/cache/**',
       'accuracy/python/**',
       'packages/ui/src/generated/**',
+      // Your own scenes and scripts (gitignored).
+      'local/**',
     ],
   },
   js.configs.recommended,

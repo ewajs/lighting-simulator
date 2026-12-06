@@ -63,6 +63,9 @@ milestones and their PRs, to give the history a shape.
 - The manual's Walls and floor plans page covers doors in the room's walls,
   interior windows, zones and patios, and stairs, and says how long a whole
   house takes to calculate (B10). `local/` is gitignored, for your own scenes.
+- A more realistic picture (C1): ambient occlusion darkens corners, step
+  edges and where things meet the floor, and the fill light comes more from
+  above than below, so a stair's treads and risers read apart (ADR 0091).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

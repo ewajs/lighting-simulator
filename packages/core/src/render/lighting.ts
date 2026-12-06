@@ -16,6 +16,16 @@ export const BASE_EXPOSURE = 0.025;
 export const MIN_FILL_LUX = 1.5;
 
 /**
+ * How much the fill light, the stand-in for bounced light, comes more from
+ * above than from below (ADR 0091): a surface facing up gets 1 + FILL_SPLIT
+ * times its level, one facing down 1 − FILL_SPLIT, one facing sideways the
+ * level itself. In a lit room the floor and furniture tops face the bright
+ * ceiling and walls; the underside of things faces the darker floor. Without
+ * it, every face of a stair is the same shade.
+ */
+export const FILL_SPLIT = 0.4;
+
+/**
  * The product as the renderer should light it: when it has photometry, flux
  * and beam angle come from the IES file, which is the source of truth (ADR 0033).
  */
