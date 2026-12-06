@@ -25,6 +25,7 @@ import type {
   Vec3,
   Wall,
   WallAxis,
+  WallWindow,
   WindowCovering,
   WindowSurface,
 } from './types';
@@ -56,6 +57,16 @@ const UPGRADES: readonly SceneUpgrade[] = [
   // 5 → 6: windows could be open or opaque, and reach the floor as doors
   // (ADR 0087); nothing in a version 5 scene changes.
   (scene) => scene,
+  // 6 → 7: walls gained windows (ADR 0088): a version 6 wall has none.
+  (scene) =>
+    isRecord(scene) && Array.isArray(scene.walls)
+      ? {
+          ...scene,
+          walls: (scene.walls as unknown[]).map((wall) =>
+            isRecord(wall) ? { ...wall, windows: [] } : wall,
+          ),
+        }
+      : scene,
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -219,6 +230,18 @@ function readWall(value: unknown, index: number): Wall {
         offset: number(door.offset, `${path}.offset`),
         width: number(door.width, `${path}.width`),
         height: number(door.height, `${path}.height`),
+      };
+    }),
+    windows: list(wall.windows, `${name}.windows`).map((value, k) => {
+      const path = `${name}.windows[${k}]`;
+      const window = record(value, path);
+      return {
+        offset: number(window.offset, `${path}.offset`),
+        width: number(window.width, `${path}.width`),
+        sill: number(window.sill, `${path}.sill`),
+        height: number(window.height, `${path}.height`),
+        // Checked against the glazings by assertWall.
+        glazing: string(window.glazing, `${path}.glazing`) as WallWindow['glazing'],
       };
     }),
   };

@@ -6,7 +6,7 @@
 import { FINISHES } from '../furniture-kinds';
 import type { Furniture, FurnitureKind, Room, Vec3, Wall } from '../types';
 import { DEG } from '../math';
-import { wallBoxes } from '../doors';
+import { wallBoxes } from '../openings';
 import { wallFaceSurface } from '../finishes';
 
 /**

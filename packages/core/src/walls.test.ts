@@ -28,6 +28,7 @@ const wall = (patch: Partial<Wall> = {}): Wall => ({
   length: 4,
   thickness: 0.1,
   doors: [],
+  windows: [],
   ...patch,
 });
 
@@ -41,6 +42,7 @@ describe('addWall', () => {
       length: 5,
       thickness: WALL_THICKNESS_M,
       doors: [],
+      windows: [],
     });
   });
 
