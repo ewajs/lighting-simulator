@@ -18,6 +18,7 @@ const scene: Scene = {
   windows: [],
   walls: [],
   zones: [],
+  stairs: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 

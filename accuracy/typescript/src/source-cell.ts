@@ -85,6 +85,7 @@ function panelRow(cellM: number | undefined, name: string): string {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     },
     inputs,

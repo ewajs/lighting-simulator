@@ -25,6 +25,7 @@ import { RoomMeshes, type RenderMode } from './RoomMeshes';
 import { WallMeshes } from './WallMeshes';
 import { WindowMeshes } from './WindowMeshes';
 import { ZoneMeshes } from './ZoneMeshes';
+import { StairMeshes } from './StairMeshes';
 import { DaylightLights } from './DaylightLights';
 import {
   daylightExposureScale,
@@ -139,6 +140,7 @@ export class Viewport {
   readonly #windows = new WindowMeshes();
   readonly #walls = new WallMeshes();
   readonly #zones = new ZoneMeshes();
+  readonly #stairs = new StairMeshes();
   readonly #daylight = new DaylightLights();
   /** The daylight's lights, kept while the room, its windows and the daylight stay. */
   #daylightLighting: { readonly from: Scene; readonly lighting: DaylightLighting } | undefined;
@@ -214,6 +216,7 @@ export class Viewport {
       this.#windows.group,
       this.#walls.group,
       this.#zones.group,
+      this.#stairs.group,
       this.#daylight.group,
       manipulator,
       this.#bounce,
@@ -456,6 +459,7 @@ export class Viewport {
     this.#windows.sync(this.#simulator.scene, ids, this.#shading);
     this.#syncWalls();
     this.#zones.sync(this.#simulator.scene, ids);
+    this.#syncStairs();
     this.#manipulator.setHighlighted(ids);
   }
 
@@ -530,6 +534,7 @@ export class Viewport {
     this.#windows.dispose();
     this.#walls.dispose();
     this.#zones.dispose();
+    this.#stairs.dispose();
     this.#daylight.dispose();
     this.#models.dispose();
     this.#textures.dispose();
@@ -552,6 +557,7 @@ export class Viewport {
     this.#windows.setOutlinesVisible(false);
     this.#walls.setOutlinesVisible(false);
     this.#zones.setOutlinesVisible(false);
+    this.#stairs.setOutlinesVisible(false);
     this.#manipulator.group.visible = false;
     this.#renderer.render(this.#scene, this.#camera);
     for (const { options, resolve, reject } of captures) {
@@ -578,6 +584,7 @@ export class Viewport {
     this.#windows.setOutlinesVisible(true);
     this.#walls.setOutlinesVisible(true);
     this.#zones.setOutlinesVisible(true);
+    this.#stairs.setOutlinesVisible(true);
     this.#manipulator.group.visible = true;
   }
 
@@ -596,6 +603,7 @@ export class Viewport {
     this.#windows.sync(scene, this.#highlighted, this.#shading);
     this.#syncWalls();
     this.#zones.sync(scene, this.#highlighted);
+    this.#syncStairs();
     this.#applyLighting(scene);
     // Whatever moved, the sun's shadows follow.
     this.#daylight.requestShadows();
@@ -613,9 +621,17 @@ export class Viewport {
     this.#room.update(scene.room, openings, scene.zones, this.#shading, (key, surface) =>
       this.#textureFor(key, surface),
     );
-    // A texture that arrives may be on the interior walls too.
+    // A texture that arrives may be on the interior walls or stairs too.
     this.#syncWalls();
+    this.#syncStairs();
     this.#reportLoading();
+  }
+
+  /** Brings the stairs up to date, each with its texture as last drawn (ADR 0090). */
+  #syncStairs(): void {
+    this.#stairs.sync(this.#simulator.scene, this.#highlighted, this.#shading, (key, surface) =>
+      this.#textureFor(key, surface),
+    );
   }
 
   /** Brings the interior walls up to date, each part with its texture as last drawn. */
@@ -789,6 +805,7 @@ export class Viewport {
       { kind: 'furniture', hit: raycaster.intersectObject(this.#furniture.group, true)[0] },
       { kind: 'window', hit: raycaster.intersectObjects(shown, true)[0] },
       { kind: 'wall', hit: raycaster.intersectObject(this.#walls.group, true)[0] },
+      { kind: 'stair', hit: raycaster.intersectObject(this.#stairs.group, true)[0] },
     ] as const;
     let nearest: PickTarget | null = null;
     let distance = Infinity;
@@ -802,7 +819,10 @@ export class Viewport {
   /** Where the ray through a screen point first meets furniture or a wall, if it does. */
   #solidHit(clientX: number, clientY: number): THREE.Intersection | undefined {
     const raycaster = this.#raycasterAt(clientX, clientY);
-    return raycaster.intersectObjects([this.#furniture.group, this.#walls.group], true)[0];
+    return raycaster.intersectObjects(
+      [this.#furniture.group, this.#walls.group, this.#stairs.group],
+      true,
+    )[0];
   }
 
   /**
@@ -822,12 +842,13 @@ export class Viewport {
 }
 
 /** The textures a scene's surfaces show: the room's, its walls' own and its interior walls'. */
-function usedTextures({ room, walls, zones }: Scene): string[] {
+function usedTextures({ room, walls, zones, stairs }: Scene): string[] {
   const surfaces = [
     ...Object.values(room.surfaces),
     ...Object.values(room.wallFinishes ?? {}),
     ...walls.flatMap((wall) => Object.values(wall.finishes ?? {})),
     ...zones.flatMap((zone) => [zone.floor, zone.walls].filter((s) => s !== undefined)),
+    ...stairs.flatMap((stair) => (stair.finish ? [stair.finish] : [])),
   ];
   return surfaces.flatMap((surface) => (surface.texture ? [surface.texture] : []));
 }

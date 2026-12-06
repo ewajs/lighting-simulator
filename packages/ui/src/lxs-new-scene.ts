@@ -23,6 +23,7 @@ const EMPTY_SCENE: Scene = {
   windows: [],
   walls: [],
   zones: [],
+  stairs: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 

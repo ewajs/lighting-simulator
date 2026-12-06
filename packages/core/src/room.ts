@@ -4,6 +4,7 @@ import { constrainPosition } from './placement';
 import { fitWallsToRoom } from './walls';
 import { constrainWindow } from './windows';
 import { fitZonesToRoom } from './zones';
+import { constrainStair } from './stairs';
 import type { Catalog, Room, Scene, Surface, SurfaceName } from './types';
 import { assertPositive } from './validate';
 
@@ -40,6 +41,8 @@ export function resizeRoom(scene: Scene, size: Partial<RoomSize>, catalog: Catal
     walls: fitWallsToRoom(scene.walls, scene.room, room),
     // A zone's side against the room's walls stays against them (ADR 0089).
     zones: fitZonesToRoom(scene.zones, scene.room, room),
+    // A stair stays inside the room, and no taller than it.
+    stairs: scene.stairs.map((stair) => constrainStair(stair, room)),
   };
 }
 

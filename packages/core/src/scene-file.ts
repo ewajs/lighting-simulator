@@ -8,6 +8,7 @@ import { assertLuminaire } from './luminaires';
 import { assertRoom } from './room';
 import { assertWall } from './walls';
 import { assertZone } from './zones';
+import { assertStair } from './stairs';
 import { assertWindow } from './windows';
 import { assertDaylight, DEFAULT_DAYLIGHT } from './daylight';
 import type {
@@ -28,6 +29,8 @@ import type {
   WallAxis,
   WallWindow,
   Zone,
+  Stair,
+  StairDirection,
   WindowCovering,
   WindowSurface,
 } from './types';
@@ -71,6 +74,8 @@ const UPGRADES: readonly SceneUpgrade[] = [
       : scene,
   // 7 → 8: scenes gained zones (ADR 0089): a version 7 scene has none.
   (scene) => (isRecord(scene) ? { ...scene, zones: [] } : scene),
+  // 8 → 9: scenes gained stairs (ADR 0090): a version 8 scene has none.
+  (scene) => (isRecord(scene) ? { ...scene, stairs: [] } : scene),
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -157,6 +162,7 @@ export function assertScene(scene: Scene): void {
   scene.windows.forEach(assertWindow);
   scene.walls.forEach(assertWall);
   scene.zones.forEach(assertZone);
+  scene.stairs.forEach(assertStair);
   assertDaylight(scene.daylight);
   const ids = new Set<string>();
   const items = [
@@ -165,6 +171,7 @@ export function assertScene(scene: Scene): void {
     ...scene.windows,
     ...scene.walls,
     ...scene.zones,
+    ...scene.stairs,
   ];
   for (const { id } of items) {
     if (ids.has(id)) throw new RangeError(`Two items share the id "${id}"`);
@@ -191,7 +198,23 @@ function readScene(value: unknown): Scene {
     windows: list(scene.windows, 'windows').map(readWindow),
     walls: list(scene.walls, 'walls').map(readWall),
     zones: list(scene.zones, 'zones').map(readZone),
+    stairs: list(scene.stairs, 'stairs').map(readStair),
     daylight: readDaylight(scene.daylight),
+  };
+}
+
+function readStair(value: unknown, index: number): Stair {
+  const name = `stairs[${index}]`;
+  const stair = record(value, name);
+  return {
+    ...(stair.finish !== undefined && { finish: readSurface(stair.finish, `${name}.finish`) }),
+    id: string(stair.id, `${name}.id`),
+    position: vec3(stair.position, `${name}.position`),
+    // Checked against the four directions by assertStair.
+    direction: string(stair.direction, `${name}.direction`) as StairDirection,
+    width: number(stair.width, `${name}.width`),
+    length: number(stair.length, `${name}.length`),
+    height: number(stair.height, `${name}.height`),
   };
 }
 

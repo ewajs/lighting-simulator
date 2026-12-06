@@ -1,17 +1,24 @@
-import { LONG_PRESS_MS, summarizeScene, type Catalog, type Scene } from '@luxstudio/core';
+import {
+  LONG_PRESS_MS,
+  stairSteps,
+  summarizeScene,
+  type Catalog,
+  type Scene,
+} from '@luxstudio/core';
 import { localized, msg, str } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { EMPTY_DISPLAY_CATALOG, luminaireNames, type DisplayCatalog } from './display-catalog';
 import { formatNumber } from './format';
 import { furnitureIcon } from './furniture-icons';
-import { iconPresetFor, mountIcon, wallIcon, windowIcon, zoneIcon } from './icons';
+import { iconPresetFor, mountIcon, stairIcon, wallIcon, windowIcon, zoneIcon } from './icons';
 import {
   furnitureNames,
   surfaceLabel,
   wallAxisLabel,
   wallNames,
   windowNames,
+  stairNames,
   zoneNames,
 } from './labels';
 import { sharedStyles } from './styles';
@@ -26,7 +33,7 @@ export interface SelectDetail {
 }
 
 /**
- * Scene totals and the lists of luminaires, furniture, windows, walls and zones. Rows report clicks;
+ * Scene totals and the lists of luminaires, furniture, windows, walls, zones and stairs. Rows report clicks;
  * the selection itself is owned by the host (ADR 0019).
  *
  * @fires lxs-select - `detail: SelectDetail`
@@ -128,6 +135,8 @@ export class LxsScenePanel extends LitElement {
     const windows = scene?.windows.length ?? 0;
     const walls = scene?.walls.length ?? 0;
     const zones = scene?.zones.length ?? 0;
+    const stairs = scene?.stairs.length ?? 0;
+    const others = pieces + windows + walls + zones + stairs;
     return html`
       <div class="panel-header" part="header">
         <h2>${msg('Scene')}</h2>
@@ -136,11 +145,12 @@ export class LxsScenePanel extends LitElement {
       ${scene && this.products ? this.#stats(scene, this.products) : ''}
       <div class="list">
         ${
-          scene && count + pieces + windows + walls + zones > 0
-            ? html`${count > 0 ? this.#luminaireRows(scene, pieces + windows + walls + zones > 0) : ''}
+          scene && count + others > 0
+            ? html`${count > 0 ? this.#luminaireRows(scene, others > 0) : ''}
               ${pieces > 0 ? this.#furnitureRows(scene) : ''}
               ${windows > 0 ? this.#windowRows(scene) : ''}
-              ${walls > 0 ? this.#wallRows(scene) : ''} ${zones > 0 ? this.#zoneRows(scene) : ''}`
+              ${walls > 0 ? this.#wallRows(scene) : ''} ${zones > 0 ? this.#zoneRows(scene) : ''}
+              ${stairs > 0 ? this.#stairRows(scene) : ''}`
             : this.#empty()
         }
       </div>
@@ -227,6 +237,23 @@ export class LxsScenePanel extends LitElement {
           const size = `${formatNumber(zone.width, 2)} × ${formatNumber(zone.depth, 2)} m`;
           return this.#row(zone.id, zoneIcon(zone.open), names.get(zone.id), size, '');
         })}
+      </div>`;
+  }
+
+  /** The stairs (ADR 0090), each with its steps. */
+  #stairRows(scene: Scene) {
+    const names = stairNames(scene);
+    return html`<div class="group-label" aria-hidden="true">${msg('Stairs')}</div>
+      <div role="listbox" aria-multiselectable="true" aria-label=${msg('Stairs')}>
+        ${scene.stairs.map((stair) =>
+          this.#row(
+            stair.id,
+            stairIcon(),
+            names.get(stair.id),
+            msg(str`${stairSteps(stair)} steps`),
+            '',
+          ),
+        )}
       </div>`;
   }
 

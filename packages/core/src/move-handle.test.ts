@@ -54,6 +54,7 @@ describe('groupAxes', () => {
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       },
     });

@@ -127,6 +127,8 @@ export type {
   WallAxis,
   WallWindow,
   Zone,
+  Stair,
+  StairDirection,
   WallFace,
   WindowCovering,
   WindowSurface,
@@ -178,6 +180,25 @@ export {
   zoneRoomWalls,
 } from './zones';
 export type { ZonePatch, ZoneUpdate } from './zones';
+export {
+  addStair,
+  constrainStair,
+  copyStair,
+  MIN_STAIR_HEIGHT_M,
+  MIN_STAIR_LENGTH_M,
+  MIN_STAIR_WIDTH_M,
+  RISER_M,
+  STAIR_DIRECTIONS,
+  STAIR_FINISH,
+  STAIR_WIDTH_M,
+  stairBoxes,
+  stairFinish,
+  stairFootprint,
+  stairSteps,
+  TREAD_M,
+  updateStair,
+} from './stairs';
+export type { StairPatch, StairUpdate } from './stairs';
 export {
   addWindow,
   assertWindow,

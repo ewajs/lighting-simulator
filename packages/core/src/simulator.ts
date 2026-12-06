@@ -22,6 +22,7 @@ import {
 import { DEFAULT_ROOM, resizeRoom, setSurface, type RoomSize } from './room';
 import { setRoomWallFinish, setWallFaceFinish } from './finishes';
 import { addZone, updateZone, type ZonePatch, type ZoneUpdate } from './zones';
+import { addStair, updateStair, type StairPatch, type StairUpdate } from './stairs';
 import { assertScene } from './scene-file';
 import { duplicateItems, removeItems } from './scene-items';
 import type {
@@ -120,6 +121,7 @@ export class Simulator {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     assertScene(initial);
@@ -429,7 +431,27 @@ export class Simulator {
   }
 
   /**
-   * Removes these luminaires, pieces of furniture, windows, walls and zones, as one
+   * Adds a straight stair (ADR 0090) centred on the floor point `at`, or the
+   * room centre, and returns its id: rising towards +x to the ceiling unless
+   * `fields` say otherwise.
+   */
+  addStair(fields: StairPatch & { readonly at?: FloorPoint } = {}, options?: EditOptions): string {
+    const id = crypto.randomUUID();
+    this.#commit(addStair(this.#scene, id, fields), options, 'Add stair', { id, ...fields });
+    return id;
+  }
+
+  /**
+   * Changes a stair's place, direction, size or finish (`null` sets the
+   * finish back to the default). The result is kept inside the room. Throws
+   * for an unknown id or an invalid value.
+   */
+  updateStair(id: string, patch: StairUpdate, options?: EditOptions): void {
+    this.#commit(updateStair(this.#scene, id, patch), options, 'Update stair', { id, ...patch });
+  }
+
+  /**
+   * Removes these items, of whatever kind, as one
    * undo step. An empty list changes nothing. Throws for an unknown id.
    */
   remove(ids: readonly string[]): void {

@@ -55,6 +55,11 @@ milestones and their PRs, to give the history a shape.
   their own inspector (name, size, place, fit between the walls) and listed
   in the Scene panel. The room's faces are now drawn as rectangles, so
   openings can reach their edges. Scene files are now version 8 (ADR 0089).
+- Stairs (B9): straight flights, solid underneath, from the Building
+  section, picked and dragged over the floor, turned to rise each way, and
+  sized in their own inspector, which shows the steps the height and run
+  make. Their steps cast shadows in the picture and in the calculation, and
+  can be finished like a floor. Scene files are now version 9 (ADR 0090).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

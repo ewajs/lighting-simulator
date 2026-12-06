@@ -272,24 +272,49 @@ export interface Zone {
   readonly walls?: Surface;
 }
 
-/** The kinds of things placed in a room. */
-export type ItemKind = 'luminaire' | 'furniture' | 'window' | 'wall' | 'zone';
+/** Which way a stair rises: towards +x or −x, or towards +z (the front) or −z (the back). */
+export type StairDirection = 'x+' | 'x-' | 'z+' | 'z-';
 
-/** A luminaire, a piece of furniture, a window, a wall or a zone, with its kind, e.g. as found by `findItem`. */
+/**
+ * A straight stair (ADR 0090): a flight of equal steps, solid underneath,
+ * rising from the floor towards `direction`. Its steps are as many as keep
+ * each riser comfortable (`stairSteps`).
+ */
+export interface Stair {
+  readonly id: string;
+  /** The centre of its footprint, on the floor, so y = 0. */
+  readonly position: Vec3;
+  readonly direction: StairDirection;
+  /** Across its run, in m. */
+  readonly width: number;
+  /** Its run, from the first step's front to the last step's back, in m. */
+  readonly length: number;
+  /** From the floor to the top step's tread, in m. */
+  readonly height: number;
+  /** Its finish. Not set, a light concrete or stone (`STAIR_FINISH`). */
+  readonly finish?: Surface;
+}
+
+/** The kinds of things placed in a room. */
+export type ItemKind = 'luminaire' | 'furniture' | 'window' | 'wall' | 'zone' | 'stair';
+
+/** A scene item with its kind, e.g. as found by `findItem`. */
 export type SceneItem =
   | { readonly kind: 'luminaire'; readonly item: Luminaire }
   | { readonly kind: 'furniture'; readonly item: Furniture }
   | { readonly kind: 'window'; readonly item: RoomWindow }
   | { readonly kind: 'wall'; readonly item: Wall }
-  | { readonly kind: 'zone'; readonly item: Zone };
+  | { readonly kind: 'zone'; readonly item: Zone }
+  | { readonly kind: 'stair'; readonly item: Stair };
 
-/** A luminaire, a piece of furniture, a window, a wall or a zone by id, e.g. as picked in the viewport. */
+/** A scene item by kind and id, e.g. as picked in the viewport. */
 export type PickTarget =
   | { readonly kind: 'luminaire'; readonly id: string }
   | { readonly kind: 'furniture'; readonly id: string }
   | { readonly kind: 'window'; readonly id: string }
   | { readonly kind: 'wall'; readonly id: string }
-  | { readonly kind: 'zone'; readonly id: string };
+  | { readonly kind: 'zone'; readonly id: string }
+  | { readonly kind: 'stair'; readonly id: string };
 
 /**
  * The sky outside: overcast, or clear with the sun. Night is a time, not a
@@ -328,6 +353,8 @@ export interface Scene {
   readonly walls: readonly Wall[];
   /** Zones of the floor plan (ADR 0089), later ones over earlier ones where they overlap. */
   readonly zones: readonly Zone[];
+  /** Stairs (ADR 0090). */
+  readonly stairs: readonly Stair[];
   readonly daylight: Daylight;
 }
 

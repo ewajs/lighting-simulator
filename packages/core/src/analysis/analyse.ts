@@ -9,7 +9,7 @@ import { DEFAULT_CALCULATION_OPTIONS, type CalculationOptions } from './options'
 import { zoneCuts } from '../zones';
 import { bounceGeometryKey, type AnalysisCache } from './cache';
 import { directIlluminance } from './direct';
-import { coveredByFurniture, furnitureBlockers, wallBlockers } from './occlusion';
+import { coveredByFurniture, furnitureBlockers, stairBlockers, wallBlockers } from './occlusion';
 import { indirectFromViews, pointViews } from './radiosity';
 import { sceneLight, type SceneLight } from './scene-light';
 import { boxVisibility } from './visibility';
@@ -86,7 +86,11 @@ export function analyseSceneLight(
   const { patches, blockers } = light.indirect;
   const key = bounceGeometryKey(scene.room, blockers, options.patchSizeM, zoneCuts(scene.zones));
   // Whatever the options count, a point inside a piece or a wall is covered by it.
-  const solids = [...wallBlockers(scene.walls, scene.room), ...furnitureBlockers(scene.furniture)];
+  const solids = [
+    ...wallBlockers(scene.walls, scene.room),
+    ...stairBlockers(scene.stairs),
+    ...furnitureBlockers(scene.furniture),
+  ];
   const surfaces = grids.map((grid): SurfaceResult => {
     const directLx = grid.points.map((point) =>
       directIlluminance(point, grid.normal, light.direct.sources, light.direct.blockers),
