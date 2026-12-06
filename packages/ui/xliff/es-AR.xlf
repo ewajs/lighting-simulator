@@ -1460,6 +1460,14 @@
   <source>Up to the ceiling, steps of about 17 cm</source>
   <target>Hasta el techo, escalones de unos 17 cm</target>
 </trans-unit>
+<trans-unit id="s509d1a616c28610b">
+  <source>Original colours</source>
+  <target>Colores originales</target>
+</trans-unit>
+<trans-unit id="s142c230dab54c7b3">
+  <source>Paint</source>
+  <target>Pintura</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

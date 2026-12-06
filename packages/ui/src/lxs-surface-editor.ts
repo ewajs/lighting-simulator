@@ -1,4 +1,4 @@
-import type { Surface } from '@luxstudio/core';
+import { colorReflectance, type Surface } from '@luxstudio/core';
 import { localized, msg, str } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
@@ -19,8 +19,9 @@ export interface SurfaceChangeDetail {
 }
 
 /**
- * Edits how a surface is finished: its colour or texture, its reflectance,
- * a colour preset, or one of the host's materials (ADR 0050). The room's
+ * Edits how a surface is finished: a material (paint, or one of the host's
+ * textures, ADR 0050), a colour for it, and its reflectance, which follows
+ * the colour (ADR 0092). The room's
  * floor, walls and ceiling use it, and each wall finished on its own
  * (ADR 0086). Pure UI: it reports each change for the host to apply.
  *
@@ -53,12 +54,6 @@ export class LxsSurfaceEditor extends LitElement {
         border: 1px solid var(--lxs-line-strong);
         border-radius: var(--lxs-r-md);
         cursor: pointer;
-      }
-      .swatch img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
       }
       .swatch input {
         width: 150%;
@@ -128,15 +123,13 @@ export class LxsSurfaceEditor extends LitElement {
     if (!surface) return '';
     const materials = this.materials;
     const current = materials.find((m) => m.textureId === surface.texture);
+    // A textured surface's colour is its tint, or its photo's own.
+    const shown = surface.texture
+      ? (surface.tint ?? current?.color ?? surface.color)
+      : surface.color;
     return html`
       <div class="finish">
-        ${
-          surface.texture
-            ? html`<span class="swatch" title=${current?.name ?? ''}>
-                ${current?.thumbnailUrl ? html`<img src=${current.thumbnailUrl} alt="" />` : ''}
-              </span>`
-            : this.#colorPicker(surface.color)
-        }
+        ${this.#colorPicker(shown)}
         <lxs-slider-field
           label=${msg('Reflectance ρ')}
           .value=${surface.reflectance}
@@ -146,7 +139,8 @@ export class LxsSurfaceEditor extends LitElement {
             this.#change({ reflectance: detail.value }, detail.mergeKey)}
         ></lxs-slider-field>
       </div>
-      ${materials.length > 0 ? html`<span class="chips-label">${msg('Colour')}</span>` : ''}
+      ${materials.length > 0 ? this.#materials(materials, surface.texture) : ''}
+      <span class="chips-label">${msg('Colour')}</span>
       <div class="chips">
         ${surfacePresets().map(
           (preset) =>
@@ -154,25 +148,52 @@ export class LxsSurfaceEditor extends LitElement {
               class="chip"
               type="button"
               title="ρ ${formatNumber(preset.reflectance * 100)}%"
-              @click=${() =>
-                this.#change({
-                  color: preset.color,
-                  reflectance: preset.reflectance,
-                  texture: undefined,
-                })}
+              @click=${() => this.#recolor(preset.color, preset.reflectance)}
             >
               <span class="dot" style="background: ${preset.color}"></span>${preset.name}
             </button>`,
         )}
+        ${
+          surface.tint
+            ? html`<button
+                class="chip"
+                type="button"
+                @click=${() =>
+                  this.#change({
+                    tint: undefined,
+                    reflectance: current?.reflectance ?? surface.reflectance,
+                  })}
+              >
+                ${msg('Original colours')}
+              </button>`
+            : ''
+        }
       </div>
-      ${materials.length > 0 ? this.#materials(materials, surface.texture) : ''}
     `;
   }
 
-  /** The materials offered; picking one sets its texture and typical reflectance. */
+  /**
+   * Gives the surface a colour (ADR 0092): a plain one its colour, a textured
+   * one its tint. The reflectance follows, unless given.
+   */
+  #recolor(color: string, reflectance = colorReflectance(color), mergeKey?: string): void {
+    const patch = this.surface?.texture ? { tint: color } : { color };
+    this.#change({ ...patch, reflectance }, mergeKey);
+  }
+
+  /** Paint, then the host's materials; picking one sets its texture and typical reflectance, in its own colours. */
   #materials(materials: readonly SurfaceMaterial[], texture?: string) {
     return html`<span class="chips-label">${msg('Material')}</span>
       <div class="chips">
+        <button
+          class="chip"
+          type="button"
+          aria-pressed=${!texture}
+          @click=${() => this.#change({ texture: undefined, tint: undefined })}
+        >
+          <span class="dot" style="background: ${this.surface?.color ?? '#ffffff'}"></span
+          >${msg('Paint')}
+        </button>
         ${materials.map(
           (material) =>
             html`<button
@@ -181,7 +202,11 @@ export class LxsSurfaceEditor extends LitElement {
               aria-pressed=${material.textureId === texture}
               title="ρ ${formatNumber(material.reflectance * 100)}%"
               @click=${() =>
-                this.#change({ texture: material.textureId, reflectance: material.reflectance })}
+                this.#change({
+                  texture: material.textureId,
+                  reflectance: material.reflectance,
+                  tint: undefined,
+                })}
             >
               ${
                 material.thumbnailUrl
@@ -193,7 +218,10 @@ export class LxsSurfaceEditor extends LitElement {
       </div>`;
   }
 
-  /** The surface's colour, editable while it has no texture. */
+  /**
+   * The surface's colour, always editable: a plain surface's, or a textured
+   * one's tint. Its reflectance follows (ADR 0092).
+   */
   #colorPicker(color: string) {
     return html`<span class="swatch">
       <input
@@ -202,7 +230,7 @@ export class LxsSurfaceEditor extends LitElement {
         aria-label=${msg(str`${this.label} colour`)}
         @input=${(event: Event) => {
           this.#colorKey ??= newMergeKey();
-          this.#change({ color: (event.target as HTMLInputElement).value }, this.#colorKey);
+          this.#recolor((event.target as HTMLInputElement).value, undefined, this.#colorKey);
         }}
         @change=${() => (this.#colorKey = undefined)}
       />

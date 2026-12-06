@@ -1,6 +1,6 @@
 import { expect, ready, test, type Page } from './fixtures';
 
-// Room surfaces: colours and the host's materials (ADR 0050). The demo's
+// Room surfaces: colours and the host's materials (ADR 0050), recoloured (ADR 0092). The demo's
 // starter floor is oak planks; the other materials come from its sample list.
 
 async function openDemo(page: Page): Promise<void> {
@@ -30,8 +30,8 @@ test(
       'aria-pressed',
       'true',
     );
-    // The colour gives way to the material's swatch; ρ is brick's 25%.
-    await expect(walls.locator('input[type=color]')).toHaveCount(0);
+    // ρ is brick's 25%; the colour picker stays, to recolour it (ADR 0092).
+    await expect(walls.locator('input[type=color]')).toHaveCount(1);
     await expect(walls.getByText('25%')).toBeVisible();
     await expect(page.locator('lxs-viewport')).toHaveScreenshot('brick-walls.png');
     // Clay shows light only: plain grey, no textures.
@@ -40,13 +40,20 @@ test(
     await page.keyboard.press('1');
 
     await page.keyboard.press('ControlOrMeta+z');
-    await expect(walls.locator('input[type=color]')).toHaveCount(1);
     await expect(walls.getByText('80%')).toBeVisible();
 
-    // A colour preset takes the material off again.
+    // A colour preset recolours the brick, at the preset's reflectance; the brick stays.
     await walls.getByRole('button', { name: 'Ladrillo visto' }).click();
     await walls.getByRole('button', { name: 'Gris cálido' }).click();
-    await expect(walls.locator('input[type=color]')).toHaveCount(1);
+    await expect(walls.getByRole('button', { name: 'Ladrillo visto' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('brick-walls-tinted.png');
+    // Its own colours back; then Paint takes the material off.
+    await walls.getByRole('button', { name: 'Colores originales' }).click();
+    await expect(walls.getByText('25%')).toBeVisible();
+    await walls.getByRole('button', { name: 'Pintura', exact: true }).click();
     await expect(walls.getByRole('button', { name: 'Ladrillo visto' })).toHaveAttribute(
       'aria-pressed',
       'false',

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { brightnessScale, isImage, meanLuminance, TEXTURE_ASSET } from './texture-asset';
+import {
+  brightnessScale,
+  colorReflectance,
+  hexToLinear,
+  isImage,
+  meanColor,
+  meanLuminance,
+  TEXTURE_ASSET,
+  tintScale,
+} from './texture-asset';
 
 const bytes = (...values: number[]) => new Uint8Array(values).buffer;
 const jpeg = () => bytes(0xff, 0xd8, 0xff, 0xe0, 0, 0);
@@ -44,5 +53,38 @@ describe('brightnessScale', () => {
     // A photo averaging 0.22 shown as oak at ρ = 0.3.
     expect(0.22 * brightnessScale(0.3, 0.22)).toBeCloseTo(0.3);
     expect(brightnessScale(0.5, 0)).toBe(1);
+  });
+});
+
+describe('colour and reflectance (ADR 0092)', () => {
+  it('takes a colour’s reflectance as its luminance, as paint makers give LRV', () => {
+    expect(colorReflectance('#ffffff')).toBe(0.95);
+    expect(colorReflectance('#000000')).toBe(0);
+    // sRGB 50% grey is about 21% linear.
+    expect(colorReflectance('#808080')).toBeCloseTo(0.2159, 4);
+    // Pure green carries most of the luminance: 0.7152.
+    expect(colorReflectance('#00ff00')).toBeCloseTo(0.7152, 4);
+  });
+
+  it('averages a photo’s linear colour', () => {
+    // Two pixels: white and black.
+    expect(meanColor([255, 255, 255, 255, 0, 0, 0, 255])).toEqual({ r: 0.5, g: 0.5, b: 0.5 });
+  });
+
+  it('recolours a photo so its average is the tint, at the reflectance', () => {
+    const photo = { r: 0.4, g: 0.2, b: 0.1 };
+    const tint = '#3366cc';
+    const target = hexToLinear(tint);
+    const y = 0.2126 * target.r + 0.7152 * target.g + 0.0722 * target.b;
+    const scale = tintScale(tint, 0.3, photo);
+    // The photo's average, scaled, is the tint's colour at luminance 0.3.
+    expect(photo.r * scale.r).toBeCloseTo((target.r * 0.3) / y, 12);
+    expect(photo.b * scale.b).toBeCloseTo((target.b * 0.3) / y, 12);
+    const average = {
+      r: photo.r * scale.r,
+      g: photo.g * scale.g,
+      b: photo.b * scale.b,
+    };
+    expect(0.2126 * average.r + 0.7152 * average.g + 0.0722 * average.b).toBeCloseTo(0.3, 12);
   });
 });

@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu';
 import { wallBoxes } from '../openings';
 import { wallFaceSurface } from '../finishes';
-import { brightnessScale } from '../texture-asset';
 import type { Room, Scene, Surface, Wall, WallFace } from '../types';
 import { wallBounds } from '../walls';
 import { selectionOutline, tagItem } from './overlay';
-import { CLAY_COLOR, type RenderMode } from './RoomMeshes';
+import type { RenderMode } from './RoomMeshes';
 import { GLASS_LOOK, pane } from './WindowMeshes';
 import type { PreparedTexture } from './SurfaceTextures';
+import { finishMaterial } from './surface-material';
 
 /** Gap between a highlighted wall and its outline, in m. */
 const HIGHLIGHT_MARGIN = 0.02;
@@ -84,7 +84,8 @@ export class WallMeshes {
         item = undefined;
       }
       item ??= this.#build(wall, scene.room, shape, textures, mode);
-      for (const part of PARTS) finish(item.materials[part], surfaces[part], mode, textures[part]);
+      for (const part of PARTS)
+        finishMaterial(item.materials[part], surfaces[part], mode, textures[part]);
       item.root.position.set(wall.position.x, 0, wall.position.z);
       this.#outline(item, highlighted.includes(wall.id));
     }
@@ -205,23 +206,6 @@ function partSurfaces(room: Room, wall: Wall): Record<Part, Surface> {
     after: wallFaceSurface(room, wall, 'after'),
     rest: room.surfaces.walls,
   };
-}
-
-/** A part's colour, or its texture scaled to its reflectance (ADR 0050); grey in clay. */
-function finish(
-  material: THREE.MeshStandardMaterial,
-  { color, reflectance }: Surface,
-  mode: RenderMode,
-  texture: PreparedTexture | undefined,
-): void {
-  const map = mode === 'clay' ? null : (texture?.texture ?? null);
-  // A map added or removed changes the shader.
-  if (material.map !== map) material.needsUpdate = true;
-  material.map = map;
-  if (mode === 'clay') material.color.set(CLAY_COLOR);
-  else if (texture && map)
-    material.color.setScalar(brightnessScale(reflectance, texture.meanLuminance));
-  else material.color.set(color);
 }
 
 /**

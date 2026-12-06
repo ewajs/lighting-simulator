@@ -30,6 +30,12 @@ export interface Surface {
    * `color`, scaled so its average brightness equals `reflectance` (ADR 0050).
    */
   readonly texture?: string;
+  /**
+   * With a texture, the colour it's recoloured to (ADR 0092): its pattern
+   * stays, its average becomes this colour, at `reflectance`. Not set, the
+   * photo's own colours.
+   */
+  readonly tint?: string;
 }
 
 /** The room surfaces that can be finished independently. */

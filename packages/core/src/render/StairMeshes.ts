@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { stairBoxes, stairFinish } from '../stairs';
-import { brightnessScale } from '../texture-asset';
 import type { Scene, Stair, Surface } from '../types';
 import { selectionOutline, tagItem } from './overlay';
-import { CLAY_COLOR, type RenderMode } from './RoomMeshes';
+import type { RenderMode } from './RoomMeshes';
 import type { PreparedTexture } from './SurfaceTextures';
+import { finishMaterial } from './surface-material';
 
 /** Gap between a highlighted stair and its outline, in m. */
 const HIGHLIGHT_MARGIN = 0.02;
@@ -61,7 +61,7 @@ export class StairMeshes {
         item = undefined;
       }
       item ??= this.#build(stair, shape, texture);
-      finish(item.material, surface, mode, texture);
+      finishMaterial(item.material, surface, mode, texture);
       this.#outline(item, highlighted.includes(stair.id));
     }
     for (const id of [...this.#items.keys()]) if (!present.has(id)) this.#remove(id);
@@ -121,22 +121,6 @@ export class StairMeshes {
     item.material.dispose();
     this.#items.delete(id);
   }
-}
-
-/** A stair's colour, or its texture scaled to its reflectance (ADR 0050); grey in clay. */
-function finish(
-  material: THREE.MeshStandardMaterial,
-  { color, reflectance }: Surface,
-  mode: RenderMode,
-  texture: PreparedTexture | undefined,
-): void {
-  const map = mode === 'clay' ? null : (texture?.texture ?? null);
-  if (material.map !== map) material.needsUpdate = true;
-  material.map = map;
-  if (mode === 'clay') material.color.set(CLAY_COLOR);
-  else if (texture && map)
-    material.color.setScalar(brightnessScale(reflectance, texture.meanLuminance));
-  else material.color.set(color);
 }
 
 /**

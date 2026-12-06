@@ -2,7 +2,8 @@ export { Simulator } from './simulator';
 export type { EditOptions, SceneListener, SimulatorOptions, WallEditOptions } from './simulator';
 export type { PhotometryListener } from './photometry/asset';
 export type { ModelListener } from './model-asset';
-export type { TextureListener } from './texture-asset';
+export type { LinearRgb, TextureListener } from './texture-asset';
+export { colorReflectance, MAX_COLOR_REFLECTANCE } from './texture-asset';
 export { Viewport } from './render/Viewport';
 export { LONG_PRESS_MS } from './render/PointerGestures';
 export type {
