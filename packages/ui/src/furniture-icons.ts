@@ -135,6 +135,10 @@ const FURNITURE_ICONS: Record<FurnitureKind, IconNode> = {
     ['circle', { cx: 7, cy: 17, r: 2 }],
     ['circle', { cx: 17, cy: 17, r: 2 }],
   ],
+  model: [
+    ['path', { d: 'M21 8 12 3 3 8v8l9 5 9-5z' }],
+    ['path', { d: 'M3 8l9 5 9-5M12 13v8' }],
+  ],
 };
 
 /** The line icon for a kind of furniture. */

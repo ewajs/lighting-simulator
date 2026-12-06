@@ -19,8 +19,16 @@ interface Item {
   readonly root: THREE.Group;
   /** The piece's extent around its own origin, unturned: what the outline follows. */
   readonly bounds: THREE.Box3;
+  /** For a model piece, the parsed model it was drawn from: its geometry and materials are the model's, shared. */
+  readonly model: THREE.Object3D | undefined;
   outline?: THREE.Box3Helper;
 }
+
+/**
+ * A model piece's parsed model (ADR 0094), once it's ready: undefined while
+ * it loads, or if it can't be used, when the piece is drawn as a box.
+ */
+export type FurnitureModelLookup = (piece: Furniture) => THREE.Object3D | undefined;
 
 /**
  * Keeps one built piece per furniture item in sync with the scene (ADR 0047).
@@ -36,16 +44,22 @@ export class FurnitureMeshes {
     double: clayMaterial(THREE.DoubleSide),
   };
 
-  sync(scene: Scene, highlighted: readonly string[], mode: RenderMode): void {
+  sync(
+    scene: Scene,
+    highlighted: readonly string[],
+    mode: RenderMode,
+    modelOf: FurnitureModelLookup = () => undefined,
+  ): void {
     const present = new Set<string>();
     for (const piece of scene.furniture) {
       present.add(piece.id);
+      const model = piece.kind === 'model' ? modelOf(piece) : undefined;
       let item = this.#items.get(piece.id);
-      if (item && !sameBuild(item, piece, mode)) {
+      if (item && (!sameBuild(item, piece, mode) || item.model !== model)) {
         this.#remove(piece.id);
         item = undefined;
       }
-      item ??= this.#build(piece, mode);
+      item ??= this.#build(piece, mode, model);
       item.piece = piece;
       const { x, y, z } = piece.position;
       item.root.position.set(x, y, z);
@@ -66,22 +80,23 @@ export class FurnitureMeshes {
     this.#clay.double.dispose();
   }
 
-  #build(piece: Furniture, mode: RenderMode): Item {
+  #build(piece: Furniture, mode: RenderMode, model: THREE.Object3D | undefined): Item {
     const finishes = { main: finishOf(piece.finish.main), accent: finishOf(piece.finish.accent) };
-    const root = PIECE_BUILDERS[piece.kind](piece.size, finishes);
-    if (mode === 'clay') this.#toClay(root);
+    const root = model ? fitted(model, piece) : PIECE_BUILDERS[piece.kind](piece.size, finishes);
+    // A model's materials are shared with it: swapped for clay, not freed.
+    if (mode === 'clay') this.#toClay(root, !model);
     tagItem(root, piece.id);
     // Measured before it is placed, so the outline can turn with it.
     root.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(root, true);
-    const item: Item = { piece, mode, root, bounds };
+    const item: Item = { piece, mode, root, bounds, model };
     this.group.add(root);
     this.#items.set(piece.id, item);
     return item;
   }
 
-  /** Swaps every part's material for the shared clay one, freeing the originals. */
-  #toClay(root: THREE.Object3D): void {
+  /** Swaps every part's material for the shared clay one, freeing the originals if they're the piece's own. */
+  #toClay(root: THREE.Object3D, own = true): void {
     const originals = new Set<THREE.Material>();
     root.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -89,7 +104,7 @@ export class FurnitureMeshes {
       originals.add(material);
       object.material = material.side === THREE.DoubleSide ? this.#clay.double : this.#clay.single;
     });
-    originals.forEach((material) => material.dispose());
+    if (own) originals.forEach((material) => material.dispose());
   }
 
   #outline(item: Item, on: boolean): void {
@@ -115,8 +130,10 @@ export class FurnitureMeshes {
     if (!item) return;
     this.#removeOutline(item);
     this.group.remove(item.root);
-    // Clay materials are shared and outlive the piece.
-    if (item.mode === 'clay') {
+    // A model's geometry and materials are the model's; clay materials are shared too.
+    if (item.model) {
+      // Nothing of its own to free.
+    } else if (item.mode === 'clay') {
       item.root.traverse((object) => {
         if (object instanceof THREE.Mesh) (object.geometry as THREE.BufferGeometry).dispose();
       });
@@ -137,10 +154,40 @@ function sameBuild(item: Item, piece: Furniture, mode: RenderMode): boolean {
     built.size.depth === piece.size.depth &&
     built.size.height === piece.size.height &&
     built.finish.main === piece.finish.main &&
-    built.finish.accent === piece.finish.accent
+    built.finish.accent === piece.finish.accent &&
+    built.modelId === piece.modelId
   );
 }
 
 function clayMaterial(side: THREE.Side): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color: CLAY_COLOR, roughness: CLAY_ROUGHNESS, side });
+}
+
+/**
+ * A copy of a parsed model fitted into a piece's box (ADR 0094): scaled along
+ * each axis to its width, height and depth, centred on its footprint and
+ * standing on the floor. The copy shares the model's geometry and materials.
+ */
+function fitted(model: THREE.Object3D, piece: Furniture): THREE.Group {
+  const copy = model.clone(true);
+  const box = new THREE.Box3().setFromObject(copy, true);
+  const natural = box.getSize(new THREE.Vector3());
+  const { width, depth, height } = piece.size;
+  const scale = new THREE.Vector3(
+    natural.x > 0 ? width / natural.x : 1,
+    natural.y > 0 ? height / natural.y : 1,
+    natural.z > 0 ? depth / natural.z : 1,
+  );
+  copy.scale.multiply(scale);
+  const centre = box.getCenter(new THREE.Vector3());
+  copy.position.set(-centre.x * scale.x, -box.min.y * scale.y, -centre.z * scale.z);
+  copy.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+    }
+  });
+  const root = new THREE.Group();
+  root.add(copy);
+  return root;
 }

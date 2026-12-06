@@ -37,8 +37,13 @@ const FIT_EPSILON = 1e-9;
 const within = (value: number, half: number, limit: number) =>
   half >= limit ? 0 : clamp(value, -limit + half, limit - half);
 
+/** A model piece's smallest side, in m (ADR 0094). */
+export const MIN_MODEL_SIDE_M = 0.05;
+/** A model piece's largest side, in m: as large as a model may be (MAX_MODEL_SIZE_M). */
+export const MAX_MODEL_SIDE_M = 6;
+
 /** The furniture fields a host may change. Size and finish can change in part. */
-export type FurniturePatch = Partial<Pick<Furniture, 'position' | 'rotationDeg'>> & {
+export type FurniturePatch = Partial<Pick<Furniture, 'position' | 'rotationDeg' | 'modelId'>> & {
   readonly size?: Partial<FurnitureSize>;
   readonly finish?: Partial<FurnitureFinish>;
 };
@@ -172,7 +177,7 @@ export function copyFurniture(source: Furniture, id: string, room: Room): Furnit
  */
 export function constrainFurniture(piece: Furniture, room: Room): Furniture {
   const type = FURNITURE_TYPES[piece.kind];
-  const size = constrainSize(piece.size, type.size);
+  const size = constrainSize(piece.size, type.size, piece.kind);
   if (type.onWall) return { ...piece, size, ...onNearestWall(piece.position, size, room) };
   const rotationDeg = wrapDeg(piece.rotationDeg);
   const { halfX, halfZ } = footprint(size, rotationDeg);
@@ -197,6 +202,9 @@ export function assertFurniture(piece: Furniture): void {
   for (const side of ['width', 'depth', 'height'] as const) {
     assertPositive(`${name} size.${side}`, piece.size[side]);
   }
+  if (piece.kind === 'model' && (typeof piece.modelId !== 'string' || !piece.modelId)) {
+    throw new RangeError(`${name} is a model without a modelId`);
+  }
   for (const part of ['main', 'accent'] as const) {
     const value = piece.finish[part];
     if (!Object.hasOwn(FINISHES, value) && !isHexColor(value)) {
@@ -215,9 +223,17 @@ function footprint(size: FurnitureSize, rotationDeg: number): { halfX: number; h
   };
 }
 
-function constrainSize(size: FurnitureSize, usual: FurnitureSize): FurnitureSize {
+function constrainSize(
+  size: FurnitureSize,
+  usual: FurnitureSize,
+  kind: FurnitureKind,
+): FurnitureSize {
+  // A model's size is its own, whatever the kind's usual one (ADR 0094).
+  const [low, high] =
+    kind === 'model' ? [MIN_MODEL_SIDE_M, MAX_MODEL_SIDE_M] : [MIN_SIZE_SHARE, MAX_SIZE_SHARE];
+  const scale = (side: keyof FurnitureSize) => (kind === 'model' ? 1 : usual[side]);
   const fit = (side: keyof FurnitureSize) =>
-    clamp(size[side], usual[side] * MIN_SIZE_SHARE, usual[side] * MAX_SIZE_SHARE);
+    clamp(size[side], scale(side) * low, scale(side) * high);
   return { width: fit('width'), depth: fit('depth'), height: fit('height') };
 }
 

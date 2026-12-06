@@ -6,6 +6,7 @@ export type { LinearRgb, TextureListener } from './texture-asset';
 export { colorReflectance, MAX_COLOR_REFLECTANCE } from './texture-asset';
 export { Viewport } from './render/Viewport';
 export { LONG_PRESS_MS } from './render/PointerGestures';
+export { measureModel } from './render/model-size';
 export type {
   Diagnostics,
   Measurement,
@@ -87,7 +88,7 @@ export {
   unknownProducts,
 } from './scene-file';
 export type { SceneFile, SceneFileProblem, SceneUpgrade } from './scene-file';
-export { MAX_SIZE_SHARE, MIN_SIZE_SHARE } from './furniture';
+export { MAX_MODEL_SIDE_M, MAX_SIZE_SHARE, MIN_MODEL_SIDE_M, MIN_SIZE_SHARE } from './furniture';
 export {
   FINISHES,
   finishOf,

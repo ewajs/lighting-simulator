@@ -14,7 +14,7 @@ import { sofa } from './sofa';
 import { coffeeTable, desk, kitchenIsland } from './tables';
 import { tvUnit } from './tv-unit';
 import { bathtub, toilet, vanity } from './bathroom';
-import { car, roundTable, rug } from './extras';
+import { car, modelPlaceholder, roundTable, rug } from './extras';
 import { cooker, fridge, kitchenCounter, wallCabinet } from './kitchen';
 import { displayCabinet, sideboard, wardrobe } from './storage';
 
@@ -47,4 +47,5 @@ export const PIECE_BUILDERS: Readonly<Record<FurnitureKind, PieceBuilder>> = {
   bathtub,
   rug,
   car,
+  model: modelPlaceholder,
 };

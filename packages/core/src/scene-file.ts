@@ -374,6 +374,7 @@ function readFurniture(value: unknown, index: number): Furniture {
       main: string(finish.main, `${path}.finish.main`) as FinishName,
       accent: string(finish.accent, `${path}.finish.accent`) as FinishName,
     },
+    ...(piece.modelId !== undefined && { modelId: string(piece.modelId, `${path}.modelId`) }),
   };
 }
 

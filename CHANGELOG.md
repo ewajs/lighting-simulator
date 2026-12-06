@@ -76,6 +76,10 @@ milestones and their PRs, to give the history a shape.
   bathtub, rug and a car, in Bathroom and Garage groups; any part can take a
   colour of its own beside the palette, and stainless steel joins it
   (ADR 0093).
+- Furniture from 3D models (C4): a 3D models group in the furniture catalog,
+  with three CC0 models from Poly Haven in the demo, and Load a model… for
+  one's own .glb file, measured on loading and kept in the browser. A model
+  piece is fitted to its size and blocks light as its box (ADR 0094).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

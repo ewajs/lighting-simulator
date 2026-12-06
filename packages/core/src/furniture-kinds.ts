@@ -265,6 +265,13 @@ export const FURNITURE_TYPES: Readonly<Record<FurnitureKind, FurnitureType>> = {
     accentFinishes: FABRICS,
     onWall: false,
   },
+  model: {
+    size: { width: 1, depth: 1, height: 1 },
+    finish: { main: 'white', accent: 'white' },
+    mainFinishes: [],
+    accentFinishes: [],
+    onWall: false,
+  },
   car: {
     size: { width: 4.3, depth: 1.8, height: 1.45 },
     finish: { main: 'slate', accent: 'charcoal' },

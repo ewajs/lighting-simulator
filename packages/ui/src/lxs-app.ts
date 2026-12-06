@@ -55,12 +55,14 @@ import type { TabBarItem } from './lxs-tab-bar';
 import './lxs-top-bar';
 import type { PanelName, Theme } from './lxs-top-bar';
 import './lxs-viewport';
+import type { ModelChoice } from './lxs-model-list';
 import type {
   DropFileDetail,
   DropFurnitureDetail,
   DropWallDetail,
   DropZoneDetail,
   DropStairDetail,
+  DropModelDetail,
   DropWindowDetail,
   DropProductDetail,
   LxsViewport,
@@ -101,6 +103,8 @@ type PhoneTab = 'catalog' | 'scene' | 'analysis' | 'properties' | 'view';
  *   `preventDefault()`, the PNG is downloaded.
  * @fires lxs-locale-change - after the UI language changed: `detail: { locale }`.
  *   Hosts update `catalog` names in response.
+ * @fires lxs-import-model - from the catalog, when the user loads their own .glb model:
+ *   `detail: ImportModelDetail`. Hosts keep it and list it in `furnitureModels` (ADR 0094).
  * @fires lxs-import-ies - with `ies-import` set, when the user adds their own IES file:
  *   `detail: ImportIesDetail`. Hosts add the product to their catalogs (ADR 0037).
  */
@@ -224,6 +228,7 @@ export class LxsApp extends LitElement {
         @lxs-add-wall=${this.#onAddWall}
         @lxs-add-zone=${this.#onAddZone}
         @lxs-add-stair=${this.#onAddStair}
+        @lxs-add-model=${this.#onAddModel}
         @lxs-select=${this.#onSelect}
         @lxs-library-tab=${({ detail }: CustomEvent<{ tab: LibraryTab }>) => (this.libraryTab = detail.tab)}
         @lxs-analysis-settings=${this.#onAnalysisSettings}
@@ -292,6 +297,7 @@ export class LxsApp extends LitElement {
           @lxs-add-wall=${this.#onAddWall}
           @lxs-add-zone=${this.#onAddZone}
           @lxs-add-stair=${this.#onAddStair}
+          @lxs-add-model=${this.#onAddModel}
         ></lxs-catalog-panel>`;
       case 'scene':
         return html`<lxs-scene-panel
@@ -368,6 +374,7 @@ export class LxsApp extends LitElement {
       @lxs-drop-wall=${this.#onDropWall}
       @lxs-drop-zone=${this.#onDropZone}
       @lxs-drop-stair=${this.#onDropStair}
+      @lxs-drop-model=${this.#onDropModel}
       @lxs-drop-file=${({ detail }: CustomEvent<DropFileDetail>) => void this.#open(detail.file)}
     ></lxs-viewport>`;
   }
@@ -852,6 +859,19 @@ export class LxsApp extends LitElement {
     if (this.simulator) {
       this.selection = [this.simulator.addZone({ open: detail.open, at: detail.at })];
     }
+  };
+
+  #onAddModel = ({ detail }: CustomEvent<ModelChoice>): void => {
+    if (!this.simulator) return;
+    const { modelId, size } = detail;
+    this.selection = [this.simulator.addFurniture('model', { modelId, size })];
+    if (this.phone) this.#openPhoneTab('properties');
+  };
+
+  #onDropModel = ({ detail }: CustomEvent<DropModelDetail>): void => {
+    const { modelId, size, at } = detail;
+    if (this.simulator)
+      this.selection = [this.simulator.addFurniture('model', { modelId, size, at })];
   };
 
   #onAddStair = (): void => {

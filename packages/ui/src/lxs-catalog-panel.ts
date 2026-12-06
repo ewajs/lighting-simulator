@@ -16,6 +16,7 @@ import { formatKelvin, formatNumber } from './format';
 import { mountLabel } from './labels';
 import { icon, mountIcon } from './icons';
 import './lxs-furniture-list';
+import './lxs-model-list';
 import './lxs-ies-import';
 import './lxs-wall-list';
 import './lxs-window-list';
@@ -66,13 +67,11 @@ export class LxsCatalogPanel extends LitElement {
         min-width: 0;
         padding: 0 var(--lxs-sp-1);
       }
-      lxs-furniture-list,
+      .furniture,
       .building {
         flex: 1;
         min-height: 0;
         padding-top: var(--lxs-sp-2);
-      }
-      .building {
         overflow-y: auto;
       }
       .tools {
@@ -247,7 +246,10 @@ export class LxsCatalogPanel extends LitElement {
       case 'luminaires':
         return msg(str`${this.display.items.length} products`);
       case 'furniture':
-        return msg(str`${FURNITURE_KINDS.length} pieces`);
+        // The built-in pieces, and the host's models; a model is not a piece of its own.
+        return msg(
+          str`${FURNITURE_KINDS.filter((kind) => kind !== 'model').length + (this.display.furnitureModels?.length ?? 0)} pieces`,
+        );
       case 'building':
         // Walls come in two ways, side to side and back to front.
         return msg(str`${Object.keys(WINDOW_TYPES).length + 5} kinds`);
@@ -259,7 +261,10 @@ export class LxsCatalogPanel extends LitElement {
       case 'luminaires':
         return this.#luminaires();
       case 'furniture':
-        return html`<lxs-furniture-list></lxs-furniture-list>`;
+        return html`<div class="furniture">
+          <lxs-furniture-list></lxs-furniture-list>
+          <lxs-model-list .models=${this.display.furnitureModels ?? []}></lxs-model-list>
+        </div>`;
       case 'building':
         return html`<div class="building">
           <lxs-wall-list></lxs-wall-list>

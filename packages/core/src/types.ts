@@ -126,7 +126,8 @@ export type FurnitureKind =
   | 'vanity'
   | 'bathtub'
   | 'rug'
-  | 'car';
+  | 'car'
+  | 'model';
 
 /** The furniture palette's finishes; `FINISHES` has their colours and reflectances. */
 export type FinishName =
@@ -179,6 +180,11 @@ export interface Furniture {
   readonly rotationDeg: number;
   readonly size: FurnitureSize;
   readonly finish: FurnitureFinish;
+  /**
+   * For a `model` piece (ADR 0094): the 3D model drawn for it, by id, from
+   * the host's furniture ModelProvider. It's fitted to `size`.
+   */
+  readonly modelId?: string;
 }
 
 /** The surfaces a window can be in: a wall, or the ceiling (a skylight). */

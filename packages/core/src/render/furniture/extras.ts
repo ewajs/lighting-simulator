@@ -126,3 +126,15 @@ export const car: PieceBuilder = ({ width, depth, height }, { main }) => {
   }
   return group;
 };
+
+/**
+ * A model piece's stand-in (ADR 0094): a plain box of its size, while its
+ * model loads, or if it can't be used.
+ */
+export const modelPlaceholder: PieceBuilder = ({ width, depth, height }, { main }) => {
+  const group = new THREE.Group();
+  const box = solid(softSlab(width, height, depth, 0.02), material(main));
+  box.position.y = height / 2;
+  group.add(box);
+  return group;
+};
