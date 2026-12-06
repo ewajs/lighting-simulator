@@ -1,4 +1,4 @@
-import type { ItemKind, Scene, Simulator } from '@luxstudio/core';
+import { isDoor, type ItemKind, type Scene, type Simulator } from '@luxstudio/core';
 import { localized, msg } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
@@ -75,6 +75,12 @@ export class LxsInspector extends LitElement {
   /** In sheet mode, only the header shows. */
   @property({ type: Boolean, reflect: true }) collapsed = false;
 
+  /** Whether every window selected is a door (ADR 0087), so the heading says so. */
+  #doors(): boolean {
+    const windows = this.scene?.windows.filter((w) => this.selection.includes(w.id)) ?? [];
+    return windows.length > 0 && windows.every(isDoor);
+  }
+
   override render() {
     const kind = this.scene ? selectionKind(this.selection, this.scene) : undefined;
     const heading =
@@ -83,7 +89,9 @@ export class LxsInspector extends LitElement {
         : kind === 'furniture'
           ? msg('Furniture')
           : kind === 'window'
-            ? msg('Window')
+            ? this.#doors()
+              ? msg('Door')
+              : msg('Window')
             : kind === 'wall'
               ? msg('Wall', { id: 'interior-wall' })
               : msg('Room');

@@ -127,15 +127,31 @@ export class RoomMeshes {
     mesh.updateMatrixWorld(true);
     // The face's own frame: x across it, y up it, centred, as PlaneGeometry would be.
     const toFace = mesh.matrixWorld.clone().invert();
+    const holes = windows.flatMap((window) => holeIn(window, room, toFace) ?? []);
+    // A door's hole reaches the face's bottom edge (ADR 0087): it's a notch in
+    // the outline, as a hole touching the edge wouldn't triangulate.
+    const bottom = -height / 2;
+    const atEdge = (hole: Hole) => hole.y0 <= bottom + ON_FACE_M;
     const shape = new THREE.Shape();
-    shape.moveTo(-width / 2, -height / 2);
-    shape.lineTo(width / 2, -height / 2);
+    shape.moveTo(-width / 2, bottom);
+    for (const { x0, x1, y1 } of notches(holes.filter(atEdge))) {
+      shape.lineTo(x0, bottom);
+      shape.lineTo(x0, y1);
+      shape.lineTo(x1, y1);
+      shape.lineTo(x1, bottom);
+    }
+    shape.lineTo(width / 2, bottom);
     shape.lineTo(width / 2, height / 2);
     shape.lineTo(-width / 2, height / 2);
     shape.closePath();
-    for (const window of windows) {
-      const hole = holeIn(window, room, toFace);
-      if (hole) shape.holes.push(hole);
+    for (const { x0, x1, y0, y1 } of holes.filter((hole) => !atEdge(hole))) {
+      const path = new THREE.Path();
+      path.moveTo(x0, y0);
+      path.lineTo(x0, y1);
+      path.lineTo(x1, y1);
+      path.lineTo(x1, y0);
+      path.closePath();
+      shape.holes.push(path);
     }
     const geometry = new THREE.ShapeGeometry(shape);
     // ShapeGeometry's UVs are its x and y in m: from the corner, then per texture repeat.
@@ -159,11 +175,19 @@ export class RoomMeshes {
 /** Within this distance of a face, in m, a window is in it: windows sit on their surface's plane. */
 const ON_FACE_M = 1e-6;
 
+/** A window's hole in a face's own frame: x across it, y up it. */
+interface Hole {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
 /**
  * A window's hole in one face, in the face's own frame, or nothing if the
  * window isn't in this face: its corners, mapped by `toFace`, must lie on it.
  */
-function holeIn(window: RoomWindow, room: Room, toFace: THREE.Matrix4): THREE.Path | undefined {
+function holeIn(window: RoomWindow, room: Room, toFace: THREE.Matrix4): Hole | undefined {
   const { corner, u, v, width, height } = windowRect(window, room);
   const at = (a: number, b: number) =>
     new THREE.Vector3(
@@ -175,12 +199,23 @@ function holeIn(window: RoomWindow, room: Room, toFace: THREE.Matrix4): THREE.Pa
   if (corners.some((c) => Math.abs(c.z) > ON_FACE_M)) return undefined;
   const xs = corners.map((c) => c.x);
   const ys = corners.map((c) => c.y);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const hole = new THREE.Path();
-  hole.moveTo(x0, y0);
-  hole.lineTo(x0, y1);
-  hole.lineTo(x1, y1);
-  hole.lineTo(x1, y0);
-  hole.closePath();
-  return hole;
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+
+/** Holes at a face's bottom edge as notches, left to right, overlapping ones merged to the taller. */
+function notches(holes: readonly Hole[]): Hole[] {
+  const merged: Hole[] = [];
+  for (const hole of [...holes].sort((a, b) => a.x0 - b.x0)) {
+    const last = merged.at(-1);
+    if (last && hole.x0 <= last.x1) {
+      merged[merged.length - 1] = {
+        ...last,
+        x1: Math.max(last.x1, hole.x1),
+        y1: Math.max(last.y1, hole.y1),
+      };
+    } else {
+      merged.push(hole);
+    }
+  }
+  return merged;
 }

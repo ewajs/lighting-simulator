@@ -158,14 +158,19 @@ export interface Furniture {
 /** The surfaces a window can be in: a wall, or the ceiling (a skylight). */
 export type WindowSurface = 'wall-x-' | 'wall-x+' | 'wall-z-' | 'wall-z+' | 'ceiling';
 
-/** The glass in a window: clear, tinted (darker), or frosted (it scatters what it lets through). */
-export type GlazingKind = 'clear' | 'tinted' | 'frosted';
+/**
+ * What fills a window or door (ADR 0078, 0087): clear, tinted (darker) or
+ * frosted glass (it scatters what it lets through); nothing, an open
+ * opening; or an opaque leaf, a solid door that lets no light through.
+ */
+export type GlazingKind = 'clear' | 'tinted' | 'frosted' | 'none' | 'opaque';
 
 /** What covers a window: nothing, a sheer curtain (it scatters light), or a closed blind. */
 export type WindowCovering = 'none' | 'sheer' | 'blind';
 
 /**
- * An opening in a wall or the ceiling, glazed (ADR 0078). On a wall, `width`
+ * An opening in one of the room's own walls or the ceiling, glazed (ADR
+ * 0078). One whose bottom is at the floor is a door (ADR 0087). On a wall, `width`
  * runs along it and `height` up it; in the ceiling, `width` runs along x and
  * `height` along z. Named RoomWindow so it doesn't hide the DOM's Window.
  */

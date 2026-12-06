@@ -46,7 +46,10 @@ describe('serializeScene and parseScene', () => {
   it('round-trip a scene', () => {
     const scene = sampleScene();
     const text = serializeScene(scene);
-    expect(JSON.parse(text)).toMatchObject({ format: 'lux-studio-scene', version: 5 });
+    expect(JSON.parse(text)).toMatchObject({
+      format: 'lux-studio-scene',
+      version: SCENE_FILE_VERSION,
+    });
     expect(parseScene(text).windows).toHaveLength(2);
     expect(parseScene(text).walls).toHaveLength(1);
     expect(parseScene(text)).toEqual(scene);
@@ -69,9 +72,11 @@ describe('serializeScene and parseScene', () => {
   it('tells other files apart from damaged scene files', () => {
     expect(failure('not json').problem).toBe('not-a-scene');
     expect(failure('{"name": "package.json"}').problem).toBe('not-a-scene');
-    const newer = failure(fileWith(sampleScene(), 6));
+    const newer = failure(fileWith(sampleScene(), SCENE_FILE_VERSION + 1));
     expect(newer.problem).toBe('newer-version');
-    expect(newer.message).toMatch(/version 6.*up to 5/);
+    expect(newer.message).toMatch(
+      new RegExp(`version ${SCENE_FILE_VERSION + 1}.*up to ${SCENE_FILE_VERSION}`),
+    );
     expect(failure(fileWith(sampleScene(), 0.5)).problem).toBe('invalid');
   });
 

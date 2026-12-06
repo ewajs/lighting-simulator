@@ -12,10 +12,18 @@ import { cardListStyles, sharedStyles } from './styles';
 export const WINDOW_DRAG_TYPE = 'application/x-lxs-window';
 
 /** The presets, in the order the list shows them. */
-const PRESETS: readonly WindowPreset[] = ['window', 'tall-window', 'skylight'];
+const PRESETS: readonly WindowPreset[] = [
+  'window',
+  'tall-window',
+  'skylight',
+  'door',
+  'glass-door',
+  'garage-door',
+];
 
 /**
- * The window presets (ADR 0078): a window, a tall window and a skylight.
+ * The window presets (ADR 0078): a window, a tall window and a skylight,
+ * and doors in the room's walls (ADR 0087).
  * Clicking one (or pressing Enter on it) asks to add it; cards can also be
  * dragged into the room, onto the wall they should go in.
  *
@@ -38,7 +46,9 @@ export class LxsWindowList extends LitElement {
     const spec =
       surface === 'ceiling'
         ? msg(str`${size} · in the ceiling`)
-        : msg(str`${size} · sill ${sillText} m`);
+        : sill === 0
+          ? msg(str`${size} · from the floor`)
+          : msg(str`${size} · sill ${sillText} m`);
     return html`<button
       class="card"
       type="button"

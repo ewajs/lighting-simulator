@@ -24,26 +24,32 @@ export const WINDOW_SURFACES: readonly WindowSurface[] = [
 ];
 
 /** The kinds of window offered to add, each a starting size and place. */
-export type WindowPreset = 'window' | 'tall-window' | 'skylight';
+export type WindowPreset =
+  'window' | 'tall-window' | 'skylight' | 'door' | 'glass-door' | 'garage-door';
 
-/** A preset's surface, size and, on a wall, sill height: the bottom edge's, in m. */
+/** A preset's surface, size, glazing and, on a wall, sill height: the bottom edge's, in m. */
 export interface WindowType {
   readonly surface: WindowSurface;
   readonly width: number;
   readonly height: number;
-  /** On a wall, how high the bottom edge is; ignored in the ceiling. */
+  /** On a wall, how high the bottom edge is; ignored in the ceiling. 0 makes it a door. */
   readonly sill: number;
+  readonly glazing: GlazingKind;
 }
 
 /**
  * The presets, in the catalog's order: a usual window over a sill, a tall
- * window down to the floor, and a skylight. Sizes are typical residential
- * ones; a wall window starts on the back wall, which the default camera faces.
+ * window, a skylight, and three doors from the floor (ADR 0087): a solid
+ * one, a glazed one and a garage door. Sizes are typical residential ones; a
+ * wall opening starts on the back wall, which the default camera faces.
  */
 export const WINDOW_TYPES: Readonly<Record<WindowPreset, WindowType>> = {
-  window: { surface: 'wall-z-', width: 1.2, height: 1.2, sill: 0.9 },
-  'tall-window': { surface: 'wall-z-', width: 1.8, height: 2.1, sill: 0.1 },
-  skylight: { surface: 'ceiling', width: 0.9, height: 0.9, sill: 0 },
+  window: { surface: 'wall-z-', width: 1.2, height: 1.2, sill: 0.9, glazing: 'clear' },
+  'tall-window': { surface: 'wall-z-', width: 1.8, height: 2.1, sill: 0.1, glazing: 'clear' },
+  skylight: { surface: 'ceiling', width: 0.9, height: 0.9, sill: 0, glazing: 'clear' },
+  door: { surface: 'wall-z-', width: 0.9, height: 2.05, sill: 0, glazing: 'opaque' },
+  'glass-door': { surface: 'wall-z-', width: 1.6, height: 2.1, sill: 0, glazing: 'clear' },
+  'garage-door': { surface: 'wall-z-', width: 2.5, height: 2.2, sill: 0, glazing: 'opaque' },
 };
 
 /**
@@ -58,7 +64,25 @@ export const GLAZINGS: Readonly<
   clear: { transmittance: 0.8, diffusing: false },
   tinted: { transmittance: 0.5, diffusing: false },
   frosted: { transmittance: 0.7, diffusing: true },
+  none: { transmittance: 1, diffusing: false },
+  opaque: { transmittance: 0, diffusing: false },
 };
+
+/**
+ * Whether light passes through a window: everything but an opaque leaf. An
+ * opaque one is, for the light, part of its wall (ADR 0087).
+ */
+export function letsLightThrough(window: RoomWindow): boolean {
+  return window.glazing !== 'opaque';
+}
+
+/** Below this sill, in m, an opening on a wall is at the floor: rounding, not a step. */
+const AT_FLOOR_M = 1e-6;
+
+/** Whether a window is a door: in a wall, from the floor up (ADR 0087). */
+export function isDoor(window: RoomWindow): boolean {
+  return window.surface !== 'ceiling' && window.position.y - window.height / 2 <= AT_FLOOR_M;
+}
 
 /**
  * What each covering lets through of what the glass does, and whether it
@@ -73,7 +97,10 @@ export const COVERINGS: Readonly<
   blind: { transmittance: 0.1, diffusing: true },
 };
 
-/** A window keeps this far from its surface's edges, in m: a wall needs some wall around it. */
+/**
+ * A window keeps this far from its surface's edges, in m: a wall needs some
+ * wall around it. Except at the floor, where a door stands (ADR 0087).
+ */
 export const WINDOW_MARGIN_M = 0.05;
 /** The smallest window side, in m. */
 export const MIN_WINDOW_SIDE_M = 0.2;
@@ -156,21 +183,23 @@ export function windowRect(window: RoomWindow, room: Room): WindowRect {
 /**
  * Keeps a window where it can be: on its surface's plane, its sides at least
  * MIN_WINDOW_SIDE_M and no bigger than the surface allows, and the whole of it
- * WINDOW_MARGIN_M inside the surface's edges.
+ * WINDOW_MARGIN_M inside the surface's edges, but for a wall's bottom edge:
+ * it can reach the floor, as a door.
  */
 export function constrainWindow(window: RoomWindow, room: Room): RoomWindow {
   const { fixed, u, v, extent } = surfaceFrame(window.surface, room);
   const [extentU, extentV] = extent;
-  const fit = (side: number, along: number) =>
-    Math.min(Math.max(side, MIN_WINDOW_SIDE_M), Math.max(along - 2 * WINDOW_MARGIN_M, 0));
-  const width = fit(window.width, extentU);
-  const height = fit(window.height, extentV);
+  const fit = (side: number, along: number, margins: number) =>
+    Math.min(Math.max(side, MIN_WINDOW_SIDE_M), Math.max(along - margins * WINDOW_MARGIN_M, 0));
+  const onWall = window.surface !== 'ceiling';
+  const width = fit(window.width, extentU, 2);
+  const height = fit(window.height, extentV, onWall ? 1 : 2);
   // Coordinates along u and v, measured from the surface's low edge (walls start at the floor).
   const along = (axis: Vec3) =>
     window.position.x * axis.x + window.position.y * axis.y + window.position.z * axis.z;
   const low = (axis: Vec3, total: number) => (axis === Y ? 0 : -total / 2);
   const clamp = (value: number, half: number, axis: Vec3, total: number) => {
-    const min = low(axis, total) + WINDOW_MARGIN_M + half;
+    const min = low(axis, total) + (axis === Y ? 0 : WINDOW_MARGIN_M) + half;
     const max = low(axis, total) + total - WINDOW_MARGIN_M - half;
     return min > max ? (min + max) / 2 : Math.min(Math.max(value, min), max);
   };
@@ -207,7 +236,7 @@ export function addWindow(
       position: { x: 0, y: centreHeight, z: 0 },
       width: type.width,
       height,
-      glazing: 'clear',
+      glazing: type.glazing,
       covering: 'none',
       ...patch,
     },

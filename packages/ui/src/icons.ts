@@ -4,6 +4,8 @@ import type { IconNode } from 'lucide';
 import {
   BrickWall,
   Columns2,
+  DoorClosed,
+  DoorOpen,
   Grid2x2,
   LampCeiling,
   LampDesk,
@@ -12,8 +14,9 @@ import {
   Lightbulb,
   PanelTop,
   Spotlight,
+  Warehouse,
 } from 'lucide';
-import type { MountType, WindowPreset, WindowSurface } from '@luxstudio/core';
+import { isDoor, type MountType, type RoomWindow, type WindowPreset } from '@luxstudio/core';
 
 const markup = new WeakMap<IconNode, string>();
 
@@ -76,14 +79,26 @@ const WINDOW_ICONS: Record<WindowPreset, IconNode> = {
   window: Grid2x2,
   'tall-window': Columns2,
   skylight: PanelTop,
+  door: DoorClosed,
+  'glass-door': DoorOpen,
+  'garage-door': Warehouse,
 };
 
 /** Icon for an interior wall (ADR 0083). */
 export const wallIcon = (): TemplateResult => icon(BrickWall);
 
-/** Icon for a window preset. A window in the scene shows `windowIcon(iconPresetFor(surface))`. */
+/** Icon for a window preset. A window in the scene shows `windowIcon(iconPresetFor(window))`. */
 export const windowIcon = (preset: WindowPreset): TemplateResult => icon(WINDOW_ICONS[preset]);
 
-/** The preset whose icon stands for a window in `surface`: a skylight in the ceiling, a window elsewhere. */
-export const iconPresetFor = (surface: WindowSurface): WindowPreset =>
-  surface === 'ceiling' ? 'skylight' : 'window';
+/**
+ * The preset whose icon stands for a window in the scene: a skylight in the
+ * ceiling, a door (solid, or glazed) from the floor (ADR 0087), a window elsewhere.
+ */
+export const iconPresetFor = (window: RoomWindow): WindowPreset =>
+  window.surface === 'ceiling'
+    ? 'skylight'
+    : isDoor(window)
+      ? window.glazing === 'opaque'
+        ? 'door'
+        : 'glass-door'
+      : 'window';

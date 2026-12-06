@@ -1316,6 +1316,30 @@
   <source>All</source>
   <target>Todas</target>
 </trans-unit>
+<trans-unit id="s037cf773608ce6c9">
+  <source>Door</source>
+  <target>Puerta</target>
+</trans-unit>
+<trans-unit id="sfc7d409d9bdcdb1d">
+  <source>Glass door</source>
+  <target>Puerta vidriada</target>
+</trans-unit>
+<trans-unit id="s861962ed987abdec">
+  <source>Garage door</source>
+  <target>Portón de garage</target>
+</trans-unit>
+<trans-unit id="glazing-none">
+  <source>None (open)</source>
+  <target>Ninguno (abierta)</target>
+</trans-unit>
+<trans-unit id="sf3ca102118b89104">
+  <source>Solid leaf</source>
+  <target>Hoja ciega</target>
+</trans-unit>
+<trans-unit id="sb4d65bf93d17e5ed">
+  <source><x id="0" equiv-text="${size}"/> · from the floor</source>
+  <target><x id="0" equiv-text="${size}"/> · desde el piso</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
