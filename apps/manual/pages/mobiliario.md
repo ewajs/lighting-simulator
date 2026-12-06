@@ -7,7 +7,8 @@ cosas: una mesa bajo un colgante, un cuadro bajo un spot. No dan luz.
 
 Arriba del **Catálogo**, cambiá de **Luminarias** a **Mobiliario**. Los
 muebles están agrupados por ambiente: living, comedor, oficina, dormitorio,
-cocina, y exhibición y decoración.
+cocina (mesada, alacena, heladera, cocina a gas), baño (inodoro, vanitory,
+bañera), exhibición y decoración (con una alfombra), y garage (un auto).
 
 ![El catálogo de mobiliario](/screenshots/es/furniture-catalog.png)
 
@@ -57,6 +58,18 @@ selección nueva.
   tiene patas más gruesas.
 - **Posición** y **rotación** (de a 15° con las flechas del teclado).
 - **Terminación:** cada mueble tiene una o dos partes que se pueden cambiar,
-  como el tapizado y las patas de un sofá, con colores que combinan entre sí.
+  como el tapizado y las patas de un sofá, con colores que combinan entre sí,
+  u **Otro color**, el que quieras, como un sillón rojo.
+
+## Modelos 3D
+
+Al final de **Mobiliario** están los **Modelos 3D**: muebles más detallados,
+de archivos .glb. Se agregan igual que los demás y empiezan en su tamaño
+real; en el cálculo de luz cuentan como su caja.
+
+**Cargar un modelo…** suma un archivo .glb tuyo, por ejemplo de
+[Poly Haven](https://polyhaven.com/models) o hecho en Blender, en metros. Se
+guarda en este navegador, así que sigue ahí la próxima vez. En otro
+navegador, ese mueble aparece como una caja.
 
 **⌘D** duplica el mueble al lado, y **Supr** lo borra.

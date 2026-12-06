@@ -115,6 +115,10 @@ The faces of interior walls are painted in their **Finish**, the same way.
 
 ## The light
 
+In the picture, corners, steps and where furniture meets the floor darken a
+little, as they do in real life (ambient occlusion), and what faces up gets
+more bounced light than what faces down: that's what makes steps read.
+
 Walls stop light: what's on the other side is in shadow, and bounced light
 doesn't cross from one room to the next. Through a door, it does. Each
 wall's finish changes how much light it reflects, in the calculation and
