@@ -59,6 +59,7 @@ const scene: Scene = {
   luminaires,
   windows: [],
   walls: [],
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
   furniture: [
     piece('t', 'dining-table', 0, 0),
@@ -82,6 +83,7 @@ const busy: Scene = {
   luminaires,
   windows: [],
   walls: [],
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
   furniture: [
     usual('tv', 'tv-unit', -2.77, 0.8, 90),
@@ -201,6 +203,7 @@ const floor: Scene = {
     wall('w3', 'z', 2, -2, 4),
     wall('w4', 'x', 2, 1, 6),
   ],
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 bench('5 luminaires × 12 cells, 10 × 8 m floor, 4 interior walls', floor);

@@ -3,6 +3,7 @@ import { assertSurface, ROOM_WALLS } from './finishes';
 import { constrainPosition } from './placement';
 import { fitWallsToRoom } from './walls';
 import { constrainWindow } from './windows';
+import { fitZonesToRoom } from './zones';
 import type { Catalog, Room, Scene, Surface, SurfaceName } from './types';
 import { assertPositive } from './validate';
 
@@ -37,6 +38,8 @@ export function resizeRoom(scene: Scene, size: Partial<RoomSize>, catalog: Catal
     windows: scene.windows.map((window) => constrainWindow(window, room)),
     // A wall against the room's own walls stays against them (ADR 0084).
     walls: fitWallsToRoom(scene.walls, scene.room, room),
+    // A zone's side against the room's walls stays against them (ADR 0089).
+    zones: fitZonesToRoom(scene.zones, scene.room, room),
   };
 }
 

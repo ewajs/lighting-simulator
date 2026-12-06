@@ -60,6 +60,7 @@ export class ItemDrag {
       furniture: () => furnitureSlide(simulator, grabbed.id, grabHeight),
       window: () => windowSlide(simulator, grabbed.id),
       wall: () => floorSlide(grabHeight),
+      zone: () => floorSlide(0),
     }[grabbed.kind]();
     for (const id of new Set([grabbed.id, ...groupIds])) {
       const position = this.#position(id);

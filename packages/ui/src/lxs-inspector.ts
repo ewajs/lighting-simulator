@@ -9,6 +9,7 @@ import './lxs-furniture-inspector';
 import './lxs-luminaire-inspector';
 import './lxs-room-inspector';
 import './lxs-wall-inspector';
+import './lxs-zone-inspector';
 import './lxs-window-inspector';
 import { selectionKind } from './selection';
 import { sharedStyles } from './styles';
@@ -94,7 +95,9 @@ export class LxsInspector extends LitElement {
               : msg('Window')
             : kind === 'wall'
               ? msg('Wall', { id: 'interior-wall' })
-              : msg('Room');
+              : kind === 'zone'
+                ? msg('Zone')
+                : msg('Room');
     return html`
       ${
         this.sheet
@@ -148,6 +151,13 @@ export class LxsInspector extends LitElement {
           .selection=${this.selection}
           .display=${this.display}
         ></lxs-wall-inspector>`;
+      case 'zone':
+        return html`<lxs-zone-inspector
+          .simulator=${this.simulator}
+          .scene=${this.scene}
+          .selection=${this.selection}
+          .display=${this.display}
+        ></lxs-zone-inspector>`;
       default:
         return html`<lxs-room-inspector
           .simulator=${this.simulator}

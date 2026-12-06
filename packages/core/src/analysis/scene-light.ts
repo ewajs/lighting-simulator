@@ -1,7 +1,8 @@
 // A scene's light, direct and bounced, ready to be read at any point: the
 // lux probe's question, and each grid point's (ADR 0060).
 
-import type { Room, Scene, Vec3 } from '../types';
+import type { Room, Scene, Vec3, Zone } from '../types';
+import { zoneCuts, zoneSurfaceAt } from '../zones';
 import { directIlluminance } from './direct';
 import { directLight, type DirectLight } from './direct-light';
 import { DEFAULT_CALCULATION_OPTIONS, type CalculationOptions } from './options';
@@ -66,7 +67,7 @@ export function sceneLight(
   return {
     direct,
     daylight,
-    indirect: indirectLight(scene.room, direct, options, cache, daylight),
+    indirect: indirectLight(scene.room, direct, options, cache, daylight, scene.zones),
   };
 }
 
@@ -86,6 +87,7 @@ export function indirectLight(
   options: CalculationOptions = DEFAULT_CALCULATION_OPTIONS,
   cache?: AnalysisCache,
   daylight: DaylightSources = NO_DAYLIGHT,
+  zones: readonly Zone[] = [],
 ): IndirectLight {
   if (!options.bouncedLight) {
     return { patches: [], exitance: new Float64Array(0), iterations: 0, blockers: [] };
@@ -94,13 +96,20 @@ export function indirectLight(
   // when it counts (ADR 0063); luminaires' bodies hide it, and reflect none (ADR 0075).
   const solids = options.furnitureInBouncedLight ? direct.blockers : direct.walls;
   const blockers = [...solids, ...(options.luminaireBodies ? direct.bodies : [])];
-  // No patch reaches across a wall, and none is left inside one (ADR 0083).
-  const cuts = wallCuts(direct.walls);
+  // No patch reaches across a wall, and none is left inside one (ADR 0083);
+  // none across a zone's edge either, where the finish may change (ADR 0089).
+  const byZones = zoneCuts(zones);
+  const byWalls = wallCuts(direct.walls);
+  const cuts = { x: [...byWalls.x, ...byZones.x], z: [...byWalls.z, ...byZones.z] };
+  const finished = (patch: Patch): Patch => {
+    const surface = zoneSurfaceAt(patch.centre, patch.normal, { room, zones });
+    return surface ? { ...patch, reflectance: surface.reflectance } : patch;
+  };
   const outsideWalls = (patch: Patch) =>
     !coveredByFurniture(patch.centre, patch.normal, direct.walls);
   const patches = [
     ...roomPatches(room, options.patchSizeM, cuts).map((patch) =>
-      withoutOpenings(patch, daylight.windows),
+      withoutOpenings(finished(patch), daylight.windows),
     ),
     ...solids.flatMap((blocker) => boxPatches(blocker, options.patchSizeM, cuts)),
   ].filter(outsideWalls);
@@ -116,7 +125,7 @@ export function indirectLight(
     directIlluminance(sample, normal, direct.sources, direct.blockers),
   );
   // The daylight doesn't change with the luminaires: kept while the room, its windows and the sky are.
-  const geometry = bounceGeometryKey(room, blockers, options.patchSizeM);
+  const geometry = bounceGeometryKey(room, blockers, options.patchSizeM, byZones);
   const computeDaylight = () =>
     average((sample, normal) => daylightIlluminance(sample, normal, daylight, direct.blockers));
   const fromDaylight = !daylight.sky

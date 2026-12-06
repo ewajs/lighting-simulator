@@ -92,3 +92,4 @@ Each file records one decision: context, options, decision and consequences. To 
 | 0086 | [A finish per wall, and per face of an interior wall](0086-a-finish-per-wall.md) | Accepted |
 | 0087 | [Doors in the room's own walls: openings from the floor, open or solid](0087-doors-in-the-rooms-walls.md) | Accepted |
 | 0088 | [Windows in interior walls](0088-windows-in-interior-walls.md) | Accepted |
+| 0089 | [Zones: named parts of the floor plan, with their own floor, and patios open to the sky](0089-zones.md) | Accepted |

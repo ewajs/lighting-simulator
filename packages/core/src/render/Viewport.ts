@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { constrainPosition, defaultPosition, mountSurfaceHit, roomSurfaceHit } from '../placement';
 import type { Simulator } from '../simulator';
 import { findItem, itemCentre } from '../scene-items';
+import { zoneOpenings } from '../zones';
 import type { FloorPoint, PickTarget, Scene, Surface } from '../types';
 import {
   indirectIlluminance,
@@ -23,6 +24,7 @@ import { IlluminanceMeshes, type SurfacePoint } from './IlluminanceMeshes';
 import { RoomMeshes, type RenderMode } from './RoomMeshes';
 import { WallMeshes } from './WallMeshes';
 import { WindowMeshes } from './WindowMeshes';
+import { ZoneMeshes } from './ZoneMeshes';
 import { DaylightLights } from './DaylightLights';
 import {
   daylightExposureScale,
@@ -136,6 +138,7 @@ export class Viewport {
   readonly #furniture = new FurnitureMeshes();
   readonly #windows = new WindowMeshes();
   readonly #walls = new WallMeshes();
+  readonly #zones = new ZoneMeshes();
   readonly #daylight = new DaylightLights();
   /** The daylight's lights, kept while the room, its windows and the daylight stay. */
   #daylightLighting: { readonly from: Scene; readonly lighting: DaylightLighting } | undefined;
@@ -210,6 +213,7 @@ export class Viewport {
       this.#furniture.group,
       this.#windows.group,
       this.#walls.group,
+      this.#zones.group,
       this.#daylight.group,
       manipulator,
       this.#bounce,
@@ -354,6 +358,7 @@ export class Viewport {
       kept &&
       kept.from.room === scene.room &&
       kept.from.windows === scene.windows &&
+      kept.from.zones === scene.zones &&
       kept.from.daylight === scene.daylight;
     if (same) return kept.lighting;
     const lighting = daylightLighting(scene);
@@ -450,6 +455,7 @@ export class Viewport {
     this.#furniture.sync(this.#simulator.scene, ids, this.#shading);
     this.#windows.sync(this.#simulator.scene, ids, this.#shading);
     this.#syncWalls();
+    this.#zones.sync(this.#simulator.scene, ids);
     this.#manipulator.setHighlighted(ids);
   }
 
@@ -523,6 +529,7 @@ export class Viewport {
     this.#furniture.dispose();
     this.#windows.dispose();
     this.#walls.dispose();
+    this.#zones.dispose();
     this.#daylight.dispose();
     this.#models.dispose();
     this.#textures.dispose();
@@ -544,6 +551,7 @@ export class Viewport {
     this.#furniture.setOutlinesVisible(false);
     this.#windows.setOutlinesVisible(false);
     this.#walls.setOutlinesVisible(false);
+    this.#zones.setOutlinesVisible(false);
     this.#manipulator.group.visible = false;
     this.#renderer.render(this.#scene, this.#camera);
     for (const { options, resolve, reject } of captures) {
@@ -569,16 +577,25 @@ export class Viewport {
     this.#furniture.setOutlinesVisible(true);
     this.#windows.setOutlinesVisible(true);
     this.#walls.setOutlinesVisible(true);
+    this.#zones.setOutlinesVisible(true);
     this.#manipulator.group.visible = true;
   }
 
   #sync(scene: Scene, previous: Scene | undefined): void {
-    // Windows cut holes in the room's surfaces: the shell is rebuilt when they change.
-    if (scene.room !== previous?.room || scene.windows !== previous?.windows) this.#updateRoom();
+    // Windows cut holes in the room's surfaces, and zones finish parts of them
+    // or open the ceiling (ADR 0089): the shell is rebuilt when they change.
+    if (
+      scene.room !== previous?.room ||
+      scene.windows !== previous?.windows ||
+      scene.zones !== previous?.zones
+    ) {
+      this.#updateRoom();
+    }
     this.#luminaires.sync(scene, this.#highlighted, this.#renderMode);
     this.#furniture.sync(scene, this.#highlighted, this.#shading);
     this.#windows.sync(scene, this.#highlighted, this.#shading);
     this.#syncWalls();
+    this.#zones.sync(scene, this.#highlighted);
     this.#applyLighting(scene);
     // Whatever moved, the sun's shadows follow.
     this.#daylight.requestShadows();
@@ -591,9 +608,10 @@ export class Viewport {
    * While a new texture loads, the surface keeps the one it had.
    */
   #updateRoom(): void {
-    const { room, windows } = this.#simulator.scene;
-    this.#room.update(room, windows, this.#shading, (face, surface) =>
-      this.#textureFor(face, surface),
+    const scene = this.#simulator.scene;
+    const openings = [...scene.windows, ...zoneOpenings(scene)];
+    this.#room.update(scene.room, openings, scene.zones, this.#shading, (key, surface) =>
+      this.#textureFor(key, surface),
     );
     // A texture that arrives may be on the interior walls too.
     this.#syncWalls();
@@ -804,11 +822,12 @@ export class Viewport {
 }
 
 /** The textures a scene's surfaces show: the room's, its walls' own and its interior walls'. */
-function usedTextures({ room, walls }: Scene): string[] {
+function usedTextures({ room, walls, zones }: Scene): string[] {
   const surfaces = [
     ...Object.values(room.surfaces),
     ...Object.values(room.wallFinishes ?? {}),
     ...walls.flatMap((wall) => Object.values(wall.finishes ?? {})),
+    ...zones.flatMap((zone) => [zone.floor, zone.walls].filter((s) => s !== undefined)),
   ];
   return surfaces.flatMap((surface) => (surface.texture ? [surface.texture] : []));
 }

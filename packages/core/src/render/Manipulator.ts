@@ -361,7 +361,8 @@ function isItem(target: PressTarget): target is PickTarget {
     target.kind === 'luminaire' ||
     target.kind === 'furniture' ||
     target.kind === 'window' ||
-    target.kind === 'wall'
+    target.kind === 'wall' ||
+    target.kind === 'zone'
   );
 }
 
@@ -372,6 +373,7 @@ function describeTarget(target: PressTarget): string {
     case 'furniture':
     case 'window':
     case 'wall':
+    case 'zone':
       return `Moving ${target.kind} ${target.id}`;
     case 'move-axis':
       return `Sliding along ${target.axis}`;

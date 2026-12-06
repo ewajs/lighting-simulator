@@ -234,6 +234,7 @@ describe('analyseIlluminance', () => {
     furniture: [],
     windows: [],
     walls: [],
+    zones: [],
     daylight: DEFAULT_DAYLIGHT,
   });
 
@@ -325,6 +326,7 @@ describe('analyseIlluminance', () => {
         furniture: [bookcase],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       ies,
@@ -363,7 +365,15 @@ describe('analyseIlluminance: bounced light', () => {
 
   it('adds the room’s reflections to the direct light at every point', () => {
     const result = analyseIlluminance(
-      { room, luminaires: one, furniture: [], windows: [], walls: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires: one,
+        furniture: [],
+        windows: [],
+        walls: [],
+        zones: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       ies,
     );
     for (const surface of result.surfaces) {
@@ -384,6 +394,7 @@ describe('analyseIlluminance: bounced light', () => {
         furniture: [],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       ies,
@@ -400,6 +411,7 @@ describe('analyseIlluminance: bounced light', () => {
           furniture: [],
           windows: [],
           walls: [],
+          zones: [],
           daylight: DEFAULT_DAYLIGHT,
         },
         ies,
@@ -428,6 +440,7 @@ describe('analyseIlluminance: features switched off', () => {
     furniture: [sofa],
     windows: [],
     walls: [],
+    zones: [],
     daylight: DEFAULT_DAYLIGHT,
   };
   const withOptions = (changes: Partial<CalculationOptions>) =>
@@ -536,7 +549,15 @@ describe('analyseIlluminance: luminaire bodies (ADR 0075)', () => {
   const luminaire = placed('recessed', { x: 0, y: 2.7, z: 0 });
   const analyse = (luminaireBodies: boolean, luminaires = [luminaire], cache?: AnalysisCache) =>
     analyseIlluminance(
-      { room, luminaires, furniture: [], windows: [], walls: [], daylight: DEFAULT_DAYLIGHT },
+      {
+        room,
+        luminaires,
+        furniture: [],
+        windows: [],
+        walls: [],
+        zones: [],
+        daylight: DEFAULT_DAYLIGHT,
+      },
       panel,
       DEFAULT_ANALYSIS_SETTINGS,
       { ...DEFAULT_CALCULATION_OPTIONS, luminaireBodies },
@@ -579,6 +600,7 @@ describe('analyseIlluminance: luminaire bodies (ADR 0075)', () => {
         furniture: [],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       { ...panel, photometry: () => isotropic(100) },
@@ -590,6 +612,7 @@ describe('analyseIlluminance: luminaire bodies (ADR 0075)', () => {
         furniture: [],
         windows: [],
         walls: [],
+        zones: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       { ...panel, photometry: () => isotropic(100) },

@@ -1,5 +1,5 @@
-// How luminaires, furniture, windows and walls move, one set of rules per kind
-// (ADRs 0048, 0078, 0083):
+// How luminaires, furniture, windows, walls and zones move, one set of rules
+// per kind (ADRs 0048, 0078, 0083, 0089):
 // where each item can be, which axes it slides along, and how a move is
 // applied. Dragging an item and the move arrows both go through these.
 
@@ -11,6 +11,7 @@ import type { EditOptions, Simulator } from './simulator';
 import type { Furniture, ItemKind, Product, Room, Vec3, WindowSurface } from './types';
 import { constrainWall } from './walls';
 import { constrainWindow } from './windows';
+import { constrainZone } from './zones';
 
 /** How the items of one kind move. Unknown ids are ignored. */
 export interface ItemRules {
@@ -73,6 +74,19 @@ export function itemRules(simulator: Simulator, kind: ItemKind): ItemRules {
       // Walls joined to it follow, unless they're moving with it (ADR 0084).
       move: (id, position, options, together) =>
         simulator.updateWall(id, { position }, { ...options, together }),
+    };
+  }
+  if (kind === 'zone') {
+    const zone = (id: string) => simulator.scene.zones.find((z) => z.id === id);
+    return {
+      items: () => simulator.scene.zones,
+      constrain: (id, position) => {
+        const found = zone(id);
+        return found ? constrainZone({ ...found, position }, room()).position : position;
+      },
+      // A zone slides over the floor, both ways.
+      axes: (id) => (zone(id) ? ['x', 'z'] : []),
+      move: (id, position, options) => simulator.updateZone(id, { position }, options),
     };
   }
   const piece = (id: string) => simulator.scene.furniture.find((f) => f.id === id);

@@ -14,6 +14,8 @@ import {
   Lightbulb,
   PanelTop,
   Spotlight,
+  SquareDashed,
+  Sun,
   Warehouse,
 } from 'lucide';
 import { isDoor, type MountType, type RoomWindow, type WindowPreset } from '@luxstudio/core';
@@ -83,6 +85,9 @@ const WINDOW_ICONS: Record<WindowPreset, IconNode> = {
   'glass-door': DoorOpen,
   'garage-door': Warehouse,
 };
+
+/** Icon for a zone (ADR 0089): the sun for one open to the sky. */
+export const zoneIcon = (open: boolean): TemplateResult => icon(open ? Sun : SquareDashed);
 
 /** Icon for an interior wall (ADR 0083). */
 export const wallIcon = (): TemplateResult => icon(BrickWall);

@@ -7,6 +7,7 @@ import { assertFurniture } from './furniture';
 import { assertLuminaire } from './luminaires';
 import { assertRoom } from './room';
 import { assertWall } from './walls';
+import { assertZone } from './zones';
 import { assertWindow } from './windows';
 import { assertDaylight, DEFAULT_DAYLIGHT } from './daylight';
 import type {
@@ -26,6 +27,7 @@ import type {
   Wall,
   WallAxis,
   WallWindow,
+  Zone,
   WindowCovering,
   WindowSurface,
 } from './types';
@@ -67,6 +69,8 @@ const UPGRADES: readonly SceneUpgrade[] = [
           ),
         }
       : scene,
+  // 7 → 8: scenes gained zones (ADR 0089): a version 7 scene has none.
+  (scene) => (isRecord(scene) ? { ...scene, zones: [] } : scene),
 ];
 
 /** What every scene file says it is, so other JSON files are told apart. */
@@ -152,9 +156,16 @@ export function assertScene(scene: Scene): void {
   scene.furniture.forEach(assertFurniture);
   scene.windows.forEach(assertWindow);
   scene.walls.forEach(assertWall);
+  scene.zones.forEach(assertZone);
   assertDaylight(scene.daylight);
   const ids = new Set<string>();
-  const items = [...scene.luminaires, ...scene.furniture, ...scene.windows, ...scene.walls];
+  const items = [
+    ...scene.luminaires,
+    ...scene.furniture,
+    ...scene.windows,
+    ...scene.walls,
+    ...scene.zones,
+  ];
   for (const { id } of items) {
     if (ids.has(id)) throw new RangeError(`Two items share the id "${id}"`);
     ids.add(id);
@@ -179,7 +190,23 @@ function readScene(value: unknown): Scene {
     furniture: list(scene.furniture, 'furniture').map(readFurniture),
     windows: list(scene.windows, 'windows').map(readWindow),
     walls: list(scene.walls, 'walls').map(readWall),
+    zones: list(scene.zones, 'zones').map(readZone),
     daylight: readDaylight(scene.daylight),
+  };
+}
+
+function readZone(value: unknown, index: number): Zone {
+  const name = `zones[${index}]`;
+  const zone = record(value, name);
+  return {
+    ...(zone.floor !== undefined && { floor: readSurface(zone.floor, `${name}.floor`) }),
+    ...(zone.walls !== undefined && { walls: readSurface(zone.walls, `${name}.walls`) }),
+    id: string(zone.id, `${name}.id`),
+    name: string(zone.name, `${name}.name`),
+    position: vec3(zone.position, `${name}.position`),
+    width: number(zone.width, `${name}.width`),
+    depth: number(zone.depth, `${name}.depth`),
+    open: boolean(zone.open, `${name}.open`),
   };
 }
 

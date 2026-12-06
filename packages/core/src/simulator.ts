@@ -21,9 +21,11 @@ import {
 } from './luminaires';
 import { DEFAULT_ROOM, resizeRoom, setSurface, type RoomSize } from './room';
 import { setRoomWallFinish, setWallFaceFinish } from './finishes';
+import { addZone, updateZone, type ZonePatch, type ZoneUpdate } from './zones';
 import { assertScene } from './scene-file';
 import { duplicateItems, removeItems } from './scene-items';
 import type {
+  FloorPoint,
   Catalog,
   FurnitureKind,
   ModelProvider,
@@ -117,6 +119,7 @@ export class Simulator {
       furniture: [],
       windows: [],
       walls: [],
+      zones: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     assertScene(initial);
@@ -406,7 +409,27 @@ export class Simulator {
   }
 
   /**
-   * Removes these luminaires, pieces of furniture, windows and walls, as one
+   * Adds a zone (ADR 0089) fitted between the walls around the floor point
+   * `at`, or the room centre, and returns its id. Other fields given replace
+   * the defaults: no name, a ceiling, the room's finishes.
+   */
+  addZone(fields: ZonePatch & { readonly at?: FloorPoint } = {}, options?: EditOptions): string {
+    const id = crypto.randomUUID();
+    this.#commit(addZone(this.#scene, id, fields), options, 'Add zone', { id, ...fields });
+    return id;
+  }
+
+  /**
+   * Changes a zone's name, place, size, whether it's open to the sky, or its
+   * floor's or walls' finish (`null` sets one back to the room's). The result
+   * is kept inside the room. Throws for an unknown id or an invalid value.
+   */
+  updateZone(id: string, patch: ZoneUpdate, options?: EditOptions): void {
+    this.#commit(updateZone(this.#scene, id, patch), options, 'Update zone', { id, ...patch });
+  }
+
+  /**
+   * Removes these luminaires, pieces of furniture, windows, walls and zones, as one
    * undo step. An empty list changes nothing. Throws for an unknown id.
    */
   remove(ids: readonly string[]): void {

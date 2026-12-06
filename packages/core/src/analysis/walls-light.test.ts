@@ -48,6 +48,7 @@ const scene = (walls: Wall[]): Scene => ({
   furniture: [],
   windows: [],
   walls,
+  zones: [],
   daylight: DEFAULT_DAYLIGHT,
 });
 

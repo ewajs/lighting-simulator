@@ -59,6 +59,7 @@ import type {
   DropFileDetail,
   DropFurnitureDetail,
   DropWallDetail,
+  DropZoneDetail,
   DropWindowDetail,
   DropProductDetail,
   LxsViewport,
@@ -220,6 +221,7 @@ export class LxsApp extends LitElement {
         @lxs-add-furniture=${this.#onAddFurniture}
         @lxs-add-window=${this.#onAddWindow}
         @lxs-add-wall=${this.#onAddWall}
+        @lxs-add-zone=${this.#onAddZone}
         @lxs-select=${this.#onSelect}
         @lxs-library-tab=${({ detail }: CustomEvent<{ tab: LibraryTab }>) => (this.libraryTab = detail.tab)}
         @lxs-analysis-settings=${this.#onAnalysisSettings}
@@ -286,6 +288,7 @@ export class LxsApp extends LitElement {
           @lxs-add-furniture=${this.#onAddFurniture}
           @lxs-add-window=${this.#onAddWindow}
           @lxs-add-wall=${this.#onAddWall}
+          @lxs-add-zone=${this.#onAddZone}
         ></lxs-catalog-panel>`;
       case 'scene':
         return html`<lxs-scene-panel
@@ -360,6 +363,7 @@ export class LxsApp extends LitElement {
       @lxs-drop-furniture=${this.#onDropFurniture}
       @lxs-drop-window=${this.#onDropWindow}
       @lxs-drop-wall=${this.#onDropWall}
+      @lxs-drop-zone=${this.#onDropZone}
       @lxs-drop-file=${({ detail }: CustomEvent<DropFileDetail>) => void this.#open(detail.file)}
     ></lxs-viewport>`;
   }
@@ -834,6 +838,18 @@ export class LxsApp extends LitElement {
     if (this.simulator) this.selection = [this.simulator.addWall(detail.axis, { at: detail.at })];
   };
 
+  #onAddZone = ({ detail }: CustomEvent<{ open: boolean }>): void => {
+    if (!this.simulator) return;
+    this.selection = [this.simulator.addZone({ open: detail.open })];
+    if (this.phone) this.#openPhoneTab('properties');
+  };
+
+  #onDropZone = ({ detail }: CustomEvent<DropZoneDetail>): void => {
+    if (this.simulator) {
+      this.selection = [this.simulator.addZone({ open: detail.open, at: detail.at })];
+    }
+  };
+
   #onKeyDown = (event: KeyboardEvent): void => {
     // The help is modal: shortcuts mustn't act on the app behind it, and Esc is its own.
     if (this.helpOpen || this.newOpen || isTyping(event)) return;
@@ -865,6 +881,7 @@ export class LxsApp extends LitElement {
           furniture: this.scene.furniture,
           window: this.scene.windows,
           wall: this.scene.walls,
+          zone: this.scene.zones,
         }[selectionKind(this.selection, this.scene) ?? 'luminaire'];
         this.selection = items.map((i) => i.id);
         return;

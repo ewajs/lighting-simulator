@@ -48,6 +48,13 @@ milestones and their PRs, to give the history a shape.
   the doors. Light passes through them (the glass is the picture's only).
   Scene files are now version 7; version 6 walls open without windows
   (ADR 0088).
+- Zones (B8): named rectangles of the floor plan, such as a kitchen or a
+  patio, dropped from the Building section into the space between the walls.
+  Each can have its own floor, its own finish for the room's walls along it,
+  and no ceiling: open to the sky, daylight and the sun come in. Edited in
+  their own inspector (name, size, place, fit between the walls) and listed
+  in the Scene panel. The room's faces are now drawn as rectangles, so
+  openings can reach their edges. Scene files are now version 8 (ADR 0089).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 
