@@ -26,6 +26,7 @@ const scene: Scene = {
   windows: [],
   walls: [],
   zones: [],
+  stairs: [],
   daylight: DEFAULT_DAYLIGHT,
 };
 const model = new ArrayBuffer(8);

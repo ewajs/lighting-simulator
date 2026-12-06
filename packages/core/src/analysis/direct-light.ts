@@ -5,7 +5,7 @@
 import { fixtureLayout } from '../fixture-layout';
 import { luminaireFrame } from '../luminaire-frame';
 import type { Scene } from '../types';
-import { furnitureBlockers, wallBlockers, type Blocker } from './occlusion';
+import { furnitureBlockers, stairBlockers, wallBlockers, type Blocker } from './occlusion';
 import {
   checkCalculationOptions,
   DEFAULT_CALCULATION_OPTIONS,
@@ -26,10 +26,12 @@ import { distributionOf, luminaireBody, luminaireSources, type PointSource } fro
  */
 export interface DirectLight {
   readonly sources: readonly PointSource[];
-  /** What casts shadows: the interior walls, then the furniture when the options say so. */
+  /** What casts shadows: the interior walls and stairs, then the furniture when the options say so. */
   readonly blockers: readonly Blocker[];
   /** The interior walls' boxes (ADR 0083), among `blockers` whatever the options. */
   readonly walls: readonly Blocker[];
+  /** The stairs' steps (ADR 0090), among `blockers` whatever the options. */
+  readonly stairs: readonly Blocker[];
   /**
    * The luminaires' bodies, which hide bounced light when the options say so
    * (ADR 0075). Every placed luminaire with a luminous opening has one, on or off.
@@ -87,7 +89,9 @@ export function directLight(
   }
   // A wall always stops light: it's part of the room, not an option.
   const walls = wallBlockers(scene.walls, scene.room);
+  // So does a stair: it's built, as a wall is (ADR 0090).
+  const stairs = stairBlockers(scene.stairs);
   const furniture = options.furnitureShadows ? furnitureBlockers(scene.furniture) : [];
-  const blockers = [...walls, ...furniture];
-  return { sources, blockers, walls, bodies, estimatedLuminaires, unknownLuminaires };
+  const blockers = [...walls, ...stairs, ...furniture];
+  return { sources, blockers, walls, stairs, bodies, estimatedLuminaires, unknownLuminaires };
 }

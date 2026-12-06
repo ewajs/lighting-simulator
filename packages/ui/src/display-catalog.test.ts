@@ -87,6 +87,7 @@ describe('luminaireNames', () => {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     expect([...luminaireNames(scene, { categories: [], items }).values()]).toEqual([

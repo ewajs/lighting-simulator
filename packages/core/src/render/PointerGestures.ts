@@ -182,6 +182,7 @@ function isHandle(target: PressTarget | null): boolean {
     target.kind !== 'furniture' &&
     target.kind !== 'window' &&
     target.kind !== 'wall' &&
-    target.kind !== 'zone'
+    target.kind !== 'zone' &&
+    target.kind !== 'stair'
   );
 }

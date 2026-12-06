@@ -195,6 +195,7 @@ describe('the renderer and the calculation agree', () => {
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       [],

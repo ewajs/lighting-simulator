@@ -26,6 +26,7 @@ import { FURNITURE_DRAG_TYPE } from './lxs-furniture-list';
 import { WALL_DRAG_TYPE } from './lxs-wall-list';
 import { WINDOW_DRAG_TYPE } from './lxs-window-list';
 import { ZONE_DRAG_TYPE } from './lxs-zone-list';
+import { STAIR_DRAG_TYPE } from './lxs-stair-list';
 import './lxs-probe';
 
 /** How often the diagnostics overlay refreshes, in ms. */
@@ -53,6 +54,7 @@ const LOADER_DELAY_MS = 250;
  * @fires lxs-drop-window - a window card was dropped: `detail: { preset, at }`.
  * @fires lxs-drop-wall - a wall card was dropped: `detail: { axis, at }`.
  * @fires lxs-drop-zone - a zone card was dropped: `detail: { open, at }`.
+ * @fires lxs-drop-stair - a stair card was dropped: `detail: { at }`.
  * @fires lxs-drop-file - a file was dropped, e.g. a scene file: `detail: { file }`.
  * @fires lxs-probe - in the illuminance mode, the pointer over a calculated
  *   surface: `detail: ProbeDetail`, or `null` when it leaves (ADR 0067).
@@ -449,6 +451,7 @@ export class LxsViewport extends LitElement {
       WINDOW_DRAG_TYPE,
       WALL_DRAG_TYPE,
       ZONE_DRAG_TYPE,
+      STAIR_DRAG_TYPE,
       'Files',
     ];
     if (!transfer || !accepted.some((type) => types.includes(type))) return;
@@ -470,6 +473,7 @@ export class LxsViewport extends LitElement {
     if (axis === 'x' || axis === 'z') return this.#onDropWall(event, axis);
     const zone = event.dataTransfer?.getData(ZONE_DRAG_TYPE);
     if (zone === 'room' || zone === 'patio') return this.#onDropZone(event, zone === 'patio');
+    if (event.dataTransfer?.getData(STAIR_DRAG_TYPE)) return this.#onDropStair(event);
     const productId = event.dataTransfer?.getData(PRODUCT_DRAG_TYPE);
     const at = productId && this.#viewport?.dropPoint(productId, event.clientX, event.clientY);
     if (!productId || !at) return;
@@ -504,6 +508,13 @@ export class LxsViewport extends LitElement {
     if (!at) return;
     event.preventDefault();
     this.#emit<DropWallDetail>('lxs-drop-wall', { axis, at });
+  }
+
+  #onDropStair(event: DragEvent): void {
+    const at = this.#viewport?.furnitureDropPoint(event.clientX, event.clientY);
+    if (!at) return;
+    event.preventDefault();
+    this.#emit<DropStairDetail>('lxs-drop-stair', { at });
   }
 
   #onDropZone(event: DragEvent, open: boolean): void {
@@ -547,6 +558,11 @@ export interface DropWindowDetail {
   readonly at: FloorPoint;
 }
 
+/** Detail of `lxs-drop-stair`: the floor point the stair stands on. */
+export interface DropStairDetail {
+  readonly at: FloorPoint;
+}
+
 /** Detail of `lxs-drop-zone`: whether the zone is open to the sky, and a floor point in the space it fills. */
 export interface DropZoneDetail {
   readonly open: boolean;
@@ -572,6 +588,7 @@ declare global {
     'lxs-drop-window': CustomEvent<DropWindowDetail>;
     'lxs-drop-wall': CustomEvent<DropWallDetail>;
     'lxs-drop-zone': CustomEvent<DropZoneDetail>;
+    'lxs-drop-stair': CustomEvent<DropStairDetail>;
     'lxs-drop-file': CustomEvent<DropFileDetail>;
   }
 }

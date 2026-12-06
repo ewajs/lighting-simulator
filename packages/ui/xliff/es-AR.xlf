@@ -1076,7 +1076,7 @@
   <target>Ventanas</target>
 </trans-unit>
 <trans-unit id="s5f0cfca90a7b467e">
-  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length + 4}"/> kinds</source>
+  <source><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length + 5}"/> kinds</source>
   <target><x id="0" equiv-text="${Object.keys(WINDOW_TYPES).length}"/> tipos</target>
 </trans-unit>
 <trans-unit id="s3da9d815a26aea7c">
@@ -1403,6 +1403,62 @@
 <trans-unit id="s1c048a7e0428f93b">
   <source>Its own floor, between the walls</source>
   <target>Con su propio piso, entre las paredes</target>
+</trans-unit>
+<trans-unit id="sae2d7b13b7cf30e6">
+  <source>Stair</source>
+  <target>Escalera</target>
+</trans-unit>
+<trans-unit id="s9f24ca63073362a6">
+  <source><x id="0" equiv-text="${stairSteps(stair)}"/> steps</source>
+  <target><x id="0" equiv-text="${stairSteps(stair)}"/> escalones</target>
+</trans-unit>
+<trans-unit id="sc66b0e8fcc11e238">
+  <source>Up to the right</source>
+  <target>Sube a la derecha</target>
+</trans-unit>
+<trans-unit id="sce207a2482b02607">
+  <source>Up to the left</source>
+  <target>Sube a la izquierda</target>
+</trans-unit>
+<trans-unit id="s177da73656e8fc99">
+  <source>Up to the back</source>
+  <target>Sube hacia el fondo</target>
+</trans-unit>
+<trans-unit id="sa6acc5494d570b1d">
+  <source>Up to the front</source>
+  <target>Sube hacia el frente</target>
+</trans-unit>
+<trans-unit id="s9fbbc819fe7e66aa">
+  <source>Run</source>
+  <target>Largo</target>
+</trans-unit>
+<trans-unit id="s2d78739fb908a44e">
+  <source><x id="0" equiv-text="${steps}"/> steps: <x id="1" equiv-text="${riser}"/> cm high, <x id="2" equiv-text="${tread}"/> cm deep</source>
+  <target><x id="0" equiv-text="${steps}"/> escalones: <x id="1" equiv-text="${riser}"/> cm de alto, <x id="2" equiv-text="${tread}"/> cm de huella</target>
+</trans-unit>
+<trans-unit id="scda89eb98d989b49">
+  <source>Rises</source>
+  <target>Sentido</target>
+</trans-unit>
+<trans-unit id="s6474d85ba1e479dd">
+  <source>Back to the default</source>
+  <target>Volver a la predeterminada</target>
+</trans-unit>
+<trans-unit id="s28fbdcd29a7cd4c2">
+  <source><x id="0" equiv-text="${selected.length}"/> stairs selected</source>
+  <target><x id="0" equiv-text="${selected.length}"/> escaleras seleccionadas</target>
+</trans-unit>
+<trans-unit id="sc678b781550f8d2f">
+  <source>Stairs</source>
+  <target>Escaleras</target>
+</trans-unit>
+<trans-unit id="s86bfb22a88e77926">
+  <source>Straight stair</source>
+  <target>Escalera recta</target>
+</trans-unit>
+<trans-unit id="s81d3f264c44f30d4">
+  <source>Up to the ceiling, steps of about 17 cm</source>
+  <target>Hasta el techo, escalones de unos 17 cm</target>
 </trans-unit>
 </body>
 </file>

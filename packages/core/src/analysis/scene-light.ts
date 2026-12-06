@@ -94,7 +94,9 @@ export function indirectLight(
   }
   // Interior walls always hide and reflect bounced light, and furniture does
   // when it counts (ADR 0063); luminaires' bodies hide it, and reflect none (ADR 0075).
-  const solids = options.furnitureInBouncedLight ? direct.blockers : direct.walls;
+  const solids = options.furnitureInBouncedLight
+    ? direct.blockers
+    : [...direct.walls, ...direct.stairs];
   const blockers = [...solids, ...(options.luminaireBodies ? direct.bodies : [])];
   // No patch reaches across a wall, and none is left inside one (ADR 0083);
   // none across a zone's edge either, where the finish may change (ADR 0089).
@@ -105,8 +107,9 @@ export function indirectLight(
     const surface = zoneSurfaceAt(patch.centre, patch.normal, { room, zones });
     return surface ? { ...patch, reflectance: surface.reflectance } : patch;
   };
-  const outsideWalls = (patch: Patch) =>
-    !coveredByFurniture(patch.centre, patch.normal, direct.walls);
+  // Stairs don't cut patches, as furniture doesn't: their steps would cut the whole room.
+  const built = [...direct.walls, ...direct.stairs];
+  const outsideWalls = (patch: Patch) => !coveredByFurniture(patch.centre, patch.normal, built);
   const patches = [
     ...roomPatches(room, options.patchSizeM, cuts).map((patch) =>
       withoutOpenings(finished(patch), daylight.windows),

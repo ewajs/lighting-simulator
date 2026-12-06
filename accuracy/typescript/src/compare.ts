@@ -214,6 +214,7 @@ export function referenceLight(
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       },
       { catalog, photometry: (id) => photometry.get(id), modelFile: () => undefined },
@@ -230,6 +231,7 @@ export function referenceLight(
     windows: (reference.room.windows ?? []).map((window, k) => ({ ...window, id: `w${k}` })),
     walls: [],
     zones: [],
+    stairs: [],
     daylight: reference.room.daylight ?? DEFAULT_DAYLIGHT,
   };
   const sky = reference.room.daylight && options.daylight ? skyFor(scene.daylight) : undefined;

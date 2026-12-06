@@ -37,7 +37,7 @@ test(
     await openDemo(page);
     await splitRoom(page);
     await page.getByRole('radio', { name: 'Obra' }).click();
-    await expect(page.getByText('10 tipos')).toBeVisible();
+    await expect(page.getByText('11 tipos')).toBeVisible();
     await zoneCard(page, 'Patio').dragTo(page.locator('lxs-viewport'), {
       targetPosition: RIGHT_FLOOR,
     });

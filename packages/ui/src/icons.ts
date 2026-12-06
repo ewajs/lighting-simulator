@@ -3,6 +3,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import type { IconNode } from 'lucide';
 import {
   BrickWall,
+  ChartNoAxesColumnIncreasing,
   Columns2,
   DoorClosed,
   DoorOpen,
@@ -85,6 +86,9 @@ const WINDOW_ICONS: Record<WindowPreset, IconNode> = {
   'glass-door': DoorOpen,
   'garage-door': Warehouse,
 };
+
+/** Icon for a stair (ADR 0090): bars rising like steps. */
+export const stairIcon = (): TemplateResult => icon(ChartNoAxesColumnIncreasing);
 
 /** Icon for a zone (ADR 0089): the sun for one open to the sky. */
 export const zoneIcon = (open: boolean): TemplateResult => icon(open ? Sun : SquareDashed);

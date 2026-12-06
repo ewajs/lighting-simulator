@@ -171,3 +171,8 @@ export function zoneNames(scene: Scene): ReadonlyMap<string, string> {
     scene.zones.map(({ id, name }, k) => [id, name.trim() || `${msg('Zone')} ${k + 1}`]),
   );
 }
+
+/** A display name per stair (ADR 0090): "Stair 2", numbered among the stairs. */
+export function stairNames(scene: Scene): ReadonlyMap<string, string> {
+  return new Map(scene.stairs.map(({ id }, k) => [id, `${msg('Stair')} ${k + 1}`]));
+}

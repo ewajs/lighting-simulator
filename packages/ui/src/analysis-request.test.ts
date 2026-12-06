@@ -36,6 +36,7 @@ const request = (id: number, dimming = 1): AnalysisRequest => ({
     windows: [],
     walls: [],
     zones: [],
+    stairs: [],
     daylight: DEFAULT_DAYLIGHT,
   },
   snapshot: { products: [product], photometry: {}, modelFiles: {} },

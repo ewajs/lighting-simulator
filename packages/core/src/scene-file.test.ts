@@ -105,6 +105,7 @@ describe('serializeScene and parseScene', () => {
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/throne/);
@@ -115,6 +116,7 @@ describe('serializeScene and parseScene', () => {
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toMatch(/share the id/);
@@ -250,6 +252,7 @@ describe('serializeScene and parseScene', () => {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     });
     const scene = parseScene(fileWith({ room, luminaires }, 1), [addFurniture]);
@@ -294,6 +297,7 @@ describe('Simulator.setScene', () => {
         windows: [],
         walls: [],
         zones: [],
+        stairs: [],
         daylight: DEFAULT_DAYLIGHT,
       }),
     ).toThrow(/room.width/);

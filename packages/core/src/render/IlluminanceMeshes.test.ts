@@ -24,6 +24,7 @@ const analysis = analyseIlluminance(
     windows: [],
     walls: [],
     zones: [],
+    stairs: [],
     daylight: DEFAULT_DAYLIGHT,
   },
   { catalog, photometry: () => isotropic(300), modelFile: () => undefined },

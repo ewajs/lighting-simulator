@@ -1,10 +1,11 @@
 // Shadows for the illuminance calculation (ADR 0057): each piece of furniture
 // becomes a box, turned as the piece is, and so does each interior wall
-// (ADR 0083). Light is blocked where the line from a source to a point passes
+// (ADR 0083) and each step of a stair (ADR 0090). Light is blocked where the line from a source to a point passes
 // through one; bounced light also sees the boxes (ADR 0063).
 
 import { FINISHES } from '../furniture-kinds';
-import type { Furniture, FurnitureKind, Room, Vec3, Wall } from '../types';
+import type { Furniture, FurnitureKind, Room, Stair, Vec3, Wall } from '../types';
+import { stairBoxes, stairFinish } from '../stairs';
 import { DEG } from '../math';
 import { wallBoxes } from '../openings';
 import { wallFaceSurface } from '../finishes';
@@ -99,6 +100,18 @@ export function wallBlockers(walls: readonly Wall[], room: Room): Blocker[] {
       sides,
     }));
   });
+}
+
+/** The boxes stairs block light with (ADR 0090): one per step, reflecting as the stair is finished. */
+export function stairBlockers(stairs: readonly Stair[]): Blocker[] {
+  return stairs.flatMap((stair) =>
+    stairBoxes(stair).map(({ min, max }) => ({
+      centre: { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 },
+      half: { x: (max.x - min.x) / 2, y: (max.y - min.y) / 2, z: (max.z - min.z) / 2 },
+      yawRad: 0,
+      reflectance: stairFinish(stair).reflectance,
+    })),
+  );
 }
 
 /**

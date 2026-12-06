@@ -21,6 +21,7 @@ describe('Simulator', () => {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     expect(() => new Simulator({ catalog, scene })).toThrow(/room.width/);
@@ -222,6 +223,7 @@ describe('Simulator furniture', () => {
       windows: [],
       walls: [],
       zones: [],
+      stairs: [],
       daylight: DEFAULT_DAYLIGHT,
     };
     expect(() => new Simulator({ catalog, scene })).toThrow(/position.z/);
