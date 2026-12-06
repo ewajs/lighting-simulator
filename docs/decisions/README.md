@@ -95,3 +95,4 @@ Each file records one decision: context, options, decision and consequences. To 
 | 0089 | [Zones: named parts of the floor plan, with their own floor, and patios open to the sky](0089-zones.md) | Accepted |
 | 0090 | [Stairs: straight flights, solid underneath](0090-stairs.md) | Accepted |
 | 0091 | [The picture: ambient occlusion, and fill light from above](0091-ambient-occlusion-and-directional-fill.md) | Accepted |
+| 0092 | [Finishes: a material, and a colour for it](0092-material-and-colour.md) | Accepted |

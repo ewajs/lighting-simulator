@@ -66,6 +66,11 @@ milestones and their PRs, to give the history a shape.
 - A more realistic picture (C1): ambient occlusion darkens corners, step
   edges and where things meet the floor, and the fill light comes more from
   above than below, so a stair's treads and risers read apart (ADR 0091).
+- A material and a colour (C2): any texture can be recoloured, keeping its
+  pattern; colour presets colour whichever material is chosen, Paint takes
+  the texture off, and picking a colour sets the reflectance to its LRV.
+  Six more sample textures: ceramic and paving tiles, small wall tiles,
+  marble, dark wood and wood panelling (ADR 0092).
 
 ## [0.6.0] — M6 Windows and daylight, 2026-10-18
 

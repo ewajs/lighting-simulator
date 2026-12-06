@@ -32,6 +32,8 @@ export interface SurfaceMaterial {
   readonly thumbnailUrl?: string;
   /** Its typical diffuse reflectance ρ, 0–1 (exclusive of 1); picking the material sets it. */
   readonly reflectance: number;
+  /** Its photo's average colour, sRGB hex: what the colour picker starts from before it's tinted (ADR 0092). */
+  readonly color?: string;
   /** The surfaces it's offered for, e.g. only the floor for wooden planks. */
   readonly surfaces: readonly SurfaceName[];
 }

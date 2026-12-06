@@ -67,4 +67,5 @@ export function assertSurface(name: string, surface: Surface): void {
   if (surface.texture !== undefined && (typeof surface.texture !== 'string' || !surface.texture)) {
     throw new RangeError(`${name}.texture must be a texture id, got ${String(surface.texture)}`);
   }
+  if (surface.tint !== undefined) assertHexColor(`${name}.tint`, surface.tint);
 }

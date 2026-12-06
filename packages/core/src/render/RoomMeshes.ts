@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
-import { brightnessScale } from '../texture-asset';
 import { roomWallSurface } from '../finishes';
 import type { Room, RoomWall, RoomWindow, Surface, Vec3, Zone } from '../types';
 import { windowRect } from '../windows';
 import { zoneBounds, zoneRoomWalls } from '../zones';
 import type { PreparedTexture } from './SurfaceTextures';
+import { finishMaterial } from './surface-material';
 
 /**
  * How the scene is drawn. Clay replaces surface colours with a neutral grey;
@@ -97,7 +97,7 @@ export class RoomMeshes {
         const own = regions.find((region) => region.key === key)?.surface ?? surface;
         const texture = mode === 'clay' ? undefined : textureOf(key, own);
         const material = this.#material(key, face.name === 'floor');
-        finish(material, own, mode, texture);
+        finishMaterial(material, own, mode, texture);
         used.add(key);
         const mesh = new THREE.Mesh(faceGeometry(face, rects, texture), material);
         mesh.position.set(...face.position);
@@ -154,22 +154,6 @@ function roomFaces(room: Room): FaceFrame[] {
     face('wall-x-', d, h, [-w / 2, h / 2, 0], [0, Math.PI / 2, 0]),
     face('wall-x+', d, h, [w / 2, h / 2, 0], [0, -Math.PI / 2, 0]),
   ];
-}
-
-/** A part's colour, or its texture scaled to its reflectance (ADR 0050); grey in clay. */
-function finish(
-  material: THREE.MeshStandardMaterial,
-  { color, reflectance }: Surface,
-  mode: RenderMode,
-  texture: PreparedTexture | undefined,
-): void {
-  // A map added or removed changes the shader.
-  if (material.map !== (texture?.texture ?? null)) material.needsUpdate = true;
-  material.map = texture?.texture ?? null;
-  if (mode === 'clay') material.color.set(CLAY_COLOR);
-  // The photo times this grey averages to the reflectance.
-  else if (texture) material.color.setScalar(brightnessScale(reflectance, texture.meanLuminance));
-  else material.color.set(color);
 }
 
 /** Within this distance of a face, in m, a window is in it: windows sit on their surface's plane. */

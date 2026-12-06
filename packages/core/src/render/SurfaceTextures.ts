@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { Logger } from '../logger';
-import { meanLuminance } from '../texture-asset';
+import { meanColor, meanLuminance, type LinearRgb } from '../texture-asset';
 import type { TextureImage } from '../types';
 
 /** The side of the copy a texture's average brightness is measured on, in px: plenty for an average. */
@@ -16,6 +16,8 @@ export interface PreparedTexture {
   readonly heightM: number;
   /** Its average linear luminance, 0–1, which brightness matching divides by (ADR 0050). */
   readonly meanLuminance: number;
+  /** Its average linear colour, which tinting divides by (ADR 0092). */
+  readonly meanColor: LinearRgb;
 }
 
 /**
@@ -69,7 +71,14 @@ export class SurfaceTextures {
       texture.flipY = false;
       texture.needsUpdate = true;
       const { widthM, heightM } = image;
-      prepared = { texture, widthM, heightM, meanLuminance: meanLuminance(sample(bitmap)) };
+      const pixels = sample(bitmap);
+      prepared = {
+        texture,
+        widthM,
+        heightM,
+        meanLuminance: meanLuminance(pixels),
+        meanColor: meanColor(pixels),
+      };
       this.#logger.debug(
         `[textures] "${textureId}" decoded: ${bitmap.width} × ${bitmap.height} px, average luminance ${prepared.meanLuminance.toFixed(2)}`,
       );

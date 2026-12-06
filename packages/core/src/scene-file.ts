@@ -329,9 +329,11 @@ function readSurface(value: unknown, name: string): Surface {
     color: string(surface.color, `${name}.color`),
     reflectance: number(surface.reflectance, `${name}.reflectance`),
   };
-  return surface.texture === undefined
-    ? read
-    : { ...read, texture: string(surface.texture, `${name}.texture`) };
+  return {
+    ...read,
+    ...(surface.texture !== undefined && { texture: string(surface.texture, `${name}.texture`) }),
+    ...(surface.tint !== undefined && { tint: string(surface.tint, `${name}.tint`) }),
+  };
 }
 
 function readLuminaire(value: unknown, index: number): Luminaire {
