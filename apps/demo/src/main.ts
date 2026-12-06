@@ -1,6 +1,7 @@
 import { consoleLogger, Simulator, type Catalog, type PhotometryProvider } from '@luxstudio/core';
 import { loadAutosave, type Locale } from '@luxstudio/ui';
 import '@luxstudio/ui/theme.css';
+import { FurnitureModels } from './furniture-models';
 import { ImportedProducts } from './imported-products';
 import { linkStorage } from './link-storage';
 import { sampleCatalog } from './sample-catalog';
@@ -20,6 +21,9 @@ const photometry: PhotometryProvider = {
   },
 };
 
+// Sample furniture models, and the visitor's own, kept in this browser.
+const furnitureModels = new FurnitureModels();
+
 // `?debug` in the URL logs every step to the console and shows frame rate and draw counts.
 const debug = new URLSearchParams(location.search).has('debug');
 
@@ -33,6 +37,7 @@ const simulator = new Simulator({
   scene: loadAutosave() ?? templates[0]!.scene,
   photometry,
   models: sampleModels,
+  furnitureModels: furnitureModels.provider,
   textures: sampleTextures,
   logger: consoleLogger(debug ? 'debug' : 'warn'),
 });
@@ -55,6 +60,7 @@ app.manualUrls = {
 const display = (locale: Locale) => ({
   ...sampleDisplay(locale, imported.items),
   templates: localizedTemplates(templates, locale),
+  furnitureModels: furnitureModels.items(locale),
 });
 app.catalog = display('es-AR'); // Matches the default UI locale.
 // Product names come from the host, so swap them when the user changes language.
@@ -63,6 +69,11 @@ app.addEventListener('lxs-import-ies', ({ detail }) => {
   imported.add(detail);
   app.catalog = display(app.locale);
 });
+app.addEventListener('lxs-import-model', ({ detail }) => {
+  void furnitureModels.add(detail).then(() => (app.catalog = display(app.locale)));
+});
+// The visitor's models from earlier visits, once restored.
+void furnitureModels.ready.then(() => (app.catalog = display(app.locale)));
 
 const brand = document.createElement('span');
 brand.slot = 'brand';

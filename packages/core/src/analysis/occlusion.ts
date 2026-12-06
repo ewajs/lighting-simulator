@@ -49,6 +49,8 @@ export const FURNITURE_BLOCKING: Readonly<Record<FurnitureKind, 'solid' | 'top' 
   bathtub: 'solid',
   rug: 'none',
   car: 'solid',
+  // A model's box: its real shape is unknown to the calculation (ADR 0094).
+  model: 'solid',
 };
 
 /** A box that blocks light, turned about the vertical, in m. */

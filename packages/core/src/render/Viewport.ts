@@ -138,6 +138,8 @@ export class Viewport {
   #analysis: IlluminanceAnalysis | undefined;
   readonly #luminaires: LuminaireMeshes;
   readonly #models: FixtureModels;
+  /** Furniture models (ADR 0094), parsed once each, as fixtures' are. */
+  readonly #furnitureModels: FixtureModels;
   readonly #furniture = new FurnitureMeshes();
   readonly #windows = new WindowMeshes();
   readonly #walls = new WallMeshes();
@@ -180,6 +182,10 @@ export class Viewport {
     this.#container = container;
     // A parsed model swaps placeholders for the real thing on the next sync.
     this.#models = new FixtureModels(
+      () => this.#sync(this.#simulator.scene, undefined),
+      simulator.logger,
+    );
+    this.#furnitureModels = new FixtureModels(
       () => this.#sync(this.#simulator.scene, undefined),
       simulator.logger,
     );
@@ -472,7 +478,7 @@ export class Viewport {
   setHighlighted(ids: readonly string[]): void {
     this.#highlighted = ids;
     this.#luminaires.sync(this.#simulator.scene, ids, this.#renderMode);
-    this.#furniture.sync(this.#simulator.scene, ids, this.#shading);
+    this.#syncFurniture(this.#simulator.scene, ids);
     this.#windows.sync(this.#simulator.scene, ids, this.#shading);
     this.#syncWalls();
     this.#zones.sync(this.#simulator.scene, ids);
@@ -554,6 +560,7 @@ export class Viewport {
     this.#stairs.dispose();
     this.#daylight.dispose();
     this.#models.dispose();
+    this.#furnitureModels.dispose();
     this.#textures.dispose();
     this.#occlusion?.dispose();
     this.#manipulator.dispose();
@@ -617,7 +624,7 @@ export class Viewport {
       this.#updateRoom();
     }
     this.#luminaires.sync(scene, this.#highlighted, this.#renderMode);
-    this.#furniture.sync(scene, this.#highlighted, this.#shading);
+    this.#syncFurniture(scene, this.#highlighted);
     this.#windows.sync(scene, this.#highlighted, this.#shading);
     this.#syncWalls();
     this.#zones.sync(scene, this.#highlighted);
@@ -643,6 +650,15 @@ export class Viewport {
     this.#syncWalls();
     this.#syncStairs();
     this.#reportLoading();
+  }
+
+  /** Brings the furniture up to date; a model piece shows its model once it's parsed (ADR 0094). */
+  #syncFurniture(scene: Scene, highlighted: readonly string[]): void {
+    this.#furniture.sync(scene, highlighted, this.#shading, ({ modelId }) =>
+      modelId
+        ? this.#furnitureModels.get(modelId, this.#simulator.furnitureModel(modelId))
+        : undefined,
+    );
   }
 
   /** Brings the stairs up to date, each with its texture as last drawn (ADR 0090). */
@@ -682,6 +698,9 @@ export class Viewport {
     const scene = this.#simulator.scene;
     const products = new Set(scene.luminaires.map((l) => l.productId));
     for (const id of products) if (!this.#productReady(id)) return true;
+    for (const { modelId } of scene.furniture) {
+      if (modelId && !this.#furnitureModelReady(modelId)) return true;
+    }
     return usedTextures(scene).some((id) => !this.#textureReady(id));
   }
 
@@ -706,6 +725,13 @@ export class Viewport {
     return (
       this.#simulator.productSettled(productId) &&
       !this.#models.isParsing(this.#simulator.model(productId))
+    );
+  }
+
+  #furnitureModelReady(modelId: string): boolean {
+    return (
+      this.#simulator.furnitureModelSettled(modelId) &&
+      !this.#furnitureModels.isParsing(this.#simulator.furnitureModel(modelId))
     );
   }
 

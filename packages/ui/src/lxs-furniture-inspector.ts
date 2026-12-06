@@ -3,7 +3,9 @@ import {
   finishOf,
   FURNITURE_TYPES,
   isHexColor,
+  MAX_MODEL_SIDE_M,
   MAX_SIZE_SHARE,
+  MIN_MODEL_SIDE_M,
   MIN_SIZE_SHARE,
   type FinishName,
   type Furniture,
@@ -92,8 +94,8 @@ export class LxsFurnitureInspector extends LitElement {
         unit="m"
         .value=${piece.size[key]}
         .step=${LENGTH_STEP}
-        .min=${type.size[key] * MIN_SIZE_SHARE}
-        .max=${type.size[key] * MAX_SIZE_SHARE}
+        .min=${piece.kind === 'model' ? MIN_MODEL_SIDE_M : type.size[key] * MIN_SIZE_SHARE}
+        .max=${piece.kind === 'model' ? MAX_MODEL_SIDE_M : type.size[key] * MAX_SIZE_SHARE}
         @lxs-change=${({ detail }: CustomEvent<FieldChange>) =>
           update({ size: { [key]: detail.value } }, detail)}
       ></lxs-number-field>`;

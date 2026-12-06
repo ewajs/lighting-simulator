@@ -112,7 +112,7 @@ test(
   async ({ page }) => {
     await openDemo(page);
     await page.getByRole('radio', { name: 'Mobiliario' }).click();
-    await expect(page.getByText('27 muebles')).toBeVisible();
+    await expect(page.getByText('30 muebles')).toBeVisible();
     await expect(page.locator('lxs-catalog-panel')).toHaveScreenshot('furniture-catalog.png');
 
     const list = page.locator('lxs-furniture-list');
@@ -212,3 +212,49 @@ test(
     expect(during.sort()).toEqual(gaps.sort());
   },
 );
+
+test(
+  'a 3D model is added from the catalog, drawn from its file at its size (ADR 0094)',
+  { tag: '@all-browsers' },
+  async ({ page }) => {
+    await openDemo(page);
+    await page.getByRole('radio', { name: 'Mobiliario' }).click();
+    const models = page.locator('lxs-model-list');
+    await models.getByRole('button', { name: /^Sillón clásico/ }).click();
+    await expect(inspectorHeading(page)).toHaveText('Mobiliario');
+    await expect(page.getByText('Modelo 3D 1', { exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^Altura/ })).toHaveValue('1,07');
+    await ready(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('lxs-viewport')).toHaveScreenshot('model-armchair.png');
+  },
+);
+
+test('a .glb file of one’s own joins the models, and stays after a reload', async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole('radio', { name: 'Mobiliario' }).click();
+  const models = page.locator('lxs-model-list');
+  await models
+    .getByLabel('Archivo de modelo')
+    .setInputFiles(new URL('../public/furniture/dining-chair-02.glb', import.meta.url).pathname);
+  const own = models.getByRole('button', { name: /^dining-chair-02/ });
+  await expect(own).toBeVisible();
+  await own.click();
+  await expect(page.getByText('Modelo 3D 1', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await ready(page);
+  await page.getByRole('radio', { name: 'Mobiliario' }).click();
+  await expect(models.getByRole('button', { name: /^dining-chair-02/ })).toBeVisible();
+});
+
+test('a file that isn’t a model is refused, with the reason', async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole('radio', { name: 'Mobiliario' }).click();
+  const models = page.locator('lxs-model-list');
+  // A text file: not a model, whatever it's called.
+  await models
+    .getByLabel('Archivo de modelo')
+    .setInputFiles(new URL('../public/furniture/SOURCES.md', import.meta.url).pathname);
+  await expect(models.getByRole('alert')).toContainText('Ese archivo no sirve como modelo');
+});

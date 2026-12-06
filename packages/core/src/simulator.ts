@@ -81,6 +81,8 @@ export interface SimulatorOptions {
    * products it has no model for, luminaires are drawn as simple placeholders.
    */
   readonly models?: ModelProvider;
+  /** Furniture models (ADR 0094), as binary glTF files by model id. */
+  readonly furnitureModels?: ModelProvider;
   /**
    * Images for surfaces that name a texture (ADR 0050). Without it, or for
    * ids it has no image for, those surfaces show their colour.
@@ -107,13 +109,22 @@ export class Simulator {
   readonly #catalog: Catalog;
   readonly #photometry: AssetCache<string, Photometry>;
   readonly #models: AssetCache<ArrayBuffer, ArrayBuffer>;
+  readonly #furnitureModels: AssetCache<ArrayBuffer, ArrayBuffer>;
   readonly #textures: AssetCache<TextureImage, TextureImage>;
   readonly #logger: Logger;
   readonly #listeners = new Set<SceneListener>();
   #scene: Scene;
   #history = history.emptyHistory<Scene>();
 
-  constructor({ catalog, scene, photometry, models, textures, logger }: SimulatorOptions) {
+  constructor({
+    catalog,
+    scene,
+    photometry,
+    models,
+    furnitureModels,
+    textures,
+    logger,
+  }: SimulatorOptions) {
     const initial = scene ?? {
       room: DEFAULT_ROOM,
       luminaires: [],
@@ -129,6 +140,7 @@ export class Simulator {
     this.#logger = logger ?? consoleLogger();
     this.#photometry = new AssetCache(photometry, PHOTOMETRY_ASSET, this.#logger);
     this.#models = new AssetCache(models, MODEL_ASSET, this.#logger);
+    this.#furnitureModels = new AssetCache(furnitureModels, MODEL_ASSET, this.#logger);
     this.#textures = new AssetCache(textures, TEXTURE_ASSET, this.#logger);
     this.#scene = initial;
     const { width, depth, height } = initial.room;
@@ -170,6 +182,20 @@ export class Simulator {
    */
   model(productId: string): ArrayBuffer | undefined {
     return this.#models.get(productId);
+  }
+
+  /**
+   * A furniture model's file (binary glTF, ADR 0094), or undefined while it
+   * loads or if there's none. The first call starts loading it.
+   */
+  furnitureModel(modelId: string): ArrayBuffer | undefined {
+    return this.#furnitureModels.get(modelId);
+  }
+
+  /** Like `productSettled`, for a furniture model. */
+  furnitureModelSettled(modelId: string): boolean {
+    this.#furnitureModels.get(modelId);
+    return !this.#furnitureModels.isLoading(modelId);
   }
 
   /** Calls `listener` when a product's model loads. Returns an unsubscribe function. */
@@ -216,9 +242,8 @@ export class Simulator {
    * unsubscribe function.
    */
   onAssetSettled(listener: () => void): () => void {
-    const unsubscribes = [this.#photometry, this.#models, this.#textures].map((cache) =>
-      cache.onSettled(() => listener()),
-    );
+    const caches = [this.#photometry, this.#models, this.#furnitureModels, this.#textures];
+    const unsubscribes = caches.map((cache) => cache.onSettled(() => listener()));
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }
 

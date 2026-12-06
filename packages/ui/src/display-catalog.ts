@@ -2,7 +2,7 @@
 // Catalog, which stays the single source of simulation data. Names and labels
 // arrive already in the active language.
 
-import type { Catalog, MountType, Scene, SurfaceName } from '@luxstudio/core';
+import type { Catalog, FurnitureSize, MountType, Scene, SurfaceName } from '@luxstudio/core';
 
 /** A catalog section, e.g. "Downlights". Defined by the host; `label` is in the active language. */
 export interface CatalogCategory {
@@ -62,6 +62,22 @@ export interface DisplayCatalog {
   readonly materials?: readonly SurfaceMaterial[];
   /** Room templates for New, in display order, after the empty room New always offers. */
   readonly templates?: readonly RoomTemplate[];
+  /**
+   * Furniture models (ADR 0094), in display order: what the host's furniture
+   * ModelProvider has, including the user's own once imported.
+   */
+  readonly furnitureModels?: readonly FurnitureModelItem[];
+}
+
+/** A furniture model as the catalog shows it (ADR 0094). */
+export interface FurnitureModelItem {
+  /** Id of the model in core's furniture ModelProvider. */
+  readonly modelId: string;
+  readonly name: string;
+  /** Its natural size, which a new piece starts at, in m. */
+  readonly size: FurnitureSize;
+  /** Optional image for its card. */
+  readonly thumbnailUrl?: string;
 }
 
 export const EMPTY_DISPLAY_CATALOG: DisplayCatalog = { categories: [], items: [] };

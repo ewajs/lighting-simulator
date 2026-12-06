@@ -676,7 +676,7 @@
   <target>Lienzo</target>
 </trans-unit>
 <trans-unit id="s3116757bdf2c28c0">
-  <source><x id="0" equiv-text="${FURNITURE_KINDS.length}"/> pieces</source>
+  <source><x id="0" equiv-text="${FURNITURE_KINDS.filter((kind) =&gt; kind !== 'model').length + (this.display.furnitureModels?.length ?? 0)}"/> pieces</source>
   <target><x id="0" equiv-text="${FURNITURE_KINDS.length}"/> muebles</target>
 </trans-unit>
 <trans-unit id="s0cd7ba7852d9097f">
@@ -1555,6 +1555,30 @@
 <trans-unit id="s808eeded53b0890c">
   <source>Garage</source>
   <target>Garage</target>
+</trans-unit>
+<trans-unit id="sd911b7ce0d0c65a3">
+  <source>3D model</source>
+  <target>Modelo 3D</target>
+</trans-unit>
+<trans-unit id="se58123202c110070">
+  <source>3D models</source>
+  <target>Modelos 3D</target>
+</trans-unit>
+<trans-unit id="sd55800718cf70363">
+  <source>Load a model…</source>
+  <target>Cargar un modelo…</target>
+</trans-unit>
+<trans-unit id="s0eed5499653a428c">
+  <source>Your own .glb file, in metres</source>
+  <target>Tu propio archivo .glb, en metros</target>
+</trans-unit>
+<trans-unit id="sbde0d1d68506b488">
+  <source>Model file</source>
+  <target>Archivo de modelo</target>
+</trans-unit>
+<trans-unit id="sd8d1d548e4b3b25b">
+  <source>That file can't be used as a model: <x id="0" equiv-text="${reason}"/></source>
+  <target>Ese archivo no sirve como modelo: <x id="0" equiv-text="${reason}"/></target>
 </trans-unit>
 </body>
 </file>

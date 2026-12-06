@@ -53,6 +53,7 @@ export const furnitureLabel = (kind: FurnitureKind): string =>
     bathtub: msg('Bathtub'),
     rug: msg('Rug'),
     car: msg('Car'),
+    model: msg('3D model'),
   })[kind];
 
 /** Translated name of a furniture finish. */
@@ -103,6 +104,7 @@ export const finishPartLabels = (kind: FurnitureKind): { main: string; accent: s
     bathtub: { main: msg('Ceramic'), accent: '' },
     rug: { main: msg('Field'), accent: msg('Border') },
     car: { main: msg('Paint'), accent: '' },
+    model: { main: '', accent: '' },
   })[kind];
 
 /** A display name per piece of furniture: its kind and a number, e.g. "Chair 2". */

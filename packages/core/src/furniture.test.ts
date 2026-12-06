@@ -65,7 +65,7 @@ describe('addFurniture', () => {
   });
 
   it('knows every kind', () => {
-    expect(FURNITURE_KINDS).toHaveLength(27);
+    expect(FURNITURE_KINDS).toHaveLength(28);
     for (const kind of FURNITURE_KINDS) expect(() => withPiece(kind)).not.toThrow();
   });
 });
@@ -85,6 +85,19 @@ describe('own colours (ADR 0093)', () => {
   it('puts a wall cabinet higher than a picture', () => {
     const [scene] = withPiece('wall-cabinet');
     expect(position(scene).y).toBeCloseTo(1.85, 12);
+  });
+});
+
+describe('model pieces (ADR 0094)', () => {
+  it('needs a model, and keeps its own size between 5 cm and 6 m', () => {
+    const scene = addFurniture(emptyScene, 'model', 'a');
+    expect(() => updateFurniture(scene, 'a', {})).toThrow(/model without a modelId/);
+    const sized = updateFurniture(scene, 'a', {
+      modelId: 'chair',
+      size: { width: 0.43, depth: 0.01, height: 9 },
+    });
+    expect(sized.furniture[0]!.size).toEqual({ width: 0.43, depth: 0.05, height: 6 });
+    expect(sized.furniture[0]!.modelId).toBe('chair');
   });
 });
 

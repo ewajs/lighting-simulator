@@ -97,3 +97,4 @@ Each file records one decision: context, options, decision and consequences. To 
 | 0091 | [The picture: ambient occlusion, and fill light from above](0091-ambient-occlusion-and-directional-fill.md) | Accepted |
 | 0092 | [Finishes: a material, and a colour for it](0092-material-and-colour.md) | Accepted |
 | 0093 | [More built-in furniture, and a colour of one's own](0093-more-furniture-and-own-colours.md) | Accepted |
+| 0094 | [Furniture from 3D models: the host's, and one's own](0094-furniture-models.md) | Accepted |

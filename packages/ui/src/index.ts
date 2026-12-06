@@ -20,6 +20,7 @@ export type {
 export { LxsCatalogPanel, PRODUCT_DRAG_TYPE } from './lxs-catalog-panel';
 export { LxsIesImport } from './lxs-ies-import';
 export type { ImportIesDetail } from './lxs-ies-import';
+export type { ImportModelDetail, ModelChoice } from './lxs-model-list';
 export { LxsScenePanel } from './lxs-scene-panel';
 export type { SelectDetail } from './lxs-scene-panel';
 export type {
@@ -27,6 +28,7 @@ export type {
   CatalogItem,
   DisplayCatalog,
   RoomTemplate,
+  FurnitureModelItem,
   SurfaceMaterial,
 } from './display-catalog';
 export { AUTOSAVE_KEY, loadAutosave } from './autosave';
